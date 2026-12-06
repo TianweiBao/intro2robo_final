@@ -6,7 +6,11 @@ The pipette numbers must match models/gen3_lite_pipette.xml (pipette frame: +z r
 from __future__ import annotations
 
 import math
+import json
+from pathlib import Path
 from dataclasses import dataclass
+from .rack_layout import LAYOUT, DEFAULT_ACTIVE_SLOTS, slot_xy
+from .tube_geometry import load_tube_geometry
 
 UL = 1e-9  # cubic meters per microliter
 
@@ -122,31 +126,47 @@ class ContainerSpec:
         return math.hypot(dx, dy) <= self.radius - margin
 
 
-# Source: one row of three 50 mL conical tubes (e.g. Falcon 352070: ~29.1 mm OD, 115 mm long).
-TUBE_50ML = ContainerSpec(radius=0.0135, depth=0.114, cone_height=0.020)
-TUBE_WALL = 0.0012
-# Visual-only colored annulus at each tube rim. The ring is the intended camera target for
-# identifying and centering over a tube without obscuring its open interior.
-TUBE_TARGET_RING_WIDTH = 0.0035
-TUBE_TARGET_RING_HEIGHT = 0.0030
+# Tube dimensions from the uploaded CAD, in the lip-underside seating frame.
+_TUBE = LAYOUT["tube"]
+TUBE_MESH = load_tube_geometry()
+TUBE_WALL = TUBE_MESH.body_radius-TUBE_MESH.inner_radius
+TUBE_OUTER_BOTTOM_RADIUS = TUBE_MESH.bottom_radius
+TUBE_OUTER_BODY_RADIUS = TUBE_MESH.body_radius
+TUBE_OUTER_NECK_RADIUS = TUBE_MESH.body_radius
+TUBE_LIP_RADIUS = TUBE_MESH.lip_radius
+TUBE_LIP_HEIGHT = TUBE_MESH.lip_height
+TUBE_RIM_Z = LAYOUT["size_m"][2] + TUBE_LIP_HEIGHT
+TUBE_BOTTOM_Z = LAYOUT["size_m"][2] + TUBE_MESH.bottom_z
+TUBE_FLOOR_Z = LAYOUT["size_m"][2] + TUBE_MESH.floor_z
+SOURCE_TUBE = ContainerSpec(radius=TUBE_MESH.inner_radius,
+                            depth=TUBE_RIM_Z - TUBE_FLOOR_Z)
+DEFAULT_TUBE_VOLUME_UL = float(_TUBE["default_volume_ul"])
+# The uploaded tube's wide lip retains the target-ring geometry name for callers.
+# Both the lip and shaft share opaque RGB; the bore stays open.
+TUBE_TARGET_RING_WIDTH = TUBE_LIP_RADIUS - SOURCE_TUBE.radius
+TUBE_TARGET_RING_HEIGHT = TUBE_LIP_HEIGHT
 N_TUBES = 3
-TUBE_RACK_PITCH = 0.042
-TUBE_RACK_BASE = 0.004             # tubes stand on this plate
-TUBE_FLOOR_Z = TUBE_RACK_BASE + 0.001
-TUBE_RACK_HALF = (0.066, 0.024)    # footprint half extents (along the row, across it)
+TUBE_RACK_PITCH = LAYOUT["slot_pitch_m"]
+TUBE_RACK_BASE = LAYOUT["base_thickness_m"]
+TUBE_RACK_HALF = tuple(v / 2 for v in LAYOUT["size_m"][:2])
+TUBE_RACK_HEIGHT = LAYOUT["size_m"][2]
 
-# Destination: clear glass dish, 70 mm across and 45 mm tall.
-DISH = ContainerSpec(radius=0.033, depth=0.042)
-DISH_WALL = 0.002
-DISH_FLOOR_Z = 0.003               # glass bottom thickness
-DISH_HEIGHT = DISH_FLOOR_Z + DISH.depth
+# Approximate physical dish dimensions; 17 inches is circumference, not diameter.
+# Height is interpreted as outside bottom-to-rim. Floor thickness remains assumed.
+_DISH_MEASUREMENTS = json.loads((Path(__file__).resolve().parent.parent /
+    'config/labware_measurements.json').read_text(encoding='utf-8'))['dish']
+DISH_WALL = _DISH_MEASUREMENTS['wall_thickness_mm'] / 1000
+DISH_FLOOR_Z = _DISH_MEASUREMENTS['floor_thickness_mm'] / 1000
+DISH_HEIGHT = _DISH_MEASUREMENTS['overall_height_mm'] / 1000
+DISH_OUTER_RADIUS = _DISH_MEASUREMENTS['outer_circumference_mm'] / (2000 * math.pi)
+DISH = ContainerSpec(radius=DISH_OUTER_RADIUS - DISH_WALL, depth=DISH_HEIGHT - DISH_FLOOR_Z)
 
 # Liquids are identified by color (food-dye-like colored water).
 LIQUID_COLORS = {"red": (0.82, 0.10, 0.12), "blue": (0.12, 0.30, 0.86), "green": (0.10, 0.62, 0.22)}
-DEFAULT_TUBE_COLORS = ("red", "blue", "green")   # tube_1 (left) .. tube_3 (right), seen from the front
+DEFAULT_TUBE_COLORS = ("red", "blue", "green")   # logical tube_1..3; physical positions in sim.tube_slots
 LIQUID_ALPHA = 0.85
 
 
 def tube_xy(index: int) -> tuple[float, float]:
-    """Tube center in the rack frame; tube 0 is at -x (left as seen from the front of the bench)."""
-    return ((index - (N_TUBES - 1) / 2.0) * TUBE_RACK_PITCH, 0.0)
+    """Nominal logical tube center; randomized positions use sim.tube_slots."""
+    return tuple(slot_xy(DEFAULT_ACTIVE_SLOTS[index]))

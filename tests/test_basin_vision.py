@@ -8,9 +8,22 @@ import numpy as np
 
 from pipette_sim.basin_vision import (annotate_observations, detected_status, detect_basins,
                                       observe_basins, observe_rgb_frame, observed_status)
+from pipette_sim.vision_config import SIM_CONFIG_PATH, load_vision_config
 
 
 class BasinVisionTests(unittest.TestCase):
+    def test_thin_ring_profile_preserves_small_side_view_ring(self):
+        image = np.zeros((60, 100, 3), dtype=np.uint8)
+        cv2.ellipse(image, (50, 30), (10, 4), 0, 0, 360, (0, 0, 255), 1)
+        baseline = load_vision_config()
+        thin = load_vision_config(SIM_CONFIG_PATH)
+        self.assertEqual(baseline.hsv_ranges, thin.hsv_ranges)
+        self.assertFalse(baseline.masks(image)["red"].any())
+        self.assertTrue(thin.masks(image)["red"].any())
+        observations = thin.observe(image, "side", 0)
+        self.assertEqual(len(observations), 1)
+        self.assertEqual(observations[0].image_center_px, (50, 30))
+
     def test_detects_each_primary_color_and_ignores_tiny_region(self) -> None:
         image = np.zeros((240, 360, 3), dtype=np.uint8)
         cv2.rectangle(image, (20, 40), (100, 160), (0, 0, 255), -1)    # red BGR

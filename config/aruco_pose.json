@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "min_cell_px": 3.0,
+  "min_contrast": 60.0,
+  "max_reprojection_rmse_px": 1.5,
+  "ambiguity_gap_px": 0.15,
+  "ambiguity_angle_deg": 5.0,
+  "ambiguity_translation_m": 0.002,
+  "axis_length_m": 0.04,
+  "note": "3 px/cell permits tentative dish/single-tag visualization; below the 4 px validation threshold is explicitly flagged. Reprojection error is not a metric accuracy guarantee."
+}

@@ -1,0 +1,160 @@
+PHYSICAL CAMERA CALIBRATION - PROPOSED EXECUTION PLAN
+====================================================
+Status: first stationary camera-frame milestone approved. Capture/solve/preview/
+evaluation tools are implemented; run docs/physical_camera_guide.txt. No physical
+camera has been calibrated/tested here and no robot commands were added.
+Physical devices: wrist Logitech C920 Pro HD; temporary side camera is the
+computer's webcam (config/camera_side_webcam.json). Requested mode: 1280 x 720,
+to be confirmed on hardware. Simulation camera models/calibration stay separate.
+A future replacement uses a distinct profile and fresh intrinsic calibration;
+the capture, solver and preview interfaces remain unchanged.
+Active rack tags: 17 front (replaces retired tag 10), 11 back, 12 left, 13 right.
+Dish tag: 14. The replacement retains the front mount center/orientation and
+current physical print correction; it does not alter the rack coordinate frame.
+
+GOAL AND SCOPE
+---------------
+First milestone: acquire real images, calibrate each camera's actual stream,
+and validate ArUco identity, full 6DOF camera-frame pose and metric distance.
+Stop before robot motion. The existing perception API accepts intrinsics without
+a base transform: base coordinates must remain unavailable until calibrated.
+
+Separate three jobs:
+1. Intrinsics/distortion: pixels -> optical rays, per camera/stream/mode.
+2. Known physical marker size + PnP: rays -> metric camera-frame tag/rack/dish pose.
+3. Extrinsics/hand-eye/TCP: camera-frame poses -> robot-base/tool coordinates.
+A ChArUco board assists these jobs, but printing or calibrating intrinsics alone
+does not locate it in the robot base or calibrate hardware depth. Perspective
+images have no globally valid pixels-to-meters scale.
+
+1. CONFIRM HARDWARE, STREAMS AND PHYSICAL GEOMETRY
+-------------------------------------------------
+- Confirm computer-webcam and C920 device indexes/identity, driver, native image
+  resolution and useful working distances. Virtual D405 geometry is not their
+  physical calibration. Index 0 is only an example, not device identification.
+- Record raw versus rectified/cropped/resized image path, lens/distortion model,
+  focus/zoom, FPS and exposure settings. Keep focus/zoom fixed during use.
+- For a later replacement, create a distinct device_label/model profile, capture
+  new views and save a separate measured calibration even at the same resolution.
+  An SDK distortion model is not automatically compatible with OpenCV's model.
+- Measure physical rack/dish BLACK tag sizes and mounting transforms. Nominal
+  print/STL dimensions are definitions, not measured physical calibration.
+
+2. PRINT AND MEASURE THE BOARD (ASSETS PROVIDED)
+-----------------------------------------------
+- Open the matching Letter/A4 *_print.html under aruco/calibration. Print at
+  100%, mount rigid/flat/matte, and keep 10 mm white around the whole pattern.
+- Board: 5 x 7 squares, 30 mm squares, 22 mm black markers, DICT_4X4_50,
+  IDs 18-34, legacy_pattern=False. Pattern: 150 x 210 mm, 24 internal corners.
+- Measure multiple pitches in BOTH X and Y and record measured size, uncertainty
+  and physical board/session ID. Reprint nonuniformly distorted sheets.
+- Load board_definition.json, including its explicit marker IDs. Do not confuse
+  its 22 mm markers with operational 30 mm rack/dish tags. OpenCV default IDs
+  0-16 do not describe this board. Digital decode checks already pass.
+
+3. CAPTURE REAL IMAGES WITHOUT ROBOT CONTROL
+--------------------------------------------
+Implemented command: scripts/capture_camera_calibration.py
+- Small camera adapter: OpenCV VideoCapture where supported, manufacturer SDK
+  when needed for the confirmed stream and metadata. No new fiducial library.
+- Display frame size, ChArUco corners, coverage, blur indicator and capture count.
+  Reject mixed image sizes; avoid collecting near-identical video frames.
+- Save raw frames with serial, stream/mode, settings, timestamps, board hash,
+  session ID and capture-quality metadata. Store under data/calibration/<camera>/
+  <session>, separate from disposable outputs and output-cleaning scripts.
+- Start with 25-40 sharp varied views per camera plus 8-10 independent check views.
+  Cover center, edges/corners, distances and tilted board views about both image
+  axes. The level-rack task prior must not constrain calibration board tilt.
+- Reuse the same board for both cameras, calibrating each image stream separately.
+  Move it manually: no robot-control dependency for this stage.
+
+4. SOLVE, REVIEW AND EXPORT INTRINSICS
+--------------------------------------
+Implemented command: scripts/calibrate_camera.py
+- Offline saved-image input first. Use OpenCV CharucoDetector, board point matching
+  and calibrateCamera (or the appropriate confirmed lens model).
+- Check corner count/spread, pose diversity and dataset degeneracy; reject blur
+  or poor views with recorded reasons. Do not silently discard views for low RMS.
+- Start with the simplest suitable model; distinguish raw/rectified streams and
+  never undistort twice. Preserve factory calibration for a measured comparison.
+- Save training and held-out reprojection errors, per-view errors, coverage,
+  parameter uncertainty where available, and annotated/undistortion checks.
+- Export schema-1 camera_side_physical.json / camera_wrist_physical.json using
+  labware_pose.camera_parameters() fields: image_size_px, camera_matrix,
+  distortion_coefficients, camera identity and measured provenance. Add serial,
+  stream/mode, board measurements/hash, lens model and date/session metadata.
+- Base transforms remain absent/null. Never copy simulation mounts or identity.
+  Reject wrong camera/mode, size mismatch and unsupported distortion models.
+
+5. INDEPENDENT DISTANCE AND ARUCO VALIDATION
+--------------------------------------------
+Implemented command: scripts/validate_camera_pose.py
+- Reuse aruco_validation.detect_tags, labware_pose projection/pose helpers,
+  ambiguity/reprojection gates, and checked transforms. Keep the solver separate
+  from simulator truth and preserve existing simulation command behavior.
+- Show IDs, axes and T_camera_from_target; distinguish optical-forward depth Z
+  from 3D range ||p_camera|| to a declared target center. Board top-left origin,
+  board center, tag center and camera housing are different reference points.
+- Validate the board AND the real 30 mm rack/dish tags. Proposed side distances:
+  0.3, 0.6, 0.9 m. Confirm actual wrist range/focus/clearance before choosing it.
+- Use independently measured placements/displacements, preferably a fixture or
+  rail. Report reference uncertainty. Absolute range needs an optical reference;
+  do not pretend that the housing edge equals the camera optical center.
+- Include off-axis views, partial visibility, glare, blur, missing tags and pose
+  ambiguity. Report correct-valid, safe-rejected and wrong-valid outcomes,
+  detection/rejection rate, bias, mean/RMS, p95/max position error and repeatability.
+  Score orientation when an independent orientation reference is available.
+- Provisional review targets, for agreement: <=0.5 px held-out reprojection RMS
+  and <=5 mm camera-frame position error initially. Report distance bins and
+  every wrong-valid outlier; agree a precise aggregate/error gate before acceptance.
+  Then target <=2 mm end-to-end tube alignment separately. Low pixel residual
+  alone does not prove print scale, metric accuracy or robot safety.
+- Save summary.md, summary.json, per-frame results and representative images.
+
+6. CONNECT MEASURED CALIBRATION TO EXISTING PERCEPTION
+-----------------------------------------------------
+- Run estimate_labware_frames.py on saved real images with measured calibration.
+  Preserve RGB-only perception and fixed local tag/rack/dish model geometry.
+- Add a live read-only pose preview using the camera adapter. Require matching
+  serial/stream/resolution, fresh frames and calibration provenance. Simulation
+  XML calibration export must never be a physical-camera fallback.
+- Add focused tests for board/ID definitions, units, known synthetic poses and
+  distortion, missing base calibration, mode mismatch, rejection cases and
+  transform composition. Synthetic checks do not validate physical accuracy.
+- Milestone completes when real held-out images and independently measured
+  distances pass agreed gates, and live camera-frame pose preview works without
+  robot motion. No measured calibration values are manufactured in advance.
+
+7. LATER: ROBOT-BASE, WRIST HAND-EYE AND TCP CALIBRATION
+-------------------------------------------------------
+Separate milestone, after the first six steps are reviewed.
+- Establish T_base_from_board with a measured rigid fixture or a documented
+  robot-assisted calibration procedure. Observe T_side_camera_from_board:
+    T_base_from_side_camera =
+      T_base_from_board @ inverse(T_side_camera_from_board)
+  A visually guessed board placement is not a base-frame calibration.
+- For the wrist, use synchronized encoder/FK data and a stationary board across
+  diverse flange rotations/translations to solve T_flange_from_wrist_camera.
+  Translation-only level scans cannot fully constrain hand-eye calibration;
+  plan calibration motion separately and validate on held-out robot poses.
+- Measure T_flange_from_tcp for the final mounted pipette/tip independently.
+- Store validated fixed relationships and provenance in physical_calibration.json.
+  Compose wrist-to-base from exposure-matched FK and its fixed flange mount;
+  never assign one static base-from-wrist transform for all robot poses.
+- Validate stationary base-frame targets, then supervised clearance-only motion
+  through the confirmed robot driver. Simulation actuator timing, speed boosts
+  and nominal tool dimensions are not hardware validation.
+
+REMAINING HARDWARE INPUTS
+--------------------------
+1. Confirm the temporary computer webcam's native mode, device index and focus.
+2. Confirm sharp fixed C920 focus, device index and native mode on the actual PC.
+3. Collect independent distances/references with measurement uncertainty. Initial
+   side range 0.3-0.9 m and 5 mm review targets were accepted; wrist range remains
+   dependent on the real camera's usable focus/field of view.
+4. Later: ROS/Kortex stack, encoder/FK access and a measurable board fixture.
+
+REFERENCES
+----------
+https://docs.opencv.org/4.x/da/d13/tutorial_aruco_calibration.html
+https://docs.opencv.org/4.x/df/d4a/tutorial_charuco_detection.html

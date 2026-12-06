@@ -27,6 +27,12 @@ class TargetRingTests(unittest.TestCase):
         for tube, color in zip(TUBES, colors):
             ring_rgb = self.sim.model.geom(f"{tube}_target_ring").rgba[:3]
             self.assertTrue(np.allclose(ring_rgb, S.LIQUID_COLORS[color]))
+            np.testing.assert_allclose(self.sim.model.geom(f"{tube}_wall").rgba, [*S.LIQUID_COLORS[color], 1])
+            self.assertEqual(self.sim.model.geom(f"{tube}_target_ring").rgba[3], 1)
+        self.sim.reset()
+        for tube in TUBES:
+            np.testing.assert_allclose(self.sim.model.geom(f"{tube}_wall").rgba,
+                                       [*S.LIQUID_COLORS[self.sim.tube_colors[tube]], 1])
 
 
 if __name__ == "__main__":

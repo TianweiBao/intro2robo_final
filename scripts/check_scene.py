@@ -115,7 +115,7 @@ def check_model(sim: PipetteSim, rep: Report) -> None:
             f"external proxy assembly {tool_mass:.3f} kg (plate, clamps, actuator, manual pipette, tip, D405)")
     rep.check("provisional external tool within the Gen3 lite payload (0.5 kg)", tool_mass < 0.5,
               f"{tool_mass:.3f} kg; Connar's assembly mass is still unverified")
-    rep.add(f"- tubes (left to right): {sim.tube_colors}; destination: dish")
+    rep.add(f"- logical tube colors: {sim.tube_colors}; physical slots: {sim.tube_slots}; destination: dish")
 
 
 def check_settle(sim: PipetteSim, rep: Report) -> None:
@@ -140,8 +140,8 @@ def check_reachability(sim: PipetteSim, rep: Report) -> None:
     for t in TUBES:
         f, _ = sim.container_frame(t)
         targets += [(f"{t} above (travel)", [f[0], f[1], scripted.TRAVEL_Z]),
-                    (f"{t} aspirate @30 mL", [f[0], f[1], sim.surface_z(t) - scripted.IMMERSION]),
-                    (f"{t} deepest (cone top)", [f[0], f[1], f[2] + S.TUBE_50ML.cone_height + 0.002])]
+                    (f"{t} aspirate @15 mL", [f[0], f[1], sim.surface_z(t) - scripted.IMMERSION]),
+                    (f"{t} deepest safe tool insertion", [f[0], f[1], max(f[2] + 0.002, sim.rim_z(t) - S.TIP_LENGTH + 0.01)])]
     f, _ = sim.container_frame("dish")
     targets += [("dish above (travel)", [f[0], f[1], scripted.TRAVEL_Z]),
                 ("dish dispense", [f[0], f[1], f[2] + scripted.DISPENSE_HEIGHT]),

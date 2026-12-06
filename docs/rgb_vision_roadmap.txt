@@ -1,6 +1,34 @@
 RGB Camera Implementation Roadmap
 =================================
 
+Current fixture update
+----------------------
+The active scene now uses models/assets/tubeholderstl.stl and config/rack_layout.json:
+100 x 100 x 185 mm, four 20 mm holes on 50 mm centers. Three logical tubes occupy three
+randomized physical slots; one is empty. Tubes are 122 mm long with a 20.5 mm retaining lip
+seated on the upper plate, tapering toward 18.6 mm OD. Wall thickness, neck OD, lip height,
+and cylindrical inner volume remain provisional. Default fill is 15 mL; randomized fill is
+14-20 mL. The STL top plate has hole-preserving collision decomposition.
+
+Approved ArUco mounts are applied via config/aruco_placements.json: IDs 17/11 on the
+front/back upper tabs, 12/13 on the left/right broad support faces, and 14 facing upward
+at the center of the inside dish floor. Front tag 17 replaces retired tag 10 without
+moving the mount or changing the rack frame. Simulation tags have 30 mm black squares and 5 mm white
+margins (40 mm total). Mounts follow their parent labware during randomization. The
+README includes the approved reference image. scripts/estimate_labware_frames.py now
+provides a standalone RGB-corner -> tag-pose -> rack/dish-pose -> candidate-slot pipeline.
+Frames are derived from local model geometry, not world placements: rack top between
+four holes (+Y back, +Z up) and inside dish floor aligned to tag 14. Explicit simulation-only
+camera calibration enables base conversion; measured hardware calibration remains pending.
+Camera images show only estimated axes. Multiple tags are fitted jointly; single-tag
+results are flagged and ambiguous hypotheses rejected. Separate --evaluate scoring
+uses simulator truth after estimation. See config/object_frames.json and README.md.
+
+The completed row-association stage and its baseline figures below describe the older rack.
+Legacy row matching is disabled for the new grid; perception still needs RGB rim/color
+association with the new ArUco-projected candidate slots before selecting a tube. New captures log physical
+slot mappings and a layout identifier; simulator truth is reserved for labels/evaluation.
+
 Purpose
 -------
 Build an RGB-camera perception path that lets the Kinova Gen3 lite identify a requested
@@ -105,6 +133,22 @@ Roadmap
        requested color -> side-camera detection -> inferred tube -> scripted aspiration
 
    Keep transfer and dispensing scripted during this stage.
+
+   Validation prerequisite (implemented tooling; physical collection pending):
+   - Versioned labeled-image datasets with session/scene split checks, ring instance masks,
+     opening-center labels, and explicit visibility states.
+   - Webcam raw-frame capture and a mask/center annotation editor.
+   - Reproducible simulation capture over ready and varied per-tube wrist poses, endpoint
+     reachability/contact checks, visibility coverage, and optional missing-ring challenge views.
+   - Shared HSV configurations for demos, randomized evaluation, and offline dataset evaluation.
+   - Pixel/instance/center metrics and development-only candidate HSV fitting.
+   See docs/vision_dataset.md and the README for commands. Wrist views are not required to see
+   every tube from ready; only visible/partial targets enter detection recall.
+
+   Baseline reproduction note: OpenCV 5.0.0 / MuJoCo 3.17.0 reproduced 70 correct, 29 safe invalid,
+   and 1 wrong valid over seeds 0..99, with the wrong-valid case at seed 26. The original evaluator
+   has the same outcomes on that environment. The earlier 70/30/0 result above is historical,
+   not a portable guarantee of zero incorrect source selections.
 
 7. Calibrate physical cameras
    Goal: Convert image targets to robot-frame targets.

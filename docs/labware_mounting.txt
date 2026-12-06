@@ -1,0 +1,75 @@
+PHYSICAL RACK MARKERS AND PETRI-DISH MOUNTING
+==========================================
+Measurements: config/labware_measurements.json.
+Active rack tags: 17 front upper tab, 11 back upper tab, 12 left support,
+13 right support. Tag 11 has NOT moved. Dish tag: 14.
+
+RACK SUPPORT TAGS 12 AND 13
+-------------------------
+Use the current 94% print batch: 28.2 mm black square, 4.7 mm white on each
+side, 37.6 mm full white tile. Verify these edges on the actual paper.
+"Right" means your right when facing that outward support face, tag upright.
+Measure vertically from the rack's TOP SURFACE, not the underside of its plate.
+Measure horizontally from the support face's RIGHT EDGE to the tile's white edge.
+
+Tag   Top white edge below rack top   Right white edge from support right
+12                 71.0 mm                          6.5 mm
+13                 70.0 mm                          5.7 mm
+
+The supplied model has 50 mm-wide support faces and a 185 mm rack height.
+Marker center height above rack bottom: tag 12 = 95.2 mm; tag 13 = 96.2 mm.
+Marker center relative to support-face midpoint, positive toward image right:
+tag 12 = -0.3 mm; tag 13 = +0.5 mm.
+Rack-body positions in meters (outward surface offset retained):
+  tag 12 = (-0.0502, +0.0003, 0.0952)
+  tag 13 = (+0.0502, +0.0005, 0.0962)
+These centers propagate into BOTH simulation and physical object transforms.
+Simulation retains nominal 30 mm black / 40 mm white tiles, so the exact white
+edge gaps above apply to PHYSICAL 37.6 mm tiles, not the larger simulation tiles.
+Tag rotations remain upright model assumptions; these edge measurements alone
+do not establish completed physical extrinsic calibration.
+
+PETRI-DISH GEOMETRY
+------------------
+Reported outside circumference: approximately 17 inches = 431.8 mm.
+Outside diameter = circumference / pi = approximately 137.45 mm (NOT 17 inches).
+Wall thickness = 0.5 mm, giving inside diameter approximately 136.45 mm.
+Height = 14 mm, interpreted as outside bottom-to-rim height.
+Floor thickness remains ASSUMED 3 mm, giving modeled inside depth 11 mm.
+If 14 mm was measured above the inside floor instead, set overall_height_mm to
+17 mm with this floor assumption. Measure actual floor thickness before insertion.
+The dish frame stays at the inside-floor center; +Z points up. Tag 14's image
+top defines dish +Y. Its pose is still estimated from RGB; dimensions do not
+provide a scene pose or bypass ambiguity/reprojection checks.
+
+WHERE TO PUT TAG 14
+------------------
+Place it flat, facing UP, centered on the INSIDE floor. Do not put it underneath
+the dish and view it through glass. Use opaque matte backing/paper and preserve
+the full white buffer. Centering is a placement instruction, not a measured mount.
+
+For the current 37.6 mm white tile:
+  White-edge midpoint to dish CENTER:                  18.8 mm
+  Inner wall to white-edge midpoint, along a diameter: 49.4 mm
+  Outer rim to white-edge midpoint, along a diameter:  49.9 mm
+  Center to black edge:                                14.1 mm
+All four white-edge midpoints should be equally far from the circular inner wall,
+measured perpendicular to the edge through the dish center. Do not measure to a
+corner or use the diagonal corner-to-wall gap as the 49.4 mm distance.
+
+Practical method:
+1. Make a removable paper template with two perpendicular diameters and mark
+   their intersection. Use the actual inside diameter if you can measure it.
+2. Align the template center to the dish center. Put the tile center on that mark;
+   align its top edge perpendicular to your chosen dish +Y reference direction.
+3. Check approximately 49.4 mm from each white-edge MIDPOINT to the inner wall
+   along the relevant diameter. Keep the tile flat and the buffer unobstructed.
+4. After mounting, measure actual tile size and any center offset. Update the
+   tag-to-dish transform if it is off-center; do not compensate by changing camera
+   calibration or relying on simulator dish position.
+
+For a nominal 100% / 40 mm tile, use 20 mm center-to-white-edge and approximately
+48.2 mm inner-wall-to-edge instead; physical markerLength must then be 30 mm.
+Approximate circumference and an assumed floor are not precision metrology.
+Earlier saved pose/transfer results used different dish/mount geometry; rerun
+evaluators before treating those results as evidence for this revision.

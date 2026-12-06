@@ -1,0 +1,418 @@
+COORDINATE FRAMES AND TRANSFORMS
+===============================
+
+This is the central frame specification. Positions are meters, rotations are
+proper right-handed rotations, and homogeneous vectors are columns. The framework
+prepares geometry/calibration/FK/perception composition. It does not perform
+physical calibration, hand-eye calibration, or issue robot motion.
+
+CONVENTION AND ORDER
+--------------------
+T_A_from_B transforms coordinates expressed in B into coordinates expressed in A.
+Translation is B's origin expressed in A; rotation columns are B's axes in A.
+
+    [p_base; 1] = T_base_from_rack @ [p_rack; 1]
+    T_base_from_rack = T_base_from_side_camera @ T_side_camera_from_rack
+    T_base_from_tube_1 = T_base_from_rack @ T_rack_from_tube_1
+    T_base_from_wrist_camera = T_base_from_flange @ T_flange_from_wrist_camera
+    T_base_from_tcp = T_base_from_flange @ T_flange_from_tcp
+    T_B_from_A = inverse(T_A_from_B)
+
+The rightmost transform acts first. Adjacent frame labels must match. Transposing
+the entire 4x4 matrix is not an inverse; use the inverse implementation.
+
+Use pipette_sim/transforms.py:
+
+    T_base_from_rack = T_base_from_side_camera @ T_side_camera_from_rack
+    p_base = T_base_from_rack.transform_points(p_rack, from_frame="rack")
+    p_rack_again = T_base_from_rack.inverse().transform_points(p_base, from_frame="base")
+
+RigidTransform(to_frame, from_frame, matrix) validates SE(3). @ rejects raw arrays
+and mismatched intermediate frames. transform_points requires the point source
+frame explicitly; input/output are (3,) or (...,3) arrays, not 4-vectors.
+Export .matrix explicitly for homogeneous 4-vector/OpenCV interoperation. This
+intentionally leaves frame checking. Exported matrices are detached copies.
+Validation cannot detect deliberately wrong labels on an otherwise plausible pose.
+
+FRAME DEFINITIONS
+-----------------
+base
+  Origin: robot base_link CAD/kinematic origin, not the bench center.
+  Axes: native Kinova base_link axes. +Z points up along the base axis in the
+  current upright mount; +X/+Y retain the robot model convention. Currently
+  +X points toward the workspace centerline and +Y toward the nominal dish side
+  of that centerline. These directions describe the current modeled installation.
+  base_link coincides with simulation world, but adapters explicitly change
+  basis and application code must not assume world == base.
+
+flange
+  Origin: flange site on end_effector_link, downstream of joint_6.
+  Axes: native end_effector_link axes inherited by that site; +Z is the modeled
+  tool-mount direction. These are not pipette or optical camera axes.
+  In the current rigid pipette mount, +X_flange is +Z_tcp (toward the tip),
+  +Y_flange is -Y_tcp, and +Z_flange is +X_tcp (toward the camera side).
+  T_base_from_flange is dynamic FK from robot joints/model.
+
+tcp
+  Origin: pipette tip_end site, at the modeled terminal pipette tip.
+  Axes: pipette axes; +Z along the pipette toward/out of its tip, +X away from
+  the flange toward the wrist-camera side, +Y completes right-handed axes.
+  At ready pose +Z points down. In the current provisional model:
+  +X_tcp = +Z_flange, +Y_tcp = -Y_flange, +Z_tcp = +X_flange.
+  The TCP origin expressed in flange is (0.267, 0, 0.149) m. This is modeled
+  mounting geometry, not an actual calibrated physical pipette.
+
+side_camera
+  Origin: external camera optical center (camera "side" in MuJoCo).
+  Axes: OpenCV optical +X image right, +Y image down, +Z forward into the image.
+  T_base_from_side_camera is fixed for a stationary camera/base installation.
+
+wrist_camera
+  Origin: wrist RGB optical center (camera "wrist"), not D405 housing center.
+  Axes: the same OpenCV optical convention as side_camera.
+  T_flange_from_wrist_camera is fixed after mounting/hand-eye calibration;
+  T_base_from_wrist_camera changes with flange FK at image exposure time.
+  The current modeled D405 and its mount are provisional.
+
+rack
+  Origin: top-plate center between all four holes; top surface is rack Z=0.
+  Axes: +Y toward the back/tag 11, +Z out of the top, +X right when viewing from
+  the front/tag 17 (replaces retired tag 10 at the same mount). The legacy ArUco name "rack_top" denotes this same frame,
+  not the rack body at bench height. The local origin is approximately
+  (0,0,0.185) m above the body base. Frame/tag geometry is independent of
+  scene placement and comes from the supplied model and declared tag mounts.
+
+dish
+  Origin: inside-floor center, currently 0.003 m above the dish model base.
+  Axes: +X/+Y aligned with tag 14; +Z out of the inside floor. The legacy ArUco
+  name "dish_floor" denotes this same frame. The marker plane is 0.0002 m above
+  it to avoid simulation z-fighting; this is not measured physical tag thickness.
+
+tube_1, tube_2, tube_3, tube_4
+  Origins: fixed physical rack-hole centers on the top-surface plane Z=0.
+  Axes: parallel to rack; +Z out of the top, +Y toward the rack back.
+
+    frame    physical slot    origin expressed in rack (m)
+    tube_1   slot_1           (-0.025, -0.025, 0)
+    tube_2   slot_2           (+0.025, -0.025, 0)
+    tube_3   slot_3           (-0.025, +0.025, 0)
+    tube_4   slot_4           (+0.025, +0.025, 0)
+
+  These are physical opening frames, NOT the simulator's three logical liquid
+  containers named tube_1..tube_3. Logical containers can occupy different slots
+  on each reset. Frame names do not determine identity, color, or occupancy.
+  Opening transforms exclude the uploaded tube's 5 mm lip/rim offset. Legacy
+  candidate_rim_center_* fields retain that offset; named tube transforms use
+  exactly the Z=0 plane. Neither provides aspiration depth.
+
+GRAPH AND RELATION SOURCES
+-------------------------
+Here "A <- B" denotes T_A_from_B; points flow B to A.
+
+    base <- side_camera <- rack <- tube_1
+                        |       <- tube_2
+                        |       <- tube_3
+                        |       <- tube_4
+                        <- dish
+    base <- flange <- tcp
+                   <- wrist_camera
+
+  T_base_from_side_camera         fixed_calibration (real) or simulation_model
+  T_flange_from_tcp               fixed_calibration (real) or simulation_model
+  T_flange_from_wrist_camera      fixed_calibration (real) or simulation_model
+  T_base_from_flange              robot_fk: dynamic robot kinematics
+  T_side_camera_from_rack         estimated_rgb: corners + known tag mounts
+  T_side_camera_from_dish         estimated_rgb: corners + known tag mounts
+  T_rack_from_tube_1..4           fixed_geometry: measured rack layout
+
+Inverse/composed transforms are derived, not independent calibrations. A wrist
+observation can replace a side observation using correctly timed FK/mounts and
+the same optical convention. Intrinsics/distortion must belong to the actual
+camera/resolution; side-camera intrinsics must not be reused for the wrist.
+
+FrameGraph in pipette_sim/coordinate_frames.py is a project-specific forest.
+It rejects unknown frame names, redundant cycles/alternate paths, configuration
+keys that disagree with direction labels, and unsupported provenance kinds.
+Labware edges must be fixed rack/opening geometry or camera-relative RGB poses;
+simulator labware/world poses cannot enter as calibration/model/FK edges.
+Missing paths raise KeyError rather than substituting identity.
+
+Graphs are snapshots, not a tf server or time synchronizer. Rebuild robot/camera
+FK for each robot state/exposure. add_labware_estimates clears previous RGB poses
+before inserting accepted current estimates; lost/ambiguous observations cannot
+silently reuse stale transforms. Multi-camera fusion/tracking is not implemented.
+
+CONFIGURATION AND PHYSICAL PLACEHOLDERS
+--------------------------------------
+config/rack_opening_frames.json
+  Canonical T_rack_from_tube_1..4; measured XY, exact top plane Z=0, meters.
+
+config/physical_calibration.json
+  These three matrices are null / uncalibrated, never substituted by identity:
+    T_base_from_side_camera
+    T_flange_from_tcp
+    T_flange_from_wrist_camera
+  No physical calibration has been attempted. Later fill measured rigid matrices,
+  status "calibrated", and actual provenance. add_physical_calibration refuses
+  populated matrices still marked uncalibrated and reports missing names.
+
+config/camera_side_sim.json and config/camera_side_balanced_sim.json
+  Existing SIMULATION-ONLY intrinsics and known model mounts. The legacy key
+  T_base_from_camera is supported with explicit camera metadata. Explicit keys
+  T_base_from_side_camera / T_base_from_wrist_camera are also accepted; a wrong
+  camera's key or conflicting explicit/legacy aliases are rejected. Simulation
+  files are never fallback values for physical calibration placeholders.
+
+config/object_frames.json
+  Existing model-derived rack/dish frames and tag mounts. Source hashes require
+  regeneration after model/mount changes via scripts/build_vision_geometry.py.
+  The legacy rack_top/dish_floor and candidate-rim fields are preserved.
+
+SIMULATION AND PERCEPTION BOUNDARY
+----------------------------------
+PipetteSim.coordinate_frames() returns a fresh graph with measured openings,
+T_base_from_flange from robot FK, and simulation-only virtual tool/camera mounts.
+Its adapter reads only base_link/flange runtime FK. It derives TCP/wrist mounts
+from model-local rigid chains, rejecting a chain across a joint. It never reads
+runtime rack/dish/tag/tube poses. The base/rack connection remains absent until
+RGB estimates are attached:
+
+    from pipette_sim.coordinate_frames import add_labware_estimates
+
+    graph = sim.coordinate_frames()
+    # prediction = estimate_labware(rgb, actual_camera_calibration, fixed_geometry)
+    add_labware_estimates(graph, prediction, camera_frame="side_camera")
+    T_base_from_tube_1 = graph.resolve(to_frame="base", from_frame="tube_1")
+
+MuJoCo camera axes are +X right, +Y up, +Z backward. The simulation adapter applies
+diag(1,-1,-1,1) to get OpenCV optical frames. Housing axes are not a substitute.
+
+RGB pose estimation receives pixels, intrinsics and fixed tag/model geometry,
+not simulator object/corner truth. It can fit multiple tags, flag one-tag results,
+or reject ambiguity. New frame_transforms JSON publishes explicit camera/object,
+rack/opening, and available camera/base-to-opening relations with direction labels
+and provenance. Legacy fields are intact. Without camera extrinsics there are no
+derived base transforms; no initial scene pose is substituted.
+
+Simulator object poses may be read AFTER prediction in evaluate_prediction(),
+--evaluate reports, and tests. They stay in evaluation_only fields and never enter
+FrameGraph or perception. add_labware_estimates ignores evaluation fields.
+The existing privileged scripted simulation expert remains unchanged and separate;
+this framework does not connect perception to that controller or issue motion.
+
+Small pixel reprojection error does not certify physical accuracy. Real object
+mounts, intrinsics/extrinsics, tool dimensions, tube seating, and wrist hand-eye
+calibration remain physical validation tasks.
+
+RUN AND VERIFY
+--------------
+    python scripts/check_coordinate_frames.py
+    python -m unittest discover -s tests -q
+
+The demo renders a fresh side RGB image, estimates rack/dish frames, attaches those
+estimates to robot/camera FK, and writes outputs/coordinate_frames/:
+  snapshot.json       typed fixed/dynamic/estimated relations + derived transforms
+  rgb_estimates.json  RGB-estimated poses and named opening transforms
+  side_rgb.png        original detector pixels
+  side_axes.png       image-estimated axes and candidate slots
+
+It checks the saved simulation camera mount against the actual virtual mount;
+it never calibrates from object truth. See README for ArUco image/evaluation demos.
+
+Tests cover matrix validation, inverse/point round trips, noncommuting composition,
+wrong direction labels, missing calibration, exact openings, stale-pose removal,
+and camera/tool FK across robot poses. Guarded simulation inputs prohibit labware
+state access; moving labware cannot change the robot/camera snapshot. Existing
+perception and control tests continue to run.
+
+FULL 6DOF RACK PUBLICATION AND ACCURACY VALIDATION
+------------------------------------------------
+    python scripts/validate_rack_pose.py --cameras balanced
+    python scripts/validate_rack_pose.py
+
+pipette_sim/rack_pose.py publishes fresh structured rack poses. It preserves raw
+image tag-pose branches and independent single-tag rack fits, then reports the
+final joint fit separately. Reconstructed tag poses are labeled as derived from
+that final fit. All rotations and heights remain unconstrained; there is no
+bench-plane prior, truth-based branch selection, or stale-pose fallback.
+
+Publications contain observed corners, calibration intrinsics/provenance, all
+matrices in the camera-tag-rack-base chain, opening transforms, translation,
+quaternion xyzw, axis vectors, and exposure metadata. Saved-image exposure time
+is unknown/null. Robot commands are never issued. A published result is available
+data, not a certificate: runtime accuracy_status remains not_evaluated.
+
+pipette_sim/rack_pose_evaluation.py scores predictions AFTER publication. The
+agreed acceptance in config/rack_pose_validation.json requires every actual
+published opening position within 5 mm of truth in base coordinates and rack
+rotation error <=2 degrees. Rack-origin position alone is not the gate. Missing
+poses/openings are non-passing. Camera-frame errors are diagnostic alongside
+the primary base-frame gate. Truth stays in evaluation_results.json, not poses.
+
+The script compares original/balanced cameras with paired seeded variation in
+placement, yaw, roll, pitch, height, and appearance. Synthetic lifted/tilted rack
+cases are static render stress tests, not dynamic placement simulations. Separate
+sensitivity cases reuse the same RGB fit with deliberate camera calibration
+errors (+10 mm base X, +1 degree camera Y) to expose composition sensitivity.
+No physical calibration is attempted. The active scene and physical placeholders
+are unchanged. See README for commands, output locations, and measured results.
+
+WORK OBSERVATION MOTION (SIMULATION ONLY)
+---------------------------------------
+    python scripts/move_to_work.py --seed 0 --color blue
+
+The motion adapter in pipette_sim/work_observation.py uses the existing RGB
+labware estimator and known simulation camera mounts. It requires independent
+accepted rack AND dish estimates; unreadable dish evidence blocks motion because
+its estimated obstacle cannot be placed. No fixture truth enters target/path
+generation. The private collision model removes every movable fixture collider
+and installs inflated boxes at the estimated poses. Robot joint observations,
+static bench/robot geometry, limits, FK and fixed model mounts are valid inputs.
+
+New assumption for motion: the rack is level. The raw published RGB 6DOF pose is
+preserved. T_base_from_rack_level retains its estimated origin XYZ and yaw while
+replacing roll/pitch by zero. Estimates tilted beyond the configured consistency
+limit are rejected. This does not change the existing unconstrained pose publisher
+or evaluators. Estimated height is retained, never replaced by actual rack height.
+
+T_base_from_tcp_work translates the tip to rack center plus modeled lip height
+(5 mm from TubeRoboFinal.stl) and configurable WORK clearance (60 mm). Its +Z points down, opposite
+rack +Z. Heading uses the existing Kinova vertical-IK tangential heading rule;
+this is a reachable tool orientation convention, not equality with rack yaw.
+The planned path first lifts, travels above the estimated rack, then descends
+to WORK. It is fully checked before execution and stops without tube approach.
+
+At capture, T_base_from_wrist_camera = T_base_from_flange @
+T_flange_from_wrist_camera comes from the actual joint observation and fixed
+modeled wrist mount at that simulation exposure. Expected opening projections
+use inverse(T_base_from_wrist_camera) @ T_base_from_rack_level @
+T_rack_from_tube_i, with the modeled rim offset along rack +Z. These are physical
+opening candidates, not logical liquid tube identities or measured ring centroids.
+The WORK-only mode produces no centroid target. The optional --align-color stage
+below supplies the estimated level-rim-plane constraint and explicit centroid axes.
+
+Joint commands use the current MuJoCo actuator interface, not ROS. Exported
+joint names, positions (radians) and time_from_start values support a future
+ROS JointTrajectory adapter; the JSON itself includes metadata and is not a ROS
+message. It is not tested with hardware controllers. Physical side-camera,
+tool-tip and wrist hand-eye calibration placeholders remain unchanged.
+See README for execution settings, current limitations and sourced scan proposals.
+
+RGB COLOR CENTROID AND VERTICAL HOVER (SIMULATION ONLY)
+-----------------------------------------------------
+    python scripts/move_to_work.py --seed 40 --color blue --align-color --viewer
+
+pipette_sim/color_targeting.py is independent of the simulator: RGB + camera
+intrinsics/distortion + exposure-matched T_base_from_wrist_camera + the leveled
+RGB rack estimate + fixed opening layout are its only observation/geometry inputs.
+The shared HSV configuration supplies colors. Rectification of the estimated rim
+plane permits a circular-ring fit rather than using the biased centroid of a
+partially liquid-filled color mask. Ring shape, unique color evidence, image
+bounds, and proximity to a known physical opening gate acceptance. The fitted
+point is never replaced by the nominal opening center or an actual simulator site.
+
+For pixel (u,v), undistort to the optical ray r_wrist. Express its origin c_base
+and direction r_base using T_base_from_wrist_camera. Intersect with the horizontal
+plane z = estimated rack-origin z + modeled lip height:
+    lambda = (rim_z_base - c_base.z) / r_base.z
+    p_base_centroid = c_base + lambda * r_base
+Parallel, behind-camera and out-of-range intersections reject.
+
+The centroid is a POSITION measurement. For explicit homogeneous transforms its
+orientation is assigned the rack's level yaw axes, with that provenance recorded:
+    T_base_from_centroid = [R_base_from_rack_level, p_base_centroid; 0 0 0 1]
+    T_wrist_camera_from_centroid = inverse(T_base_from_wrist_camera)
+                                   @ T_base_from_centroid
+    T_tcp_from_centroid = inverse(T_base_from_tcp) @ T_base_from_centroid
+These ephemeral named target transforms are exported separately from the fixed
+frame graph; orientation is not claimed to have been measured from a colored ring.
+
+T_base_from_tcp_goal puts the tip above p_base_centroid by the configured 30 mm,
+with tool +Z down. Tool heading uses the existing Kinova tangential-heading rule
+at each new target for reachability. The motion helper exports the explicit goal
+without overwriting T_base_from_tcp_work (the earlier central observation goal).
+Before final success, fresh stable wrist evidence verifies estimated lateral
+error <=2 mm; if needed the measured point is refined with new RGB/FK. Failure
+rejects and holds without insertion/aspiration or actual-pose fallback.
+
+pipette_sim/color_alignment.py adapts robot joints/FK and RGB to this pipeline,
+waits for low joint velocity, and plans scans/hover against estimated obstacles.
+Only after the entire routine returns does the script read actual tube identities,
+colors, sites and collision events for evaluation_only metrics. Final targeting
+images/transforms contain no oracle fields. See README and config/color_alignment.json.
+
+ASPIRATION, TRANSFER AND BLOWOUT (SIMULATION ONLY)
+------------------------------------------------
+    python scripts/move_to_work.py --seed 40 --color blue --transfer --viewer
+
+--transfer includes color alignment. Fresh wrist RGB confirms the chosen ring;
+the source insertion target is that measured centroid minus a configured depth
+along base +Z (down into the tube). The 62 mm default respects the modeled 76 mm
+tip, 10 mm collar and 4 mm clearance. Adequate fill is an explicit assumption.
+No liquid-height estimation, depth, container volumes or actual tube poses enter
+the policy. The provisional motor adapter commands a calibrated stroke; it does
+not measure delivered volume and is not the future separate hardware motor.
+
+After source withdrawal, fresh side-camera ArUco identifies the dish for coarse
+travel. At the dish observation pose, exposure-matched robot FK supplies
+T_base_from_wrist_camera. Wrist RGB tag 14 then supplies T_wrist_camera_from_dish,
+so T_base_from_dish = T_base_from_wrist_camera @ T_wrist_camera_from_dish.
+Stable close-range RGB poses replace the coarse side estimate before dish descent.
+The blowout TCP target is 5 mm above that observed dish-floor origin, with tool
++Z down. The robot retracts above the modeled rim before resetting the plunger.
+
+Private insertion planning retains open STL rack geometry and open dish walls
+at estimated poses. Tube collision corridors are generated at ALL four fixed
+openings, independently of nominal/runtime occupancy. Only the selected corridor
+is centered on its measured ring. The planner receives these estimates, fixed
+model shapes, and robot joints, never actual fixture state. Initial WORK travel
+retains its configured clearance; local over-rack moves omit unnecessary lift.
+speed_multiplier=1.5 uniformly compresses the retimed arm trajectory, preserving
+frame direction and 20 ms control samples while scaling velocity/acceleration
+limits consistently. Pipette motor rates are separate.
+
+All source/dish/volume/contact truth is accessed only after transfer returns for
+evaluation_only. Color-alignment accuracy uses the saved robot-FK snapshot at
+alignment rather than incorrectly comparing the final tip above the dish to the
+source tube. On failure, motion holds without automatic blind dispensing.
+
+RUNTIME AND PLAYBACK
+--------------------
+    python scripts/move_to_work.py --seed 40 --color blue --transfer --viewer --playback-speed 0 --camera-fps 3
+
+Tighter numerical IK convergence reduces sample-to-sample staircase artifacts.
+The first small FK-to-IK correction is blended with minimum-jerk timing rather
+than creating a one-sample acceleration impulse that slows an entire trajectory.
+Its Cartesian deviation is checked against 0.2 mm, and all generated samples
+still receive joint-limit, velocity, acceleration and collision checks.
+
+speed_multiplier controls robot trajectory timing. --playback-speed controls
+only simulation wall-clock pacing: 0 is unpaced, 1 paced and 2 up to twice real
+time. All modes retain the 20 ms physics/control step, full-resolution perception
+and exposure-matched frame snapshots. Preview frame/event throttling is separate
+from explicit RGB measurements used to target source/dish. Motor rates are unchanged.
+Timing metrics exclude final viewer inspection and contain no fixture-truth inputs.
+
+MEASURED SUPPORT MOUNTS AND APPROXIMATE PETRI-DISH GEOMETRY
+---------------------------------------------------------
+Tags 12/13 centers now derive from the physical 37.6 mm white tile's measured
+edges. Rack-body coordinates (meters): tag 12=(-.0502,+.0003,.0952),
+tag 13=(+.0502,+.0005,.0962). Orientations remain upright; tag 11 stays on the
+back upper tab. Rack top frame and fixed tube opening transforms are unchanged.
+See docs/labware_mounting.txt for white-edge measurement conventions.
+
+The dish outside circumference is approximately 17 inches (431.8 mm), giving
+137.45 mm outer diameter. Wall thickness is 0.5 mm; height is interpreted as
+14 mm overall. Retained UNMEASURED floor thickness is 3 mm, leaving 11 mm inside
+depth. The floor-frame origin is still body Z=3 mm; tag-14 center stays body
+Z=3.2 mm (existing rendering offset), aligned to the dish center in X/Y.
+Source: config/labware_measurements.json. Nominal/physical object geometry,
+visual/collision walls, capacity and planning bounds use the updated dimensions.
+Physical marker sizes remain 28.2 mm; simulation sizes remain 30 mm.
+Earlier dish-pose/transfer measurements predate this revision and need rerunning.
+
+Reduced wall occlusion does not make a single flat tag's pose unique. An ID may
+decode while two geometrically different poses have similar pixel errors. The
+existing ambiguity gate remains active; no bench-level dish prior or simulator
+pose fallback was added in this geometry-only revision. See README for measured
+seed-300 improvement at the initial gate and remaining dish-pose regressions.

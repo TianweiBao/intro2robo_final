@@ -1,0 +1,225 @@
+STATIONARY PHYSICAL CAMERA CALIBRATION AND RGB VISION
+====================================================
+For the combined user instructions, including the exact probe/ChArUco walkthrough
+and the full HSV setup/capture/label/tune/evaluate sequence, start with
+CALIBRATION_INSTRUCTIONS.txt in the project root. This file retains the detailed
+intrinsic and geometric validation reference below.
+
+CURRENT PRINT BATCH: both 50 mm bars measure 47 mm, uniformly in X and Y.
+Use 28.2 mm ChArUco squares and 20.68 mm board markers. Physical rack/dish tags
+are 28.2 mm black squares with 4.7 mm white buffers (37.6 mm full tiles).
+Reported measurements: config/physical_print_measurements.json.
+The physical preview/evaluator default to config/object_frames_physical.json.
+Print scaling alone changes tag lengths/corners. Separately, tags 12/13 centers
+now use measured white-edge offsets; other mounts and all rotations still need
+physical verification. See docs/labware_mounting.txt for offsets and dish-tag-14
+placement. Real rack dimensions and simulation tags were not scaled.
+The 30/22/50 mm print dimensions below describe the NOMINAL digital originals.
+
+Implemented: capture, offline intrinsic solve, read-only color/pose preview and
+independent range/position checks. NO motion planning, ROS, arm or pipette commands.
+Hardware: Logitech C920 Pro HD (wrist), computer webcam (temporary side camera).
+The MuJoCo wrist camera remains the existing virtual model; its calibration/mount
+must never be substituted for either physical camera.
+
+1. PRINT THE BOARD AND PREPARE EACH CAMERA
+-----------------------------------------
+Open aruco/calibration/charuco_us_letter_print.html or charuco_a4_print.html.
+Print/Save as PDF at 100% / Actual size with matching paper, no margins or browser
+headers/footers. Measure 30 mm squares in X/Y and the 50 mm ruler. Mount rigid,
+flat and matte; retain the 10 mm white surround. Pattern: 150 x 210 mm, 5 x 7
+squares, 22 mm markers, DICT_4X4_50 IDs 18-34. The same board serves both cameras.
+Nominal rack tags are 17 front, 11 back, 12 left, 13 right; dish tag is 14. Tag 17
+replaces retired tag 10 at the same mount. Nominal digital black squares remain
+30 mm (28.2 mm in the current 94% print batch); do not use the 22 mm board-marker size.
+
+Use the existing project Python environment (requirements.txt); no extra camera
+SDK, ROS or PDF library is required by these tools. Both selected cameras use
+local webcam sources; no network streaming setup is needed.
+
+Profiles are REQUESTED modes, not intrinsics or verified hardware capabilities:
+  config/camera_wrist_c920.json
+  config/camera_side_webcam.json
+Both currently request 1280 x 720. Change a profile to the stream's actual native
+size BEFORE collecting, if needed. The tools never silently resize or crop.
+Disable autofocus, digital zoom, image mirroring and software framing/cropping.
+Lock sharp focus at useful working distances. Use normal color video. Fix illumination
+and, where possible, white balance/exposure for repeatable HSV classification.
+
+Both profiles request autofocus off. Fixed-focus webcams may not expose this
+control. OpenCV controls depend on the backend:
+read reported values/warnings and verify visually. Unsupported controls may report
+zero, so zero is not proof that focus is locked. Use driver settings when needed.
+--focus accepts the driver's manual units, not meters. Settle on a sharp value
+before capturing, then supply the same value during preview. Serial identity
+cannot reliably be authenticated by OpenCV: manually confirm camera/index/profile.
+
+2. SELECT AND TEST THE LOCAL WEBCAMS
+-----------------------------------
+From the project root, with the project environment active:
+  python scripts/capture_camera_calibration.py --profile config/camera_side_webcam.json --source 0 --probe
+The computer webcam is assumed to be index 0 in these examples. Confirm which
+physical lens supplies the image when capturing (cover/uncover it briefly).
+For the C920, use its actual index; the examples below use index 1 when both
+cameras are connected:
+  python scripts/capture_camera_calibration.py --profile config/camera_wrist_c920.json --source 1 --probe
+Indexes can change after reconnecting devices. They do not authenticate a camera.
+The probe checks decoding/resolution; capture opens the window for visual checks.
+If the requested 1280 x 720 mode is unavailable, set the profile to the actual
+reported native resolution BEFORE collecting; the program will not resize.
+On Windows, --backend dshow
+is an optional alternative if the default backend cannot expose webcam controls.
+The probe reads one frame, prints actual size/control reports and closes; no GUI,
+dataset, robot connection, calibration or pose claim is created.
+
+3. REPLACE THE TEMPORARY CAMERA LATER
+------------------------------------
+- Copy config/camera_side_webcam.json to a NEW profile such as
+  config/camera_side_replacement.json. Set distinct device_label/model values
+  for the actual replacement, its native resolution and supported controls.
+- Select its source index, verify it visually and capture a NEW dataset. Use new
+  session/output paths and a separate calibration file, such as
+  config/camera_side_replacement_physical.json. Do not overwrite the old captures.
+- Pass the new --profile, --source and --calibration to the SAME tools. No changes
+  to color detection, ArUco pose estimation or frame composition are needed.
+- Calibrate a different physical camera even if its resolution/model matches.
+  Change device_label to distinguish units of the same model. Known profile,
+  resolution and focus changes reject; OpenCV cannot detect that the wrong
+  physical device was chosen if a user reuses the old label/profile manually.
+- A changed mount will require fresh camera-to-base/hand-eye calibration once
+  robot-frame integration is introduced. Those transforms are currently null.
+- Physical webcam movement is allowed for this camera-frame-only milestone,
+  but the lens, focus/zoom, resolution and image processing must match calibration.
+
+Host receive timestamps are saved, not exposure timestamps. Allow each stationary
+view to settle; exposure synchronization is a separate future robot task.
+
+4. CAPTURE TRAINING AND HELD-OUT IMAGES
+--------------------------------------
+The commands below use the current confirmed 28.2 mm printed square pitch.
+For a small UNIFORM print scaling difference, specify the measured pitch; all
+marker/board dimensions are scaled consistently in the session's board definition.
+Nonuniform X/Y scaling or warping requires reprinting, not a one-number correction.
+
+  python scripts/capture_camera_calibration.py --profile config/camera_side_webcam.json --source 0 --measured-square-mm 28.2 --output-dir data/calibration/side_session_01
+  python scripts/capture_camera_calibration.py --profile config/camera_wrist_c920.json --source 1 --measured-square-mm 28.2 --output-dir data/calibration/wrist_session_01
+
+One camera at a time: C saves a TRAIN view; V saves an independent CHECK view;
+Q/Esc finishes. Save 25-40 sharp varied train views and 8-10 independent check
+views. Cover center, edges/corners, several distances, and board tilt around both
+axes. These tools need at least 12 accepted train and 5 check views; this minimum
+is not a recommendation to stop early. Move/tilt the BOARD manually; no arm motion.
+Captured views need at least 12/24 corners, noncollinear spread and sufficient
+image coverage/blur score. Exact duplicate frames reject. Do not reuse training
+images as check views or repeatedly tune against the same check set.
+Keep the physical board dimensions and definition fixed for the entire session.
+Directories must be new. Captures are persistent, excluded from git and separate
+from outputs; the output-cleaning script does not remove data/calibration.
+
+5. FIT INTRINSICS OFFLINE
+-------------------------
+  python scripts/calibrate_camera.py data/calibration/wrist_session_01 --output-calibration config/camera_wrist_physical.json --output-dir outputs/calibration_wrist_01
+  python scripts/calibrate_camera.py data/calibration/side_session_01 --output-calibration config/camera_side_physical.json --output-dir outputs/calibration_side_01
+
+The solver re-detects corners in raw images, checks hashes/size/duplicates and
+reported focus stability, then fits OpenCV's 5-coefficient pinhole distortion
+model using TRAIN views only. It rejects insufficient position/size/tilt diversity.
+CHECK views fit their own poses with FIXED intrinsics; they never refit the lens.
+Both train and held-out RMS must be <=0.5 px (adjustable). Reports include per-view
+errors, accepted/rejected observations, coverage and intrinsic uncertainty.
+If pixel review fails, diagnostic reports are saved but the requested active
+calibration file is NOT created. Existing files are never overwritten.
+This pinhole model must be reviewed for the actual stream: poor residuals may
+require better data or another distortion model. Rectified images must not be
+undistorted again. Physical device/mode/print measurement are user declarations;
+pixel review alone cannot confirm metric accuracy or print flatness/scale.
+Existing captures declared at the wrong pitch can be fitted with
+--measured-square-mm 28.2 and NEW output paths; originals remain unchanged.
+After reprinting at another scale, update the measurements and generate/select
+a matching physical geometry file. See the combined instructions for commands.
+
+6. PREVIEW COLORS AND RACK/DISH FRAMES, WITHOUT MOTION
+------------------------------------------------------
+Remove the calibration board and show the actual rack/dish with measured 30 mm
+tags in their configured mounts. Nominal model tag-to-object transforms are
+reused; verify/measure real placement before interpreting the resulting frames
+as physically accurate. --geometry accepts a separate object-frame definition.
+
+  python scripts/preview_physical_vision.py --profile config/camera_side_webcam.json --calibration config/camera_side_physical.json --source 0 --output-dir data/calibration/side_preview_01
+  python scripts/preview_physical_vision.py --profile config/camera_wrist_c920.json --calibration config/camera_wrist_physical.json --source 1 --output-dir data/calibration/wrist_preview_01
+
+S saves raw/annotated PNGs and pose/color JSON; Q/Esc exits. Close the other program
+before reopening the same webcam. The live window shows:
+- red/green/blue regions and 2D centroids; NO tube identity/occupancy or 3D color target;
+- independent rack/dish axes and full camera-frame transforms from RGB ArUco;
+- IDs, rejection/ambiguity status, reprojection RMSE, forward Z and 3D range;
+- camera-frame results only; no base pose, motion planning or robot connection.
+Rack origin is the top-plate center; dish origin is inside-floor center. Axes
+match docs/coordinate_frames.txt. Existing single/multi-tag ambiguity checks
+remain active. A rejection must be diagnosed, not replaced by an assumed pose.
+
+Use --target board with the original calibrated board to inspect its camera-frame
+pose/range (range is to PATTERN CENTER, not the top-left board origin). Or check a
+saved image headlessly (add --display for a window):
+  python scripts/preview_physical_vision.py --profile config/camera_side_webcam.json --calibration config/camera_side_physical.json --image path/to/raw.png --output-dir outputs/saved_real_image_01
+
+Simulated calibration files, wrong role/profile, resolution mismatches and known
+focus/zoom changes reject. Physical calibration has no extrinsic transform; base
+mount placeholders stay null. HSV starts from config/hsv_baseline.json, not a
+claim of tuned physical colors. --hsv-config accepts the existing shared format;
+use webcam_basin_demo.py, annotate_vision_dataset.py, tune_vision_hsv.py and
+evaluate_vision_dataset.py for labeled physical color tuning/validation per camera.
+The approved whole-tube HSV workflow is now implemented: profiled capture uses
+--target-type tube_color_region and an explicit session --split, labeling switches
+to material masks without tube identity/centers, the tuner supports --interactive,
+and the evaluator supports --compare-config. See the combined instructions for
+complete commands and physical setup. Saved HSV camera bindings and known fixed
+settings are checked in the preview; --min-area only overrides saved values when
+provided explicitly. Old unbound baselines remain available for comparison.
+
+7. INDEPENDENT METRIC AND COLOR CHECKS
+-------------------------------------
+Capture separate measured rack/dish/board scenes at side distances around 0.3,
+0.6 and 0.9 m and actual usable wrist distances. Include off-axis and difficult
+views. Use the camera OPTICAL reference, not the housing edge; record measurement
+uncertainty. A ruler to the housing cannot establish 5 mm optical-center accuracy.
+Repeatability/distance changes on a measured rail are useful supplementary checks.
+
+Copy config/camera_pose_measurements.example.json next to check images, replace
+filenames and null references with actual measurements. Each case target is
+board, rack or dish. reference.range_m is 3D range to its declared center/origin.
+reference.position_camera_m is optional independent camera-optical XYZ; only this
+supports 3D position-error validation. Do not substitute this program's predictions
+as references. expected_colors optionally scores frame-level color presence.
+An optional reference.rotation_camera_from_target (proper 3 x 3 rotation matrix)
+enables orientation scoring; its review threshold defaults to 5 degrees and can
+be changed with --orientation-threshold-deg. Pose axes follow the named target
+frame, not arbitrary Euler-angle conventions.
+
+  python scripts/validate_camera_pose.py data/calibration/side_preview_01/measurements.json --profile config/camera_side_webcam.json --calibration config/camera_side_physical.json --output-dir outputs/physical_pose_validation_01
+
+Report: summary.md, summary.json, per-scene results.json and annotated images.
+Default position/range error threshold: 0.005 m. Outcomes distinguish correct-valid,
+safe-rejected and wrong-valid estimates. Errors include mean/RMS/p95/max; rejection
+rate, signed bias, grouped reference ranges and target types are retained. Range-only data
+does NOT certify XYZ, orientation or tube insertion accuracy. Color presence
+matches do not prove correct segmentation or tube association. Exit 0 means at
+least one correct-valid pose, no wrong-valid poses and no failed color-presence
+checks; review acceptance coverage too. It is not a robot-readiness certificate.
+
+VALIDATION AND REMAINING HARDWARE WORK
+--------------------------------------
+Automated tests use synthetic pixel data/mocked sources, including fitting known
+intrinsics, held-out isolation, the offline CLI chain, tag-derived frames, colors,
+rejections and camera-mode mismatch. Neither real camera has been tested in this
+environment. No measured camera calibration was created.
+Camera-to-base, wrist hand-eye, final TCP, actual tag mounts, exposure synchronization and
+robot-driver integration remain separate tasks. Existing simulation code is intact.
+
+SOURCES
+-------
+OpenCV ChArUco calibration:
+https://docs.opencv.org/4.x/da/d13/tutorial_aruco_calibration.html
+Logitech C920 specifications / autofocus:
+https://support.logi.com/hc/en-gb/articles/17368441997847-C920-Technical-Specifications
+https://www.logitech.com/assets/42685/4/c920-quickstart-guide.pdf

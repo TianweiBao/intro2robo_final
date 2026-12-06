@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "source": "User reports both ChArUco and tag-sheet 50 mm scale bars measure 47 mm, with equal horizontal and vertical scaling.",
+  "units": "millimeters",
+  "charuco": {
+    "nominal_scale_bar_mm": 50.0,
+    "measured_scale_bar_mm": 47.0,
+    "uniform_xy_confirmed": true
+  },
+  "labware_tags": {
+    "nominal_scale_bar_mm": 50.0,
+    "measured_scale_bar_mm": 47.0,
+    "uniform_xy_confirmed": true
+  },
+  "scope": "Current physical print batch only; not simulation dimensions or future prints.",
+  "note": "Square and black-marker sizes are derived from the reported uniform scale, not independent caliper measurements. No measurement uncertainty was supplied. Separately, tag-12/13 centers use reported white-edge offsets in config/labware_measurements.json. Other marker mounts and all orientations still need physical verification."
+}

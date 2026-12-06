@@ -1,0 +1,33 @@
+{
+  "scope": "active_model_documentation_RGB_detection",
+  "active_rack_ids": [
+    17,
+    11,
+    12,
+    13
+  ],
+  "dish_id": 14,
+  "front_replaces": 10,
+  "views": [
+    {
+      "image": "applied_front_right.png",
+      "detected_ids": [
+        13,
+        17
+      ]
+    },
+    {
+      "image": "applied_back_left.png",
+      "detected_ids": [
+        11,
+        12
+      ]
+    },
+    {
+      "image": "applied_dish.png",
+      "detected_ids": [
+        14
+      ]
+    }
+  ]
+}

@@ -13,6 +13,8 @@ from pipette_sim.basin_vision import observe_rgb_frame
 from pipette_sim.randomization import randomize
 from pipette_sim.sim import COLORS, PipetteSim
 from pipette_sim.tube_association import associate_tubes
+from pipette_sim.vision_evaluation import evaluate_episode
+from pipette_sim.vision_config import SIM_CONFIG_PATH, load_vision_config
 
 
 class SimBasinVisionTests(unittest.TestCase):
@@ -41,13 +43,28 @@ class SimBasinVisionTests(unittest.TestCase):
         self.assertTrue(observations)
         self.assertTrue({observation.color for observation in observations}.issubset(set(COLORS)))
 
-    def test_nominal_side_camera_associates_tube_colors(self) -> None:
-        result = associate_tubes(self._side_observations_or_skip())
-        self.assertTrue(result.valid, result.reason)
-        self.assertEqual(result.tube_colors, self.sim.tube_colors)
+    def test_grid_scene_rejects_legacy_row_association(self) -> None:
+        result = associate_tubes(self._side_observations_or_skip(), rack_layout=self.sim.rack_layout)
+        self.assertFalse(result.valid)
+        self.assertEqual(result.tube_colors, {})
+        self.assertIn("2x2", result.reason)
 
-    def test_randomized_side_camera_associates_tube_colors(self) -> None:
+    def test_randomized_grid_scene_requires_calibrated_association(self) -> None:
         randomize(self.sim, np.random.default_rng(7))
-        result = associate_tubes(self._side_observations_or_skip())
-        self.assertTrue(result.valid, result.reason)
-        self.assertEqual(result.tube_colors, self.sim.tube_colors)
+        result = associate_tubes(self._side_observations_or_skip(), rack_layout=self.sim.rack_layout)
+        self.assertFalse(result.valid)
+        self.assertEqual(result.tube_colors, {})
+
+    def test_full_color_body_blobs_are_scored_separately_from_openings(self):
+        self._side_observations_or_skip()
+        before, _, _, _ = evaluate_episode(self.sim, 0, 0, config=load_vision_config())
+        after, _, _, association = evaluate_episode(self.sim, 0, 0, config=load_vision_config(SIM_CONFIG_PATH))
+        self.assertEqual(before.visible_rings, 3)
+        # Actual current-scene baseline: full-color shafts merge into side-view
+        # HSV blobs, so one blob centroid misses its visible opening. The legacy
+        # blob detector must not turn these into a valid tube assignment.
+        self.assertEqual(before.matched_rings, 2)
+        self.assertEqual(after.matched_rings, 2)
+        self.assertFalse(after.association_supported)
+        self.assertFalse(association.valid)
+        self.assertEqual(after.predicted_tube_colors, {})

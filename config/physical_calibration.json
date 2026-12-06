@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "units": "meters",
+  "scope": "hardware_placeholder",
+  "note": "Null means unavailable, never identity. No physical calibration or hand-eye calibration has been performed. Replace matrices only with measured/validated mounting calibration, retaining explicit frame directions and provenance.",
+  "transforms": {
+    "T_base_from_side_camera": {"to_frame": "base", "from_frame": "side_camera", "matrix": null, "status": "uncalibrated", "provenance": "TODO: external-camera extrinsic calibration; OpenCV optical axes"},
+    "T_flange_from_tcp": {"to_frame": "flange", "from_frame": "tcp", "matrix": null, "status": "uncalibrated", "provenance": "TODO: actual pipette tip/tool mounting and TCP calibration"},
+    "T_flange_from_wrist_camera": {"to_frame": "flange", "from_frame": "wrist_camera", "matrix": null, "status": "uncalibrated", "provenance": "TODO: physical wrist optical-frame hand-eye/mount calibration"}
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "volume_ul": 1000.0,
+  "insertion_depth_m": 0.062,
+  "collar_clearance_m": 0.004,
+  "insertion_speed_m_s": 0.025,
+  "withdrawal_speed_m_s": 0.04,
+  "travel_clearance_m": 0.04,
+  "dish_observation_clearance_m": 0.08,
+  "dispense_height_above_floor_m": 0.005,
+  "collision_margin_m": 0.0005,
+  "max_dish_tilt_deg": 5.0,
+  "max_fresh_pose_shift_m": 0.03,
+  "stable_frames": 3,
+  "pose_spread_m": 0.002,
+  "press_speed_m_s": 0.008,
+  "aspirate_speed_m_s": 0.003,
+  "blowout_speed_m_s": 0.004,
+  "motor_settle_tolerance_m": 0.0002,
+  "motor_settle_timeout_s": 1.0,
+  "liquid_dwell_s": 0.5,
+  "note": "Simulation only. Adequate source fill is assumed; no liquid-level perception or true liquid-volume inputs. 62 mm insertion = modeled 76 mm tip minus 10 mm collar and 4 mm clearance. Dose is a calibrated motor-stroke command, not a sensor-measured aspirated amount. Replace the simulated plunger adapter when the separate motor is integrated. Fresh RGB rack/color and wrist-camera dish tag observations define targets."
+}

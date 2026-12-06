@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "camera": "wrist",
+  "device_label": "logitech_c920_wrist",
+  "model": "Logitech C920 Pro HD",
+  "image_size_px": [1280, 720],
+  "stream_description": "Raw BGR USB webcam stream, no software crop/zoom/mirror/undistortion",
+  "controls": {"autofocus": 0},
+  "note": "Requested capture mode, NOT calibration. Confirm actual device/index, sharp manual focus and driver control support. Change resolution before capture if needed; calibrate each mode independently. Serial identity is not verified by OpenCV."
+}

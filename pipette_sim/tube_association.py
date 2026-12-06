@@ -54,13 +54,16 @@ def _invalid(reason: str) -> TubeAssociationResult:
 
 
 def associate_tubes(observations: list[BasinObservation],
-                    config: RackAssociationConfig = RackAssociationConfig()) -> TubeAssociationResult:
+                    config: RackAssociationConfig = RackAssociationConfig(), *,
+                    rack_layout: str = "legacy_row") -> TubeAssociationResult:
     """Choose one aligned observation per color and map left-to-right centers to rack slots.
 
     Multiple contours of the same color are expected because the simulator can show both colored
     liquid and the matching rim ring. Candidate triples are scored by confidence, common image row,
     and regular horizontal spacing. Ambiguous or incomplete evidence returns ``valid=False``.
     """
+    if rack_layout != "legacy_row":
+        return _invalid("The 2x2 rack requires calibrated slot projection/ArUco association; legacy row matching is disabled")
     if len(config.tube_names) != len(config.colors) or len(config.colors) != 3:
         raise ValueError("This rack association requires exactly three tube names and three colors")
 

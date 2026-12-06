@@ -73,21 +73,25 @@ TUBE_CALLOUT_BGR = (0, 150, 190)  # dark yellow in OpenCV BGR order
 
 
 def color_mask(hsv_frame: np.ndarray, color: str,
-               hsv_ranges: dict[str, tuple[HSVRange, ...]] = DEFAULT_HSV_RANGES) -> np.ndarray:
+               hsv_ranges: dict[str, tuple[HSVRange, ...]] = DEFAULT_HSV_RANGES,
+               kernel_size: int = 3) -> np.ndarray:
     """Return a cleaned binary mask for one named color in an OpenCV HSV image."""
     if color not in hsv_ranges:
         raise ValueError(f"Unsupported color {color!r}; expected one of {tuple(hsv_ranges)}")
     mask = np.zeros(hsv_frame.shape[:2], dtype=np.uint8)
     for interval in hsv_ranges[color]:
         mask = cv2.bitwise_or(mask, cv2.inRange(hsv_frame, interval.lower, interval.upper))
-    # A 3x3 kernel removes isolated pixels without erasing the deliberately narrow tube-rim
-    # targets in simulator and wrist-camera views.
-    kernel = np.ones((3, 3), dtype=np.uint8)
+    # Opening removes structures thinner than its kernel. Use size 1 (no cleanup)
+    # for distant tube lips, which can be only 1-2 pixels thick in the side view.
+    if type(kernel_size) is not int or kernel_size < 1 or kernel_size % 2 != 1:
+        raise ValueError("kernel_size must be a positive odd integer")
+    kernel = np.ones((kernel_size, kernel_size), dtype=np.uint8)
     return cv2.morphologyEx(cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel), cv2.MORPH_CLOSE, kernel)
 
 
 def detect_basins(frame_bgr: np.ndarray, min_area_px: float = 500.0,
-                  hsv_ranges: dict[str, tuple[HSVRange, ...]] = DEFAULT_HSV_RANGES) -> list[BasinDetection]:
+                  hsv_ranges: dict[str, tuple[HSVRange, ...]] = DEFAULT_HSV_RANGES,
+                  kernel_size: int = 3) -> list[BasinDetection]:
     """Detect colored regions larger than ``min_area_px`` in a BGR image.
 
     Multiple regions of the same color are retained. Results are ordered RED, GREEN, BLUE and then
@@ -103,7 +107,7 @@ def detect_basins(frame_bgr: np.ndarray, min_area_px: float = 500.0,
     for color in COLOR_ORDER:
         if color not in hsv_ranges:
             continue
-        contours, _ = cv2.findContours(color_mask(hsv, color, hsv_ranges), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        contours, _ = cv2.findContours(color_mask(hsv, color, hsv_ranges, kernel_size), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
         candidates: list[BasinDetection] = []
         for contour in contours:
             area = float(cv2.contourArea(contour))
@@ -145,12 +149,15 @@ def detection_confidence(detection: BasinDetection, min_area_px: float) -> float
 
 def observe_basins(frame_bgr: np.ndarray, camera: str, timestamp_s: float | None = None,
                    min_area_px: float = 500.0,
-                   hsv_ranges: dict[str, tuple[HSVRange, ...]] = DEFAULT_HSV_RANGES) -> list[BasinObservation]:
+                   hsv_ranges: dict[str, tuple[HSVRange, ...]] = DEFAULT_HSV_RANGES,
+                   kernel_size: int = 3) -> list[BasinObservation]:
     """Convert HSV detections from one frame into camera-aware basin observations."""
     if not camera.strip():
         raise ValueError("camera must be a non-empty name")
     timestamp_s = time.monotonic() if timestamp_s is None else float(timestamp_s)
-    detections = detect_basins(frame_bgr, min_area_px, hsv_ranges)
+    if not np.isfinite(min_area_px) or min_area_px <= 0:
+        raise ValueError("min_area_px must be finite and positive")
+    detections = detect_basins(frame_bgr, min_area_px, hsv_ranges, kernel_size)
     return [BasinObservation(
         color=detection.color,
         camera=camera,

@@ -4,9 +4,9 @@ dish, cameras and lights around the Gen3 lite + pipette defined in models/gen3_l
 Regenerate with `python scripts/build_scene.py` after changing SceneConfig.
 
 Names used at runtime:
-  containers  tube_1..tube_3 (left to right as seen from the front of the bench) and dish; each has
+  containers  tube_1..tube_3 (logical tubes assigned to physical slots) and dish; each has
               a site "<name>_floor" at its lowest inner point and a liquid geom "<name>_liquid"
-  target rings "<name>_target_ring" are visual-only colored annuli at tube openings
+  target rings "<name>_target_ring" retain the uploaded tube's wide colored lip
   bodies      tube_rack, dish
   cameras     wrist (on the robot), side (fixed, for the policy), overview and top (documentation)
 """
@@ -21,6 +21,9 @@ import numpy as np
 from . import specs as S
 from .ik import READY_Q
 from .liquid import LIQUID_LIFT, liquid_column
+from .rack_layout import LAYOUT, DEFAULT_ACTIVE_SLOTS, slot_xy
+from .aruco_markers import marker_assets, marker_geoms
+from .tube_geometry import load_tube_geometry, mesh_xml, bottom_collision_vertices
 
 MODELS_DIR = Path(__file__).resolve().parent.parent / "models"
 ENV, ARM, TOOL, TIP, GRIPPER = 1, 2, 4, 8, 16
@@ -29,7 +32,7 @@ ENV, ARM, TOOL, TIP, GRIPPER = 1, 2, 4, 8, 16
 @dataclass
 class Placement:
     """Labware pose on the bench in polar coordinates around the robot base. The labware's +x axis
-    is tangential (counter-clockwise), so the tube rack runs left to right as seen from the front."""
+    is tangential (counter-clockwise); physical slot coordinates rotate with the rack."""
 
     r: float
     theta_deg: float
@@ -44,7 +47,7 @@ class SceneConfig:
     tube_rack: Placement = field(default_factory=lambda: Placement(0.32, -28.0))   # source, front-left
     dish: Placement = field(default_factory=lambda: Placement(0.32, 28.0))         # destination, front-right
     tube_colors: tuple[str, ...] = S.DEFAULT_TUBE_COLORS
-    tube_volume_ul: float = 30000.0
+    tube_volume_ul: float = S.DEFAULT_TUBE_VOLUME_UL
     dish_volume_ul: float = 0.0
 
 
@@ -83,10 +86,11 @@ def _ring(r: float, z: float, n: int = 16) -> list[float]:
     return out
 
 
-def _shell_mesh(name: str, r_out: float, r_in: float, height: float, n: int = 32) -> str:
+def _shell_mesh(name: str, r_out: float, r_in: float, height: float, n: int = 32,
+                r_out_top: float | None = None) -> str:
     """Visual-only open-topped cylindrical shell (outer wall, rim, inner wall, bottom ring)."""
     verts = []
-    for r, z in ((r_out, 0.0), (r_out, height), (r_in, height), (r_in, 0.0)):
+    for r, z in ((r_out, 0.0), (r_out if r_out_top is None else r_out_top, height), (r_in, height), (r_in, 0.0)):
         verts += _ring(r, z, n)
     ob, ot, it, ib = 0, n, 2 * n, 3 * n
     faces = []
@@ -125,45 +129,64 @@ def _liquid(name: str, spec: S.ContainerSpec, volume: float, cx: float, cy: floa
 # ----------------------------------------------------------------------------------------------
 # labware
 # ----------------------------------------------------------------------------------------------
+def _rack_top_triangles() -> np.ndarray:
+    """Actual STL top-face triangles; extruded convex pieces preserve all four holes."""
+    dt = np.dtype([("normal", "<f4", (3,)), ("vertices", "<f4", (3, 3)), ("attribute", "<u2")])
+    raw = (MODELS_DIR.parent / LAYOUT["mesh"]).read_bytes()
+    triangles = np.frombuffer(raw, dtype=dt, offset=84)["vertices"].astype(float)
+    scale = LAYOUT["mesh_scale_to_m"]
+    top = triangles[np.all(np.isclose(triangles[:, :, 1] * scale, S.TUBE_RACK_HEIGHT), axis=1)]
+    if not len(top):
+        raise ValueError("Rack mesh has no expected top plane; update rack_layout.json")
+    hx, hy = S.TUBE_RACK_HALF
+    return np.stack((top[:, :, 0] * scale - hx, hy - top[:, :, 2] * scale,
+                     top[:, :, 1] * scale), axis=-1)
+
+
 def _tube_rack(cfg: SceneConfig) -> list[str]:
     x, y, yaw = cfg.tube_rack.pose()
-    spec = S.TUBE_50ML
+    spec, floor, rim = S.SOURCE_TUBE, S.TUBE_FLOOR_Z, S.TUBE_RIM_Z
     hx, hy = S.TUBE_RACK_HALF
-    deck_z, floor = 0.062, S.TUBE_FLOOR_Z
-    cone_top, rim = floor + spec.cone_height, floor + spec.depth
     out = [f'<body name="tube_rack" pos="{_f(x, y, 0)}" quat="{_f(*_yaw_quat(yaw))}">',
-           f'<geom name="rack_base" class="env_both" type="box" size="{_f(hx, hy, S.TUBE_RACK_BASE / 2)}" '
-           f'pos="{_f(0, 0, S.TUBE_RACK_BASE / 2)}" material="rack_white"/>']
-    for sx in (-hx + 0.004, hx - 0.004):
-        for sy in (-hy + 0.004, hy - 0.004):
-            out.append(f'<geom class="env_vis" type="cylinder" size="{_f(0.003, (deck_z - S.TUBE_RACK_BASE) / 2)}" '
-                       f'pos="{_f(sx, sy, (deck_z + S.TUBE_RACK_BASE) / 2)}" material="rack_white"/>')
-    # deck: bars along the row and between the tube holes
-    for sy in (-hy + 0.003, hy - 0.003):
-        out.append(f'<geom class="env_vis" type="box" size="{_f(hx, 0.003, 0.002)}" pos="{_f(0, sy, deck_z)}" material="rack_white"/>')
-    for sx in (-hx + 0.003, -S.TUBE_RACK_PITCH / 2, S.TUBE_RACK_PITCH / 2, hx - 0.003):
-        out.append(f'<geom class="env_vis" type="box" size="{_f(0.003, hy, 0.002)}" pos="{_f(sx, 0, deck_z)}" material="rack_white"/>')
-    out.append(f'<geom class="env_vis" type="box" size="{_f(hx, 0.0012, 0.006)}" pos="{_f(0, -hy - 0.0012, deck_z - 0.004)}" '
-               f'material="accent_purple"/>')
+           '<geom name="rack_visual" class="env_vis" type="mesh" mesh="uploaded_rack" '
+           'pos="-0.05 0.05 0" quat="0.7071067812 0.7071067812 0 0" material="rack_white"/>',
+           f'<geom name="rack_base" class="env" type="box" size="{_f(hx, hy, S.TUBE_RACK_BASE / 2)}" '
+           f'pos="{_f(0, 0, S.TUBE_RACK_BASE / 2)}"/>']
+    # Two side pillars in the uploaded mesh: native X=0..10/90..100, Z=25..75 mm.
+    for sx in (-0.045, 0.045):
+        out.append(f'<geom class="env" type="box" size="0.005 0.025 0.075" pos="{_f(sx, 0, 0.095)}"/>')
+    # The updated STL includes 40 x 40 mm front/back tabs below the top plate.
+    for side, sy in (("front", -.045), ("back", .045)):
+        out.append(f'<geom name="rack_{side}_tab_collision" class="env" type="box" '
+                   f'size="0.02 0.005 0.02" pos="{_f(0, sy, .15)}"/>')
+    out += marker_geoms("tube_rack")
+    for k in range(len(_rack_top_triangles())):
+        out.append(f'<geom name="rack_top_collision_{k}" class="env" type="mesh" mesh="rack_top_piece_{k}"/>')
+    for slot, xy in LAYOUT["slots"].items():
+        out.append(f'<site name="{slot}_opening" pos="{_f(*xy, S.TUBE_RACK_HEIGHT)}" size="0.001" group="4"/>')
     for i in range(S.N_TUBES):
         name = f"tube_{i + 1}"
-        tx, ty = S.tube_xy(i)
+        tx, ty = slot_xy(DEFAULT_ACTIVE_SLOTS[i])
         ring_rgb = S.LIQUID_COLORS[cfg.tube_colors[i]]
         out += [
-            f'<geom name="{name}_wall" class="env_vis" type="mesh" mesh="tube_shell" pos="{_f(tx, ty, cone_top)}" material="pp_clear"/>',
-            f'<geom class="env_vis" type="mesh" mesh="tube_cone_outer" pos="{_f(tx, ty, cone_top)}" material="pp_clear"/>',
-            f'<geom name="{name}_cone" class="env" type="mesh" mesh="tube_cone_inner" pos="{_f(tx, ty, cone_top)}"/>',
-            f'<geom name="{name}_target_ring" class="env_vis" type="mesh" mesh="tube_target_ring" '
-            f'pos="{_f(tx, ty, rim - S.TUBE_TARGET_RING_HEIGHT / 2)}" rgba="{_f(*ring_rgb, 1)}"/>',
-            f'<site name="{name}_floor" pos="{_f(tx, ty, floor)}" size="0.002" group="4"/>',
+            f'<body name="{name}_body" pos="{_f(tx, ty, 0)}">',
+            f'<geom name="{name}_wall" class="env_vis" type="mesh" mesh="uploaded_tube_body" '
+            f'pos="{_f(0, 0, S.TUBE_RACK_HEIGHT)}" rgba="{_f(*ring_rgb, 1)}"/>',
+            f'<geom name="{name}_closed_base" class="env" type="mesh" mesh="tube_closed_base_collision" '
+            f'pos="{_f(0, 0, S.TUBE_RACK_HEIGHT)}"/>',
+            f'<geom name="{name}_target_ring" class="env_vis" type="mesh" mesh="uploaded_tube_lip" '
+            f'pos="{_f(0, 0, S.TUBE_RACK_HEIGHT)}" rgba="{_f(*ring_rgb, 1)}"/>',
+            f'<site name="{name}_floor" pos="{_f(0, 0, floor)}" size="0.002" group="4"/>',
         ]
-        out += _liquid(name, spec, cfg.tube_volume_ul, tx, ty, floor, S.LIQUID_COLORS[cfg.tube_colors[i]])
-        out += _ring_walls(tx, ty, cone_top, rim, spec.radius, S.TUBE_WALL)
+        out += _liquid(name, spec, cfg.tube_volume_ul, 0, 0, floor, S.LIQUID_COLORS[cfg.tube_colors[i]])
+        out += _ring_walls(0, 0, floor, S.TUBE_RACK_HEIGHT, spec.radius, S.TUBE_WALL, n=16)
+        out += _ring_walls(0, 0, S.TUBE_RACK_HEIGHT, rim, spec.radius, S.TUBE_LIP_RADIUS - spec.radius, n=24)
+        out.append('</body>')
     out.append('</body>')
     return out
 
 
-def _dish(cfg: SceneConfig) -> list[str]:
+def _dish(cfg: SceneConfig, include_markers: bool = True) -> list[str]:
     x, y, yaw = cfg.dish.pose()
     spec, t, floor = S.DISH, S.DISH_WALL, S.DISH_FLOOR_Z
     out = [f'<body name="dish" pos="{_f(x, y, 0)}" quat="{_f(*_yaw_quat(yaw))}">',
@@ -174,6 +197,8 @@ def _dish(cfg: SceneConfig) -> list[str]:
            f'<site name="dish_floor" pos="{_f(0, 0, floor)}" size="0.002" group="4"/>']
     out += _liquid("dish", spec, cfg.dish_volume_ul, 0, 0, floor, S.LIQUID_COLORS[cfg.tube_colors[0]])
     out += _ring_walls(0, 0, floor, floor + spec.depth, spec.radius, t, n=16)
+    if include_markers:
+        out += marker_geoms("dish")
     out.append('</body>')
     return out
 
@@ -183,19 +208,20 @@ def _dish(cfg: SceneConfig) -> list[str]:
 # ----------------------------------------------------------------------------------------------
 def build_scene_xml(cfg: SceneConfig | None = None) -> str:
     cfg = cfg or SceneConfig()
-    tube = S.TUBE_50ML
-    meshes = {
-        "tube_cone_outer": _ring(tube.radius + S.TUBE_WALL, 0.0) + _ring(0.003, -tube.cone_height - 0.001),
-        "tube_cone_inner": _ring(tube.radius, 0.0) + _ring(0.0005, -tube.cone_height),
-        "liquid_cone": _ring(tube.radius - 0.0002, 0.0) + _ring(0.0003, -tube.cone_height + 0.0002),
-    }
-    mesh_xml = [f'<mesh name="{k}" vertex="{_f(*v)}"/>' for k, v in meshes.items()]
-    mesh_xml.append(_shell_mesh("tube_shell", tube.radius + S.TUBE_WALL, tube.radius, tube.depth - tube.cone_height))
-    mesh_xml.append(_shell_mesh("tube_target_ring", tube.radius + S.TUBE_WALL + S.TUBE_TARGET_RING_WIDTH,
-                                tube.radius + S.TUBE_WALL, S.TUBE_TARGET_RING_HEIGHT))
-    mesh_xml.append(_shell_mesh("dish_shell", S.DISH.radius + S.DISH_WALL, S.DISH.radius, S.DISH.depth, n=48))
+    # File path is relative to the parent compiler's assets/gen3_lite meshdir.
+    mesh_assets = ['<mesh name="uploaded_rack" file="../tubeholderstl.stl" scale="0.001 0.001 0.001"/>']
+    for k, triangle in enumerate(_rack_top_triangles()):
+        bottom = triangle.copy()
+        bottom[:, 2] = LAYOUT["top_plate_bottom_m"]
+        mesh_assets.append(f'<mesh name="rack_top_piece_{k}" vertex="{_f(*np.vstack((bottom, triangle)).ravel())}"/>')
+    uploaded = load_tube_geometry()
+    mesh_assets.append(mesh_xml("uploaded_tube_body", uploaded.triangles[~uploaded.lip_mask]))
+    mesh_assets.append(mesh_xml("uploaded_tube_lip", uploaded.triangles[uploaded.lip_mask]))
+    mesh_assets.append(f'<mesh name="tube_closed_base_collision" vertex="{_f(*bottom_collision_vertices().ravel())}"/>')
+    mesh_assets.append(_shell_mesh("dish_shell", S.DISH.radius + S.DISH_WALL, S.DISH.radius, S.DISH.depth, n=48))
     r_out = S.DISH.radius + S.DISH_WALL
-    mesh_xml.append(_shell_mesh("dish_trim", r_out + 0.0015, r_out + 0.0002, 0.004, n=48))
+    # Keep the decorative base band inside the measured outer diameter.
+    mesh_assets.append(_shell_mesh("dish_trim", r_out, S.DISH.radius, 0.001, n=48))
 
     # Subtree qpos order: arm, four stock finger joints, plunger.
     # Actuator order: arm, gripper driver, plunger. Runtime resolves actuator names.
@@ -236,7 +262,8 @@ def build_scene_xml(cfg: SceneConfig | None = None) -> str:
         '  <material name="accent_purple" rgba="0.62 0.52 0.86 1" specular="0.3"/>',
         '  <material name="pp_clear" rgba="0.90 0.92 0.95 0.28" specular="0.6" shininess="0.8"/>',
         '  <material name="glass" rgba="0.80 0.90 0.95 0.25" specular="0.8" shininess="0.9"/>',
-        *[f'  {m}' for m in mesh_xml],
+        *[f'  {m}' for m in mesh_assets],
+        *[f'  {a}' for a in marker_assets()],
         '</asset>',
         '<worldbody>',
         '  <light name="key" type="spot" pos="0.9 -0.7 1.8" dir="-0.4 0.4 -1" cutoff="50" exponent="1" diffuse="0.65 0.65 0.62" specular="0.25 0.25 0.25" castshadow="true"/>',

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "description": "Static observation candidates for the 185 mm rack, offsets in robot-base XY; no executed approach paths.",
+  "minimum_tip_clearance_m": 0.03,
+  "variants": [
+    {"name": "hover_low", "offset_xy_m": [0.0, 0.0], "hover_above_rim_m": 0.04, "heading_offset_deg": 0.0},
+    {"name": "hover_high", "offset_xy_m": [0.0, 0.0], "hover_above_rim_m": 0.06, "heading_offset_deg": 0.0},
+    {"name": "offset_left", "offset_xy_m": [-0.015, 0.0], "hover_above_rim_m": 0.05, "heading_offset_deg": -5.0},
+    {"name": "offset_right", "offset_xy_m": [0.015, 0.0], "hover_above_rim_m": 0.05, "heading_offset_deg": 5.0}
+  ]
+}
