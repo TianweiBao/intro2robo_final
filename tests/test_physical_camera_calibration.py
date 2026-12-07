@@ -19,7 +19,8 @@ from pipette_sim.camera_calibration import (board_from_definition, board_observa
     fit_intrinsics, load_board, matched_points, read_calibration_dataset, score_reference)
 from pipette_sim.labware_pose import project
 from pipette_sim.object_frames import load_object_frames, square_corners
-from pipette_sim.physical_camera import PhysicalCamera, load_profile, validate_session_match, write_json
+from pipette_sim.physical_camera import (PhysicalCamera, autofocus_enabled, load_profile,
+                                         validate_session_match, write_json)
 from pipette_sim.physical_perception import observe_physical_frame
 from pipette_sim.transforms import make_transform_matrix
 from pipette_sim.vision_config import load_vision_config
@@ -39,6 +40,13 @@ class CalibrationTests(unittest.TestCase):
             distortion_model='opencv_brown_conrady_5',
             device_profile=copy.deepcopy(self.profile), board_definition=self.definition,
             T_base_from_camera=None, review={'passes_pixel_review':True})
+
+    def test_autofocus_readback_understands_directshow_mode_flags(self):
+        self.assertTrue(autofocus_enabled(1, 'DSHOW'))
+        self.assertFalse(autofocus_enabled(2, 'DSHOW'))
+        self.assertFalse(autofocus_enabled(0, 'DSHOW'))
+        self.assertTrue(autofocus_enabled(1, 'MSMF'))
+        self.assertFalse(autofocus_enabled(-1, 'MSMF'))
 
     def views(self, count, seed=0, noise=0.):
         rng = np.random.default_rng(seed)

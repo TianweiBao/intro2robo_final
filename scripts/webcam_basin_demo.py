@@ -56,11 +56,6 @@ def main() -> None:
                                 (None if args.hsv_config else 500.0))
     session = args.session_id or datetime.now(timezone.utc).strftime("physical_%Y%m%dT%H%M%S%fZ")
     dataset = {"schema_version": 1, "images": [], "capture_failures": []}
-    if args.capture_dir:
-        args.capture_dir.mkdir(parents=True, exist_ok=False)
-        (args.capture_dir / "images").mkdir()
-        write_json(args.capture_dir/'manifest.json', dataset)
-
     physical = PhysicalCamera(args.camera, profile, backend=args.backend, focus=args.focus) if profile else None
     capture = physical.capture if physical else cv2.VideoCapture(args.camera)
     if args.width and not physical:
@@ -69,6 +64,10 @@ def main() -> None:
         capture.set(cv2.CAP_PROP_FRAME_HEIGHT, args.height)
     if not capture.isOpened():
         raise SystemExit(f"Could not open camera {args.camera}. Try another index with --camera.")
+    if args.capture_dir:
+        args.capture_dir.mkdir(parents=True, exist_ok=False)
+        (args.capture_dir / "images").mkdir()
+        write_json(args.capture_dir/'manifest.json', dataset)
 
     window = "RGB basin identifier"
     print("Webcam demo running. Press s to save a raw frame when --capture-dir is set; q/Esc quits.")

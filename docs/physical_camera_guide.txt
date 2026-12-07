@@ -50,6 +50,8 @@ Both profiles request autofocus off. Fixed-focus webcams may not expose this
 control. OpenCV controls depend on the backend:
 read reported values/warnings and verify visually. Unsupported controls may report
 zero, so zero is not proof that focus is locked. Use driver settings when needed.
+DirectShow autofocus readback is a mode flag: 1 means automatic and 2 means manual;
+the capture and calibration tools interpret those values by backend.
 --focus accepts the driver's manual units, not meters. Settle on a sharp value
 before capturing, then supply the same value during preview. Serial identity
 cannot reliably be authenticated by OpenCV: manually confirm camera/index/profile.

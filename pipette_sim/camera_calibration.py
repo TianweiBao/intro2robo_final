@@ -14,6 +14,7 @@ import cv2
 import numpy as np
 
 from .labware_pose import camera_parameters, project, rotation_error_deg
+from .physical_camera import autofocus_enabled
 from .transforms import make_transform_matrix, transform_points_matrix
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -216,8 +217,9 @@ def read_calibration_dataset(directory, *, min_corners=12, min_blur=50.):
             raise ValueError('Unreadable image or mixed image sizes in calibration dataset')
         if item['split'] not in groups:
             raise ValueError('Declare train/validation split at capture')
-        controls = item.get('camera_metadata', {}).get('reported_controls', {})
-        if controls.get('autofocus', 0) is not None and controls.get('autofocus', 0) > .5:
+        camera_metadata = item.get('camera_metadata', {})
+        controls = camera_metadata.get('reported_controls', {})
+        if autofocus_enabled(controls.get('autofocus'), camera_metadata.get('backend')):
             raise ValueError('Autofocus reported enabled during capture: lock focus and recapture')
         if previous_controls:
             for key in ('focus', 'zoom'):

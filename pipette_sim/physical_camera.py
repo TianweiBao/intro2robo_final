@@ -23,6 +23,20 @@ BACKENDS = dict(auto=cv2.CAP_ANY, dshow=cv2.CAP_DSHOW, msmf=cv2.CAP_MSMF,
                 v4l2=cv2.CAP_V4L2, ffmpeg=cv2.CAP_FFMPEG)
 
 
+def autofocus_enabled(value, backend=None):
+    """Interpret autofocus readback, including DirectShow mode flags.
+
+    DirectShow IAMCameraControl reports 1 for automatic and 2 for manual mode.
+    Other OpenCV backends normally expose CAP_PROP_AUTOFOCUS as a boolean.
+    Negative values are unsupported/unknown rather than evidence of autofocus.
+    """
+    if value is None or not np.isfinite(value) or value < 0:
+        return False
+    if str(backend).upper() == 'DSHOW':
+        return bool(int(round(value)) & 0x1)
+    return value > .5
+
+
 def utc_now():
     return datetime.now(timezone.utc).isoformat()
 
@@ -110,9 +124,10 @@ class PhysicalCamera:
         fps = float(self.capture.get(cv2.CAP_PROP_FPS))
         warnings = [f'{key}: control setter returned failure; confirm settings through the driver/app'
                     for key, request in self.control_requests.items() if not request['setter_returned_success']]
-        if controls.get('autofocus') is not None and controls['autofocus'] > .5:
+        backend = self.capture.getBackendName()
+        if autofocus_enabled(controls.get('autofocus'), backend):
             warnings.append('Autofocus reports enabled: lock it before calibration/use')
-        return dict(source_kind=self.source_kind, backend=self.capture.getBackendName(),
+        return dict(source_kind=self.source_kind, backend=backend,
                     camera_identity_source='user_selected_profile; serial not independently verified',
                     profile=self.profile, control_requests=self.control_requests, reported_controls=controls,
                     reported_fps=fps if np.isfinite(fps) else None,
