@@ -37,7 +37,9 @@ Validation cannot detect deliberately wrong labels on an otherwise plausible pos
 FRAME DEFINITIONS
 -----------------
 base
-  Origin: robot base_link CAD/kinematic origin, not the bench center.
+  Origin: Kinova Gen3 lite base_link CAD/kinematic origin at the center of the
+  physical base mounting plane, not the bench center. Kinova's official model
+  places joint 1 at (0, 0, 0.12825) m and its base mesh spans Z=0 to 0.128 m.
   Axes: native Kinova base_link axes. +Z points up along the base axis in the
   current upright mount; +X/+Y retain the robot model convention. Currently
   +X points toward the workspace centerline and +Y toward the nominal dish side

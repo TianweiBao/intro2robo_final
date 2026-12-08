@@ -1,0 +1,3544 @@
+{
+  "scope": "offline_diagnosis_not_calibration",
+  "robot_motion_authorized": false,
+  "sessions": [
+    {
+      "manifest": "C:\\Users\\alecc\\OneDrive - Duke University\\Intro to Robotics\\Final Project\\intro2robo_final\\data\\calibration\\wrist_hand_eye_02\\manifest.json",
+      "capture_count": 20,
+      "intrinsics": "C:\\Users\\alecc\\OneDrive - Duke University\\Intro to Robotics\\Final Project\\intro2robo_final\\config\\camera_wrist_c920_physical_94pct_03.json",
+      "intrinsics_hash_matches_capture": true,
+      "requested_controls": {
+        "autofocus": 0,
+        "focus": 0,
+        "exposure": -6,
+        "auto_white_balance": 0,
+        "white_balance_temperature": 2534,
+        "zoom": 100
+      },
+      "per_capture_control_readbacks_recorded": false,
+      "methods": {
+        "TSAI": {
+          "translation_mean_mm": 21.573172956256904,
+          "translation_max_mm": 55.58928732370155,
+          "rotation_mean_deg": 2.778614579977737,
+          "rotation_max_deg": 7.126533545074356
+        },
+        "PARK": {
+          "translation_mean_mm": 21.685927306714678,
+          "translation_max_mm": 63.05744814150741,
+          "rotation_mean_deg": 2.7686525861099254,
+          "rotation_max_deg": 6.8972373068457715
+        },
+        "HORAUD": {
+          "translation_mean_mm": 21.687674898580575,
+          "translation_max_mm": 63.0494993573536,
+          "rotation_mean_deg": 2.768830218394837,
+          "rotation_max_deg": 6.896309786782624
+        },
+        "ANDREFF": {
+          "translation_mean_mm": 56.65974141690583,
+          "translation_max_mm": 90.41841337033038,
+          "rotation_mean_deg": 2.7799279108787243,
+          "rotation_max_deg": 6.930058852756392
+        },
+        "DANIILIDIS": {
+          "translation_mean_mm": 21.98098247557367,
+          "translation_max_mm": 64.27183579637833,
+          "rotation_mean_deg": 2.8118461828596018,
+          "rotation_max_deg": 6.908879585517245
+        }
+      },
+      "intrinsic_variants": [
+        {
+          "name": "stored",
+          "train": {
+            "translation_mean_mm": 24.072604234966292,
+            "translation_max_mm": 60.347171424149735,
+            "rotation_mean_deg": 2.4251291963066848,
+            "rotation_max_deg": 6.18751002782053
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 25.567989487644446,
+            "translation_max_mm": 35.50539733152796,
+            "rotation_mean_deg": 2.477417813931975,
+            "rotation_max_deg": 4.235749318208491
+          }
+        },
+        {
+          "name": "independent_intrinsics_03",
+          "train": {
+            "translation_mean_mm": 26.713424588362013,
+            "translation_max_mm": 65.92804740302705,
+            "rotation_mean_deg": 2.5354727222169298,
+            "rotation_max_deg": 6.312510032018557
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 28.62055979527672,
+            "translation_max_mm": 38.966638846806774,
+            "rotation_mean_deg": 2.9310701767040666,
+            "rotation_max_deg": 5.602475151697634
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 0.85,
+          "train": {
+            "translation_mean_mm": 22.99379118440053,
+            "translation_max_mm": 57.81420798755461,
+            "rotation_mean_deg": 2.1511966619204754,
+            "rotation_max_deg": 5.740355756618552
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 22.436679125852628,
+            "translation_max_mm": 28.759167075266042,
+            "rotation_mean_deg": 1.9810451664330075,
+            "rotation_max_deg": 3.2629877871681177
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 0.875,
+          "train": {
+            "translation_mean_mm": 23.00177775289209,
+            "translation_max_mm": 58.20932633704953,
+            "rotation_mean_deg": 2.1780534398043025,
+            "rotation_max_deg": 5.8177358044856415
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 22.88727479048193,
+            "translation_max_mm": 29.83966411935478,
+            "rotation_mean_deg": 2.045626482157386,
+            "rotation_max_deg": 3.321002893630055
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 0.9,
+          "train": {
+            "translation_mean_mm": 23.080560332246115,
+            "translation_max_mm": 58.624108363635564,
+            "rotation_mean_deg": 2.212812047502707,
+            "rotation_max_deg": 5.893975095428481
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 23.370257428002986,
+            "translation_max_mm": 30.936686833755047,
+            "rotation_mean_deg": 2.119156235184951,
+            "rotation_max_deg": 3.3862980075784774
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 0.925,
+          "train": {
+            "translation_mean_mm": 23.228758760262764,
+            "translation_max_mm": 59.052737774748984,
+            "rotation_mean_deg": 2.2556637396217196,
+            "rotation_max_deg": 5.9690223975285015
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 23.88316732258168,
+            "translation_max_mm": 32.05246357638476,
+            "rotation_mean_deg": 2.2004269324122934,
+            "rotation_max_deg": 3.475109784950028
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 0.9500000000000001,
+          "train": {
+            "translation_mean_mm": 23.444845933738037,
+            "translation_max_mm": 59.488082330510935,
+            "rotation_mean_deg": 2.3060727385877353,
+            "rotation_max_deg": 6.042916535566724
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 24.42289031886407,
+            "translation_max_mm": 33.18719729718052,
+            "rotation_mean_deg": 2.288112947202527,
+            "rotation_max_deg": 3.722053910738155
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 0.9750000000000001,
+          "train": {
+            "translation_mean_mm": 23.727039193865412,
+            "translation_max_mm": 59.92229728886225,
+            "rotation_mean_deg": 2.3628669259422064,
+            "rotation_max_deg": 6.115726733346345
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 24.985823627702366,
+            "translation_max_mm": 34.33926797360161,
+            "rotation_mean_deg": 2.380872382379364,
+            "rotation_max_deg": 3.9770274422361966
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 1.0,
+          "train": {
+            "translation_mean_mm": 24.072604234966292,
+            "translation_max_mm": 60.347171424149735,
+            "rotation_mean_deg": 2.4251291963066848,
+            "rotation_max_deg": 6.18751002782053
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 25.567989487644446,
+            "translation_max_mm": 35.50539733152796,
+            "rotation_mean_deg": 2.477417813931975,
+            "rotation_max_deg": 4.235749318208491
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 1.0250000000000001,
+          "train": {
+            "translation_mean_mm": 24.476624111130242,
+            "translation_max_mm": 60.754256303859215,
+            "rotation_mean_deg": 2.492402671906188,
+            "rotation_max_deg": 6.258280949517166
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 26.165089600223162,
+            "translation_max_mm": 36.6807740241132,
+            "rotation_mean_deg": 2.5765654262031763,
+            "rotation_max_deg": 4.494070926765
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 1.05,
+          "train": {
+            "translation_mean_mm": 24.931094027783057,
+            "translation_max_mm": 61.13490315239622,
+            "rotation_mean_deg": 2.5645421571650537,
+            "rotation_max_deg": 6.327991489259154
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 26.77254874465928,
+            "translation_max_mm": 37.85918369582435,
+            "rotation_mean_deg": 2.6772700278944184,
+            "rotation_max_deg": 4.74816365371969
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 1.0750000000000002,
+          "train": {
+            "translation_mean_mm": 25.425288174948,
+            "translation_max_mm": 61.480285802227165,
+            "rotation_mean_deg": 2.641590649870367,
+            "rotation_max_deg": 6.396521784315476
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 27.385582883138184,
+            "translation_max_mm": 39.03322253678573,
+            "rotation_mean_deg": 2.7786451778265007,
+            "rotation_max_deg": 4.994680924145828
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 1.1,
+          "train": {
+            "translation_mean_mm": 25.947255917370274,
+            "translation_max_mm": 61.781636315428855,
+            "rotation_mean_deg": 2.723720264237697,
+            "rotation_max_deg": 6.463681874430965
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 27.999408194261107,
+            "translation_max_mm": 40.19474688492566,
+            "rotation_mean_deg": 2.8799692602304936,
+            "rotation_max_deg": 5.2308773919544755
+          }
+        }
+      ],
+      "per_capture": [
+        {
+          "index": 1,
+          "corner_count": 24,
+          "span_area_fraction": 0.0710051864085512,
+          "camera_distance_m": 0.4707905211122133,
+          "board_tilt_deg": 2.832964028123089,
+          "translation_error_mm": 26.42230952459608,
+          "rotation_error_deg": 2.8990589866491843,
+          "reprojection_rms_px": 0.3493543757946473,
+          "bracketing_joint_delta_deg": 0.0021209716796875,
+          "blocking_read_s": 0.2190000000409782,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.39404436767547574,
+            "rotation_sigma_norm_deg": 0.26703310351559106,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 2,
+          "corner_count": 24,
+          "span_area_fraction": 0.0688154017657871,
+          "camera_distance_m": 0.4936297042403785,
+          "board_tilt_deg": 5.418744173600192,
+          "translation_error_mm": 54.226739455484584,
+          "rotation_error_deg": 6.1388797923543965,
+          "reprojection_rms_px": 0.28039148054910823,
+          "bracketing_joint_delta_deg": 0.0019073486328125,
+          "blocking_read_s": 0.25,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.19687208645872648,
+            "rotation_sigma_norm_deg": 0.15959065993104699,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 3,
+          "corner_count": 18,
+          "span_area_fraction": 0.045461600857968534,
+          "camera_distance_m": 0.5064238276766412,
+          "board_tilt_deg": 6.225978654602895,
+          "translation_error_mm": 63.05744814150741,
+          "rotation_error_deg": 6.8972373068457715,
+          "reprojection_rms_px": 0.26992607791385487,
+          "bracketing_joint_delta_deg": 0.001373291015625,
+          "blocking_read_s": 0.2190000000409782,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.2708517061543183,
+            "rotation_sigma_norm_deg": 0.20170904510558008,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 4,
+          "corner_count": 12,
+          "span_area_fraction": 0.023304197511170063,
+          "camera_distance_m": 0.4932305648478223,
+          "board_tilt_deg": 4.175289109040517,
+          "translation_error_mm": 48.08054598151499,
+          "rotation_error_deg": 4.834833209537895,
+          "reprojection_rms_px": 0.2658049574253429,
+          "bracketing_joint_delta_deg": 0.000640869140625,
+          "blocking_read_s": 0.23500000033527613,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.6859432268751792,
+            "rotation_sigma_norm_deg": 0.36406649897930293,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 5,
+          "corner_count": 15,
+          "span_area_fraction": 0.046423283635215036,
+          "camera_distance_m": 0.5324157949315411,
+          "board_tilt_deg": 3.972770359545973,
+          "translation_error_mm": 17.77638270942848,
+          "rotation_error_deg": 2.6925692026125168,
+          "reprojection_rms_px": 0.3439416085953107,
+          "bracketing_joint_delta_deg": 0.0026397705078125,
+          "blocking_read_s": 0.21799999987706542,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.946250217550791,
+            "rotation_sigma_norm_deg": 0.522099049388637,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 6,
+          "corner_count": 19,
+          "span_area_fraction": 0.06646879659374766,
+          "camera_distance_m": 0.5606484075004807,
+          "board_tilt_deg": 2.5670900256628673,
+          "translation_error_mm": 3.2086737916634136,
+          "rotation_error_deg": 0.436121506863804,
+          "reprojection_rms_px": 0.518077181257838,
+          "bracketing_joint_delta_deg": 0.00067138671875,
+          "blocking_read_s": 0.23500000033527613,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.9043463985104125,
+            "rotation_sigma_norm_deg": 0.6073464632056811,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 7,
+          "corner_count": 24,
+          "span_area_fraction": 0.11178225048217731,
+          "camera_distance_m": 0.5149194829435247,
+          "board_tilt_deg": 4.738881587649869,
+          "translation_error_mm": 8.8605792176655,
+          "rotation_error_deg": 2.7545947815297445,
+          "reprojection_rms_px": 0.40540345218824375,
+          "bracketing_joint_delta_deg": 0.005950927734375,
+          "blocking_read_s": 0.20300000021234155,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.27590911787249556,
+            "rotation_sigma_norm_deg": 0.22270724347743126,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 8,
+          "corner_count": 17,
+          "span_area_fraction": 0.05345107774224339,
+          "camera_distance_m": 0.5670939142934145,
+          "board_tilt_deg": 6.200974854406998,
+          "translation_error_mm": 6.9315500136830845,
+          "rotation_error_deg": 1.8402324899132303,
+          "reprojection_rms_px": 0.5584209520617078,
+          "bracketing_joint_delta_deg": 0.014190673828125,
+          "blocking_read_s": 0.21799999987706542,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 1.5739193796310167,
+            "rotation_sigma_norm_deg": 1.0364344409792716,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 9,
+          "corner_count": 22,
+          "span_area_fraction": 0.07225077817813144,
+          "camera_distance_m": 0.5436579120803194,
+          "board_tilt_deg": 3.784794517970452,
+          "translation_error_mm": 6.166376422578957,
+          "rotation_error_deg": 1.2594110960863862,
+          "reprojection_rms_px": 0.49889252184675786,
+          "bracketing_joint_delta_deg": 0.00518798828125,
+          "blocking_read_s": 0.25,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.8868458355931612,
+            "rotation_sigma_norm_deg": 0.6134732386052719,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 10,
+          "corner_count": 22,
+          "span_area_fraction": 0.0976454902722273,
+          "camera_distance_m": 0.47649252275110066,
+          "board_tilt_deg": 3.18931957849464,
+          "translation_error_mm": 14.75822713033216,
+          "rotation_error_deg": 1.0292569225369979,
+          "reprojection_rms_px": 0.6546401060522224,
+          "bracketing_joint_delta_deg": 0.0014801025390625,
+          "blocking_read_s": 0.21799999987706542,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.898884196634422,
+            "rotation_sigma_norm_deg": 0.6198401627601637,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 11,
+          "corner_count": 17,
+          "span_area_fraction": 0.08443814351765468,
+          "camera_distance_m": 0.47237701097184254,
+          "board_tilt_deg": 14.765029336659564,
+          "translation_error_mm": 26.27601453050988,
+          "rotation_error_deg": 3.96605775851798,
+          "reprojection_rms_px": 1.212786701202071,
+          "bracketing_joint_delta_deg": 0.00042724609375,
+          "blocking_read_s": 0.23399999970570207,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 2.490128944246073,
+            "rotation_sigma_norm_deg": 1.5639962580932416,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 12,
+          "corner_count": 24,
+          "span_area_fraction": 0.11138674316578547,
+          "camera_distance_m": 0.48050351422619125,
+          "board_tilt_deg": 17.37365868456486,
+          "translation_error_mm": 22.918409290236827,
+          "rotation_error_deg": 2.5809497329289695,
+          "reprojection_rms_px": 0.4908122099735455,
+          "bracketing_joint_delta_deg": 0.001678466796875,
+          "blocking_read_s": 0.23499999986961484,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.42454933975315234,
+            "rotation_sigma_norm_deg": 0.3541025555730328,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 13,
+          "corner_count": 22,
+          "span_area_fraction": 0.0899854354094623,
+          "camera_distance_m": 0.4894062331511952,
+          "board_tilt_deg": 5.787827272886909,
+          "translation_error_mm": 11.800351598682706,
+          "rotation_error_deg": 1.5927765031895649,
+          "reprojection_rms_px": 0.7091889347446962,
+          "bracketing_joint_delta_deg": 0.001251220703125,
+          "blocking_read_s": 0.25,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 1.0050229003955529,
+            "rotation_sigma_norm_deg": 0.6802693334691637,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 14,
+          "corner_count": 17,
+          "span_area_fraction": 0.06677872751323674,
+          "camera_distance_m": 0.47357676557463996,
+          "board_tilt_deg": 3.608588653510865,
+          "translation_error_mm": 20.046680660577263,
+          "rotation_error_deg": 2.5829652204167606,
+          "reprojection_rms_px": 0.42778795092360133,
+          "bracketing_joint_delta_deg": 0.0015411376953125,
+          "blocking_read_s": 0.2190000000409782,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.9758197841896459,
+            "rotation_sigma_norm_deg": 0.5095498225233369,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 15,
+          "corner_count": 13,
+          "span_area_fraction": 0.04393873637905926,
+          "camera_distance_m": 0.49988799132822553,
+          "board_tilt_deg": 10.183957607893902,
+          "translation_error_mm": 24.02458674417728,
+          "rotation_error_deg": 3.3856540585526624,
+          "reprojection_rms_px": 0.16065258373323177,
+          "bracketing_joint_delta_deg": 0.0005645751953125,
+          "blocking_read_s": 0.2190000000409782,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.8467481532371796,
+            "rotation_sigma_norm_deg": 0.4435644754526584,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 16,
+          "corner_count": 24,
+          "span_area_fraction": 0.13222581843612716,
+          "camera_distance_m": 0.39925871907413635,
+          "board_tilt_deg": 2.1857915089274926,
+          "translation_error_mm": 19.242161496065517,
+          "rotation_error_deg": 2.1559085645988882,
+          "reprojection_rms_px": 0.6812487531432316,
+          "bracketing_joint_delta_deg": 0.001953125,
+          "blocking_read_s": 0.20300000021234155,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.776921546254159,
+            "rotation_sigma_norm_deg": 0.38756909281382745,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 17,
+          "corner_count": 22,
+          "span_area_fraction": 0.11275571355804964,
+          "camera_distance_m": 0.41541132755348364,
+          "board_tilt_deg": 2.364865495517261,
+          "translation_error_mm": 17.505709768114546,
+          "rotation_error_deg": 2.0750613550307757,
+          "reprojection_rms_px": 0.5693238195395385,
+          "bracketing_joint_delta_deg": 0.0008544921875,
+          "blocking_read_s": 0.2190000000409782,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.6515454848535651,
+            "rotation_sigma_norm_deg": 0.3527213471174461,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 18,
+          "corner_count": 22,
+          "span_area_fraction": 0.13785608782923492,
+          "camera_distance_m": 0.46177413290877495,
+          "board_tilt_deg": 4.549257801334203,
+          "translation_error_mm": 12.860099691023153,
+          "rotation_error_deg": 1.2902327801105997,
+          "reprojection_rms_px": 0.5746708231958041,
+          "bracketing_joint_delta_deg": 0.00164794921875,
+          "blocking_read_s": 0.2190000000409782,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.44656287134376466,
+            "rotation_sigma_norm_deg": 0.3025679043584767,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 19,
+          "corner_count": 17,
+          "span_area_fraction": 0.0828948456055352,
+          "camera_distance_m": 0.507652730437309,
+          "board_tilt_deg": 12.444058629958503,
+          "translation_error_mm": 16.623217531212337,
+          "rotation_error_deg": 3.824615007490328,
+          "reprojection_rms_px": 0.6827648063894052,
+          "bracketing_joint_delta_deg": 0.0010528564453125,
+          "blocking_read_s": 0.23400000017136335,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 1.492481341049683,
+            "rotation_sigma_norm_deg": 0.8143618753041617,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 20,
+          "corner_count": 24,
+          "span_area_fraction": 0.08611018293150766,
+          "camera_distance_m": 0.43272284237689457,
+          "board_tilt_deg": 4.448362511929791,
+          "translation_error_mm": 12.93248243523936,
+          "rotation_error_deg": 1.1366354464320438,
+          "reprojection_rms_px": 0.41518402826529094,
+          "bracketing_joint_delta_deg": 0.001068115234375,
+          "blocking_read_s": 0.25,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.390144423708549,
+            "rotation_sigma_norm_deg": 0.24904517130105616,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        }
+      ],
+      "correlations_with_translation_residual": {
+        "span_area_fraction": -0.4215044160775376,
+        "camera_distance_m": -0.1299395997294241,
+        "board_tilt_deg": 0.11867911162523143,
+        "corner_count": -0.2126953506643191,
+        "reprojection_rms_px": -0.3604374038794872,
+        "bracketing_joint_delta_deg": -0.3177864624617088
+      },
+      "gravity_association": {
+        "heldout_r2_against_train_mean": -2.5935631706460476,
+        "heldout_rms_mm": 30.358524331493637,
+        "scope": "same-session association; gravity, view geometry and time can be confounded"
+      },
+      "time_index_association": {
+        "heldout_r2_against_train_mean": 0.3935720248500313,
+        "heldout_rms_mm": 12.471182352183858,
+        "scope": "same-session association; gravity, view geometry and time can be confounded"
+      },
+      "rotation_axis_singular_values": [
+        3.6372503199377544,
+        1.3800298665203528,
+        0.9305523508242368
+      ],
+      "pose_source_variants": {
+        "before": {
+          "train": {
+            "translation_mean_mm": 23.914968644160716,
+            "translation_max_mm": 58.16429789648522,
+            "rotation_mean_deg": 2.9869361479568637,
+            "rotation_max_deg": 6.186964004933851
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 24.429638918207534,
+            "translation_max_mm": 33.94516887624847,
+            "rotation_mean_deg": 2.785785145772851,
+            "rotation_max_deg": 4.62953661020246
+          }
+        },
+        "after": {
+          "train": {
+            "translation_mean_mm": 23.916795044181082,
+            "translation_max_mm": 58.1607061713479,
+            "rotation_mean_deg": 2.986117490157522,
+            "rotation_max_deg": 6.185555099908931
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 24.43103367466389,
+            "translation_max_mm": 33.941892612044725,
+            "rotation_mean_deg": 2.7858962571732393,
+            "rotation_max_deg": 4.62894384443203
+          }
+        }
+      },
+      "fk_vs_recorded": {
+        "position_max_mm": 0.076671935398638,
+        "rotation_max_deg": 0.016385367722805886,
+        "consistency": {
+          "train": {
+            "translation_mean_mm": 23.923714819181086,
+            "translation_max_mm": 58.164546460746315,
+            "rotation_mean_deg": 2.98687442098013,
+            "rotation_max_deg": 6.186450726593971
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 24.437440085958784,
+            "translation_max_mm": 33.9492291629663,
+            "rotation_mean_deg": 2.7867522786815484,
+            "rotation_max_deg": 4.6297736277099135
+          }
+        }
+      },
+      "bundle_fixed_intrinsics": {
+        "train_view_indices": [
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          9,
+          11,
+          12,
+          13,
+          14,
+          16,
+          17,
+          18,
+          19
+        ],
+        "diagnostic_holdout_view_indices": [
+          5,
+          10,
+          15,
+          20
+        ],
+        "train_corner_rms_px": 63.96923938133467,
+        "heldout_corner_rms_px": 6.233150720536784,
+        "accepted_optimizer_steps": 30,
+        "camera_matrix": [
+          [
+            1015.0773561469865,
+            0.0,
+            633.0845470415626
+          ],
+          [
+            0.0,
+            1008.0425668042757,
+            358.8510130768382
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "distortion_coefficients": [
+          0.04099641979562573,
+          -0.2550446713460476,
+          0.0011318110445736288,
+          -0.0009165135274456976,
+          0.22042916365785784
+        ],
+        "optimizer_status": "bounded local diagnostic fit; convergence/global optimum not certified",
+        "parameters_near_bound": [],
+        "T_flange_from_camera_diagnostic": [
+          [
+            -0.09682610944035963,
+            -0.10524929334061589,
+            -0.989720814564362,
+            -0.006323476982212765
+          ],
+          [
+            0.9951007145314608,
+            -0.03020049694892707,
+            -0.09414084088754321,
+            0.004727090360908051
+          ],
+          [
+            -0.019981803462635228,
+            -0.9939871811222409,
+            0.10765784362990816,
+            0.21190271482140938
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "T_base_from_board_diagnostic": [
+          [
+            0.9974158839000082,
+            0.060443505136130594,
+            -0.038834742574448286,
+            0.2312930141153559
+          ],
+          [
+            0.06440093152709725,
+            -0.991800711865757,
+            0.11038055970604434,
+            0.07167322688672188
+          ],
+          [
+            -0.03184453740293998,
+            -0.11259631712199135,
+            -0.9931304017137712,
+            -0.050090072339853395
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "scope": "diagnostic bundle model; no independent metric validation or active calibration update"
+      },
+      "bundle_free_intrinsics": {
+        "train_view_indices": [
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          9,
+          11,
+          12,
+          13,
+          14,
+          16,
+          17,
+          18,
+          19
+        ],
+        "diagnostic_holdout_view_indices": [
+          5,
+          10,
+          15,
+          20
+        ],
+        "train_corner_rms_px": 49.47095084802183,
+        "heldout_corner_rms_px": 24.768658690152694,
+        "accepted_optimizer_steps": 20,
+        "camera_matrix": [
+          [
+            1101.2267569874257,
+            0.0,
+            656.9452846580422
+          ],
+          [
+            0.0,
+            914.6966618116671,
+            438.8510130768382
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "distortion_coefficients": [
+          0.052919172436326996,
+          0.10986797521761676,
+          0.0011318110445736288,
+          -0.0009165135274456976,
+          0.22042916365785784
+        ],
+        "optimizer_status": "bounded local diagnostic fit; convergence/global optimum not certified",
+        "parameters_near_bound": [
+          15
+        ],
+        "T_flange_from_camera_diagnostic": [
+          [
+            -0.08055239798762165,
+            -0.09204203403789407,
+            -0.9924915995355381,
+            0.03748297575473764
+          ],
+          [
+            0.9962273836315563,
+            -0.03968618535225449,
+            -0.07717516954831133,
+            0.00445821762815037
+          ],
+          [
+            -0.0322848459972771,
+            -0.9949639544538051,
+            0.09489161215080322,
+            0.1751839978129062
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "T_base_from_board_diagnostic": [
+          [
+            0.9936651783701252,
+            0.05715269566651059,
+            -0.09676302327189873,
+            0.22978634198149003
+          ],
+          [
+            0.06268214119006991,
+            -0.996511321429723,
+            0.05510113826606068,
+            0.07730587331179757
+          ],
+          [
+            -0.09327626960001634,
+            -0.06081739587024931,
+            -0.9937810532954764,
+            -0.037348095098334415
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "scope": "diagnostic bundle model; no independent metric validation or active calibration update"
+      }
+    },
+    {
+      "manifest": "C:\\Users\\alecc\\OneDrive - Duke University\\Intro to Robotics\\Final Project\\intro2robo_final\\data\\calibration\\wrist_hand_eye_04\\manifest.json",
+      "capture_count": 20,
+      "intrinsics": "C:\\Users\\alecc\\OneDrive - Duke University\\Intro to Robotics\\Final Project\\intro2robo_final\\config\\camera_wrist_c920_physical_94pct_03.json",
+      "intrinsics_hash_matches_capture": true,
+      "requested_controls": {
+        "autofocus": 0,
+        "focus": 0,
+        "exposure": -6,
+        "auto_white_balance": 0,
+        "white_balance_temperature": 2534,
+        "zoom": 100
+      },
+      "per_capture_control_readbacks_recorded": false,
+      "methods": {
+        "TSAI": {
+          "translation_mean_mm": 11.884766908566144,
+          "translation_max_mm": 21.61607166975707,
+          "rotation_mean_deg": 1.585677729712094,
+          "rotation_max_deg": 3.526189039703336
+        },
+        "PARK": {
+          "translation_mean_mm": 9.216289679392045,
+          "translation_max_mm": 15.320077752524115,
+          "rotation_mean_deg": 1.5523749526904451,
+          "rotation_max_deg": 3.442349167626719
+        },
+        "HORAUD": {
+          "translation_mean_mm": 9.215016924169674,
+          "translation_max_mm": 15.304787455180803,
+          "rotation_mean_deg": 1.5524974899203892,
+          "rotation_max_deg": 3.4421277995332296
+        },
+        "ANDREFF": {
+          "translation_mean_mm": 37.47799666539711,
+          "translation_max_mm": 78.43777133391575,
+          "rotation_mean_deg": 1.5546225511251415,
+          "rotation_max_deg": 3.423638530576949
+        },
+        "DANIILIDIS": {
+          "translation_mean_mm": 10.16331242936001,
+          "translation_max_mm": 16.44745148456568,
+          "rotation_mean_deg": 1.5719541177625376,
+          "rotation_max_deg": 3.387471176464587
+        }
+      },
+      "intrinsic_variants": [
+        {
+          "name": "stored",
+          "train": {
+            "translation_mean_mm": 7.418240529847681,
+            "translation_max_mm": 12.349858506877784,
+            "rotation_mean_deg": 0.8650318534622813,
+            "rotation_max_deg": 1.4743303437199788
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 8.009500050640025,
+            "translation_max_mm": 15.873257362092861,
+            "rotation_mean_deg": 0.9064229698878083,
+            "rotation_max_deg": 1.275668095774141
+          }
+        },
+        {
+          "name": "independent_intrinsics_03",
+          "train": {
+            "translation_mean_mm": 6.200588589128587,
+            "translation_max_mm": 10.007585455191396,
+            "rotation_mean_deg": 0.9651890519977409,
+            "rotation_max_deg": 1.9143285642081518
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 6.07705772425528,
+            "translation_max_mm": 10.768134872597818,
+            "rotation_mean_deg": 1.0456956193721427,
+            "rotation_max_deg": 1.5801467210052027
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 0.85,
+          "train": {
+            "translation_mean_mm": 7.885170738582335,
+            "translation_max_mm": 13.68004837845481,
+            "rotation_mean_deg": 0.7985590837296639,
+            "rotation_max_deg": 1.6273770520711786
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 7.324833406618618,
+            "translation_max_mm": 15.648458774493827,
+            "rotation_mean_deg": 0.8600315317667688,
+            "rotation_max_deg": 1.2702420226729083
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 0.875,
+          "train": {
+            "translation_mean_mm": 7.555226830587175,
+            "translation_max_mm": 13.335571433464505,
+            "rotation_mean_deg": 0.7908176250218167,
+            "rotation_max_deg": 1.548786753518334
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 7.25688373968911,
+            "translation_max_mm": 15.588083614826035,
+            "rotation_mean_deg": 0.8362278607885842,
+            "rotation_max_deg": 1.1975587747973495
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 0.9,
+          "train": {
+            "translation_mean_mm": 7.315881634955469,
+            "translation_max_mm": 13.03106617393629,
+            "rotation_mean_deg": 0.7907642013540379,
+            "rotation_max_deg": 1.4717105464743911
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 7.262531674441964,
+            "translation_max_mm": 15.559220836239502,
+            "rotation_mean_deg": 0.8255157484176313,
+            "rotation_max_deg": 1.2055803049490466
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 0.925,
+          "train": {
+            "translation_mean_mm": 7.178554478306329,
+            "translation_max_mm": 12.775144752866433,
+            "rotation_mean_deg": 0.7984045497743765,
+            "rotation_max_deg": 1.3960590562231854
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 7.3465489343346615,
+            "translation_max_mm": 15.569763165502334,
+            "rotation_mean_deg": 0.8280257459321863,
+            "rotation_max_deg": 1.2260553168355177
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 0.9500000000000001,
+          "train": {
+            "translation_mean_mm": 7.150602019119187,
+            "translation_max_mm": 12.573962558945702,
+            "rotation_mean_deg": 0.8137028517540386,
+            "rotation_max_deg": 1.332667311173192
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 7.505671604919993,
+            "translation_max_mm": 15.624427310416225,
+            "rotation_mean_deg": 0.8431689640262974,
+            "rotation_max_deg": 1.244727462946215
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 0.9750000000000001,
+          "train": {
+            "translation_mean_mm": 7.232891598019321,
+            "translation_max_mm": 12.431521754701468,
+            "rotation_mean_deg": 0.836253002514086,
+            "rotation_max_deg": 1.4035839837689916
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 7.7304422443751974,
+            "translation_max_mm": 15.725484810738589,
+            "rotation_mean_deg": 0.8698446270400222,
+            "rotation_max_deg": 1.2613235491722317
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 1.0,
+          "train": {
+            "translation_mean_mm": 7.418240529847681,
+            "translation_max_mm": 12.349858506877784,
+            "rotation_mean_deg": 0.8650318534622813,
+            "rotation_max_deg": 1.4743303437199788
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 8.009500050640025,
+            "translation_max_mm": 15.873257362092861,
+            "rotation_mean_deg": 0.9064229698878083,
+            "rotation_max_deg": 1.275668095774141
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 1.0250000000000001,
+          "train": {
+            "translation_mean_mm": 7.693138157864866,
+            "translation_max_mm": 12.705306508800378,
+            "rotation_mean_deg": 0.8987508124362892,
+            "rotation_max_deg": 1.5442773677488457
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 8.332480524847703,
+            "translation_max_mm": 16.06646675300104,
+            "rotation_mean_deg": 0.9509542948588302,
+            "rotation_max_deg": 1.364394732024762
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 1.05,
+          "train": {
+            "translation_mean_mm": 8.041993603266299,
+            "translation_max_mm": 13.60885750292905,
+            "rotation_mean_deg": 0.9362277185973679,
+            "rotation_max_deg": 1.6488794013546348
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 8.690805959847832,
+            "translation_max_mm": 16.302508258129578,
+            "rotation_mean_deg": 1.0014620176465092,
+            "rotation_max_deg": 1.4766977710295124
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 1.0750000000000002,
+          "train": {
+            "translation_mean_mm": 8.450321532727742,
+            "translation_max_mm": 14.568631320564181,
+            "rotation_mean_deg": 0.9764786447520619,
+            "rotation_max_deg": 1.7677073842730453
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 9.077462474426703,
+            "translation_max_mm": 16.577728981518465,
+            "rotation_mean_deg": 1.0561607429172344,
+            "rotation_max_deg": 1.6002154776071014
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 1.1,
+          "train": {
+            "translation_mean_mm": 8.905716012319475,
+            "translation_max_mm": 15.567528271405896,
+            "rotation_mean_deg": 1.0186968901148818,
+            "rotation_max_deg": 1.893934518846959
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 9.486558190684217,
+            "translation_max_mm": 16.887675523633273,
+            "rotation_mean_deg": 1.1135597638529064,
+            "rotation_max_deg": 1.7311002107727684
+          }
+        }
+      ],
+      "per_capture": [
+        {
+          "index": 1,
+          "corner_count": 24,
+          "span_area_fraction": 0.10563388896051845,
+          "camera_distance_m": 0.43164887122161705,
+          "board_tilt_deg": 1.656962598548839,
+          "translation_error_mm": 10.612727521536423,
+          "rotation_error_deg": 3.4360682354238157,
+          "reprojection_rms_px": 0.6545150226425338,
+          "bracketing_joint_delta_deg": 0.000640869140625,
+          "blocking_read_s": 0.23400000017136335,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.9998111193180343,
+            "rotation_sigma_norm_deg": 0.5269202579941173,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 2,
+          "corner_count": 24,
+          "span_area_fraction": 0.09824675554666706,
+          "camera_distance_m": 0.4808495148927469,
+          "board_tilt_deg": 3.2924030351505427,
+          "translation_error_mm": 8.427033702690087,
+          "rotation_error_deg": 1.3174441421308016,
+          "reprojection_rms_px": 0.5956128328463111,
+          "bracketing_joint_delta_deg": 0.0008392333984375,
+          "blocking_read_s": 0.23399999970570207,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 1.0547535793086849,
+            "rotation_sigma_norm_deg": 0.5232193105394094,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 3,
+          "corner_count": 24,
+          "span_area_fraction": 0.10881811973678852,
+          "camera_distance_m": 0.4636289888221311,
+          "board_tilt_deg": 4.375365214212876,
+          "translation_error_mm": 7.386439238139548,
+          "rotation_error_deg": 0.731441296327109,
+          "reprojection_rms_px": 0.4996699578514447,
+          "bracketing_joint_delta_deg": 0.0008544921875,
+          "blocking_read_s": 0.23499999986961484,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.670877453074753,
+            "rotation_sigma_norm_deg": 0.31492752556840314,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 4,
+          "corner_count": 24,
+          "span_area_fraction": 0.09128301831515273,
+          "camera_distance_m": 0.47925655385778326,
+          "board_tilt_deg": 6.138070605873611,
+          "translation_error_mm": 8.739630870130828,
+          "rotation_error_deg": 0.36816596245885114,
+          "reprojection_rms_px": 0.3445218630178513,
+          "bracketing_joint_delta_deg": 0.001068115234375,
+          "blocking_read_s": 0.23400000017136335,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.23873636603839501,
+            "rotation_sigma_norm_deg": 0.2033696951498207,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 5,
+          "corner_count": 24,
+          "span_area_fraction": 0.07389881118121594,
+          "camera_distance_m": 0.4654268758712853,
+          "board_tilt_deg": 7.153787006992836,
+          "translation_error_mm": 7.689144429057949,
+          "rotation_error_deg": 1.8345898585504277,
+          "reprojection_rms_px": 0.39430935866245853,
+          "bracketing_joint_delta_deg": 0.001556396484375,
+          "blocking_read_s": 0.23499999986961484,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.3285227861086249,
+            "rotation_sigma_norm_deg": 0.24839794246620572,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 6,
+          "corner_count": 24,
+          "span_area_fraction": 0.11144452857762291,
+          "camera_distance_m": 0.4511554980847542,
+          "board_tilt_deg": 5.037274630661152,
+          "translation_error_mm": 5.945144864466493,
+          "rotation_error_deg": 0.8549284448018576,
+          "reprojection_rms_px": 0.5163221314547768,
+          "bracketing_joint_delta_deg": 0.0027923583984375,
+          "blocking_read_s": 0.23499999986961484,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.6351136571890685,
+            "rotation_sigma_norm_deg": 0.3106810885977829,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 7,
+          "corner_count": 24,
+          "span_area_fraction": 0.11543333506066118,
+          "camera_distance_m": 0.43422873229331366,
+          "board_tilt_deg": 3.1175980859819403,
+          "translation_error_mm": 5.051508668941441,
+          "rotation_error_deg": 1.4862953175588138,
+          "reprojection_rms_px": 0.5824971433349013,
+          "bracketing_joint_delta_deg": 0.0009765625,
+          "blocking_read_s": 0.17200000025331974,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.846050304423311,
+            "rotation_sigma_norm_deg": 0.43726185827276837,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 8,
+          "corner_count": 24,
+          "span_area_fraction": 0.1307413874173411,
+          "camera_distance_m": 0.43662642228328624,
+          "board_tilt_deg": 4.3087701397167635,
+          "translation_error_mm": 4.564776830793256,
+          "rotation_error_deg": 0.30436318057304834,
+          "reprojection_rms_px": 0.5226537459527125,
+          "bracketing_joint_delta_deg": 0.006561279296875,
+          "blocking_read_s": 0.20300000021234155,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.7122376753066471,
+            "rotation_sigma_norm_deg": 0.2896813089356677,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 9,
+          "corner_count": 18,
+          "span_area_fraction": 0.08684721239423096,
+          "camera_distance_m": 0.4439074581996346,
+          "board_tilt_deg": 3.590368339357277,
+          "translation_error_mm": 10.302105767804678,
+          "rotation_error_deg": 1.5263327851530968,
+          "reprojection_rms_px": 0.38445876601412726,
+          "bracketing_joint_delta_deg": 0.00360107421875,
+          "blocking_read_s": 0.23399999970570207,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.5843240290155438,
+            "rotation_sigma_norm_deg": 0.20852273268067456,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 10,
+          "corner_count": 24,
+          "span_area_fraction": 0.09757065047122826,
+          "camera_distance_m": 0.46782835561713504,
+          "board_tilt_deg": 6.423931975196538,
+          "translation_error_mm": 4.699945919441163,
+          "rotation_error_deg": 1.019697042404478,
+          "reprojection_rms_px": 0.5256975256037261,
+          "bracketing_joint_delta_deg": 0.00250244140625,
+          "blocking_read_s": 0.2190000000409782,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.4366265392376933,
+            "rotation_sigma_norm_deg": 0.3650024640273584,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 11,
+          "corner_count": 24,
+          "span_area_fraction": 0.09642939163104529,
+          "camera_distance_m": 0.47115487552498864,
+          "board_tilt_deg": 14.576443874194975,
+          "translation_error_mm": 15.07082800067913,
+          "rotation_error_deg": 1.6012654901733576,
+          "reprojection_rms_px": 0.3907811607950946,
+          "bracketing_joint_delta_deg": 0.002960205078125,
+          "blocking_read_s": 0.25,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.34185007026965114,
+            "rotation_sigma_norm_deg": 0.2800473683995019,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 12,
+          "corner_count": 24,
+          "span_area_fraction": 0.10530621782294576,
+          "camera_distance_m": 0.4647788076423389,
+          "board_tilt_deg": 12.100854072000903,
+          "translation_error_mm": 9.702433678908,
+          "rotation_error_deg": 2.7958158348420965,
+          "reprojection_rms_px": 0.7979085002150631,
+          "bracketing_joint_delta_deg": 0.0216064453125,
+          "blocking_read_s": 0.2190000000409782,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.6301034998151593,
+            "rotation_sigma_norm_deg": 0.5297213045037714,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 13,
+          "corner_count": 24,
+          "span_area_fraction": 0.0850845813797635,
+          "camera_distance_m": 0.44974313586771597,
+          "board_tilt_deg": 10.872975387151424,
+          "translation_error_mm": 8.5860837284694,
+          "rotation_error_deg": 2.6896742083457745,
+          "reprojection_rms_px": 0.45350643150624287,
+          "bracketing_joint_delta_deg": 0.004669189453125,
+          "blocking_read_s": 0.20300000021234155,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.5233468445382121,
+            "rotation_sigma_norm_deg": 0.37878848851399755,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 14,
+          "corner_count": 24,
+          "span_area_fraction": 0.1360474319525868,
+          "camera_distance_m": 0.4368114963562847,
+          "board_tilt_deg": 9.638921082305016,
+          "translation_error_mm": 11.872180969994817,
+          "rotation_error_deg": 1.304754256305077,
+          "reprojection_rms_px": 0.49072470554654074,
+          "bracketing_joint_delta_deg": 0.000213623046875,
+          "blocking_read_s": 0.25,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.661980363532818,
+            "rotation_sigma_norm_deg": 0.2968649573419018,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 15,
+          "corner_count": 24,
+          "span_area_fraction": 0.11930641873810197,
+          "camera_distance_m": 0.43537045363627047,
+          "board_tilt_deg": 6.783392987294824,
+          "translation_error_mm": 5.2216627714221655,
+          "rotation_error_deg": 0.8226576577711155,
+          "reprojection_rms_px": 0.7277597302891855,
+          "bracketing_joint_delta_deg": 0.00103759765625,
+          "blocking_read_s": 0.2190000000409782,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 1.0312451261309823,
+            "rotation_sigma_norm_deg": 0.469382590907328,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 16,
+          "corner_count": 24,
+          "span_area_fraction": 0.1662351231997147,
+          "camera_distance_m": 0.3706446097657272,
+          "board_tilt_deg": 5.395559263227018,
+          "translation_error_mm": 11.180849641297407,
+          "rotation_error_deg": 0.7466106743023454,
+          "reprojection_rms_px": 0.7907028417925025,
+          "bracketing_joint_delta_deg": 0.002655029296875,
+          "blocking_read_s": 0.25,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.8000188528207226,
+            "rotation_sigma_norm_deg": 0.36061335458240207,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 17,
+          "corner_count": 24,
+          "span_area_fraction": 0.12883451636301793,
+          "camera_distance_m": 0.4057661415988995,
+          "board_tilt_deg": 4.298620378011024,
+          "translation_error_mm": 10.278045293023377,
+          "rotation_error_deg": 3.442349167626719,
+          "reprojection_rms_px": 0.7152424735994493,
+          "bracketing_joint_delta_deg": 0.0012664794921875,
+          "blocking_read_s": 0.2190000000409782,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.6312560423372611,
+            "rotation_sigma_norm_deg": 0.4796464136819811,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 18,
+          "corner_count": 22,
+          "span_area_fraction": 0.14666984909108577,
+          "camera_distance_m": 0.3884192392035746,
+          "board_tilt_deg": 5.054928811514599,
+          "translation_error_mm": 10.707699206051778,
+          "rotation_error_deg": 1.805055740614905,
+          "reprojection_rms_px": 0.8685644791476033,
+          "bracketing_joint_delta_deg": 0.000640869140625,
+          "blocking_read_s": 0.20300000021234155,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 1.0831778557530476,
+            "rotation_sigma_norm_deg": 0.6999525480905379,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 19,
+          "corner_count": 20,
+          "span_area_fraction": 0.1032790481748331,
+          "camera_distance_m": 0.45976311230679895,
+          "board_tilt_deg": 1.1919794238073165,
+          "translation_error_mm": 12.967474732468789,
+          "rotation_error_deg": 1.4374029965488346,
+          "reprojection_rms_px": 0.4013778060379535,
+          "bracketing_joint_delta_deg": 0.0010528564453125,
+          "blocking_read_s": 0.25,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.288683581072363,
+            "rotation_sigma_norm_deg": 0.18537455444022172,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 20,
+          "corner_count": 19,
+          "span_area_fraction": 0.09889988703173004,
+          "camera_distance_m": 0.4577690249889472,
+          "board_tilt_deg": 1.1692575593447347,
+          "translation_error_mm": 15.320077752524115,
+          "rotation_error_deg": 1.522586761896377,
+          "reprojection_rms_px": 0.4357355905589662,
+          "bracketing_joint_delta_deg": 0.000640869140625,
+          "blocking_read_s": 0.23499999986961484,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.333945590783751,
+            "rotation_sigma_norm_deg": 0.19821010800652467,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        }
+      ],
+      "correlations_with_translation_residual": {
+        "span_area_fraction": 0.025327431999535528,
+        "camera_distance_m": -0.0740898322804978,
+        "board_tilt_deg": 0.0928643057747305,
+        "corner_count": -0.48151543325056356,
+        "reprojection_rms_px": -0.12346750067128795,
+        "bracketing_joint_delta_deg": -0.06519470309054924
+      },
+      "gravity_association": {
+        "heldout_r2_against_train_mean": 0.38010486228504314,
+        "heldout_rms_mm": 4.5625923289653905,
+        "scope": "same-session association; gravity, view geometry and time can be confounded"
+      },
+      "time_index_association": {
+        "heldout_r2_against_train_mean": 0.1917083749909253,
+        "heldout_rms_mm": 5.20998641045392,
+        "scope": "same-session association; gravity, view geometry and time can be confounded"
+      },
+      "rotation_axis_singular_values": [
+        3.7251496143376484,
+        1.6047600631755055,
+        0.7402739293241514
+      ],
+      "pose_source_variants": {
+        "before": {
+          "train": {
+            "translation_mean_mm": 9.256760863738716,
+            "translation_max_mm": 15.337371847947013,
+            "rotation_mean_deg": 1.6118416548914678,
+            "rotation_max_deg": 3.474879912950136
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 9.203780197780361,
+            "translation_max_mm": 17.534174347039247,
+            "rotation_mean_deg": 1.3554474028146846,
+            "rotation_max_deg": 1.8276088593484163
+          }
+        },
+        "after": {
+          "train": {
+            "translation_mean_mm": 9.266271838973605,
+            "translation_max_mm": 15.305998472715563,
+            "rotation_mean_deg": 1.6139931659078766,
+            "rotation_max_deg": 3.4730174260658635
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 9.19937674263003,
+            "translation_max_mm": 17.48413882059971,
+            "rotation_mean_deg": 1.3537776905946952,
+            "rotation_max_deg": 1.8286068264302335
+          }
+        }
+      },
+      "fk_vs_recorded": {
+        "position_max_mm": 0.011758481354148856,
+        "rotation_max_deg": 0.0030115054606426233,
+        "consistency": {
+          "train": {
+            "translation_mean_mm": 9.256992785531601,
+            "translation_max_mm": 15.33783024198728,
+            "rotation_mean_deg": 1.612088567556184,
+            "rotation_max_deg": 3.474361576788393
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 9.205437051271325,
+            "translation_max_mm": 17.536309281328023,
+            "rotation_mean_deg": 1.35529896047521,
+            "rotation_max_deg": 1.8264297089885888
+          }
+        }
+      },
+      "bundle_fixed_intrinsics": {
+        "train_view_indices": [
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          9,
+          11,
+          12,
+          13,
+          14,
+          16,
+          17,
+          18,
+          19
+        ],
+        "diagnostic_holdout_view_indices": [
+          5,
+          10,
+          15,
+          20
+        ],
+        "train_corner_rms_px": 6.0192115938487,
+        "heldout_corner_rms_px": 11.294622379423359,
+        "accepted_optimizer_steps": 17,
+        "camera_matrix": [
+          [
+            1015.0773561469865,
+            0.0,
+            633.0845470415626
+          ],
+          [
+            0.0,
+            1008.0425668042757,
+            358.8510130768382
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "distortion_coefficients": [
+          0.04099641979562573,
+          -0.2550446713460476,
+          0.0011318110445736288,
+          -0.0009165135274456976,
+          0.22042916365785784
+        ],
+        "optimizer_status": "bounded local diagnostic fit; convergence/global optimum not certified",
+        "parameters_near_bound": [],
+        "T_flange_from_camera_diagnostic": [
+          [
+            -0.05580871486373179,
+            -0.11787772930005863,
+            -0.9914586366966203,
+            -0.006937603417398324
+          ],
+          [
+            0.9983112239311906,
+            -0.022627451110617147,
+            -0.053504192632398584,
+            0.0037633575684338475
+          ],
+          [
+            -0.016127229094511808,
+            -0.9927702853083883,
+            0.11894146917889653,
+            0.17307921479946084
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "T_base_from_board_diagnostic": [
+          [
+            0.9978623436540542,
+            -0.06438664119799754,
+            -0.01118496993639353,
+            0.32263887912767064
+          ],
+          [
+            -0.06410824234223662,
+            -0.9976618842526787,
+            0.023683284678945437,
+            0.05584618134494854
+          ],
+          [
+            -0.012683705335065224,
+            -0.02291560919188571,
+            -0.9996569403922217,
+            -0.06004252077407184
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "scope": "diagnostic bundle model; no independent metric validation or active calibration update"
+      },
+      "bundle_free_intrinsics": {
+        "train_view_indices": [
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          9,
+          11,
+          12,
+          13,
+          14,
+          16,
+          17,
+          18,
+          19
+        ],
+        "diagnostic_holdout_view_indices": [
+          5,
+          10,
+          15,
+          20
+        ],
+        "train_corner_rms_px": 3.2051110092199444,
+        "heldout_corner_rms_px": 3.84394032537027,
+        "accepted_optimizer_steps": 30,
+        "camera_matrix": [
+          [
+            874.2898103406625,
+            0.0,
+            699.3810941922688
+          ],
+          [
+            0.0,
+            859.2821524256739,
+            371.0730408964951
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "distortion_coefficients": [
+          0.06537737773408475,
+          -0.24059540607262211,
+          0.0011318110445736288,
+          -0.0009165135274456976,
+          0.22042916365785784
+        ],
+        "optimizer_status": "bounded local diagnostic fit; convergence/global optimum not certified",
+        "parameters_near_bound": [],
+        "T_flange_from_camera_diagnostic": [
+          [
+            -0.03701479995245732,
+            -0.11555786789610545,
+            -0.9926108420482751,
+            -0.0607373904575222
+          ],
+          [
+            0.9991048026441457,
+            -0.024637584315713945,
+            -0.03438870123294269,
+            0.02218859644883353
+          ],
+          [
+            -0.020481648319461032,
+            -0.9929951503438434,
+            0.11636637605307443,
+            0.17243912866562272
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "T_base_from_board_diagnostic": [
+          [
+            0.9973590954947721,
+            -0.06808759376229977,
+            -0.025276752352894203,
+            0.32120778558692326
+          ],
+          [
+            -0.06775687867495565,
+            -0.9976075428254831,
+            0.01371845071169003,
+            0.05443099611464149
+          ],
+          [
+            -0.02615033510448472,
+            -0.011969547750928834,
+            -0.9995863594010082,
+            -0.05380800649430854
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "scope": "diagnostic bundle model; no independent metric validation or active calibration update"
+      }
+    },
+    {
+      "manifest": "C:\\Users\\alecc\\OneDrive - Duke University\\Intro to Robotics\\Final Project\\intro2robo_final\\data\\calibration\\wrist_hand_eye_06\\manifest.json",
+      "capture_count": 20,
+      "intrinsics": "C:\\Users\\alecc\\OneDrive - Duke University\\Intro to Robotics\\Final Project\\intro2robo_final\\config\\camera_wrist_c920_physical_94pct_03.json",
+      "intrinsics_hash_matches_capture": true,
+      "requested_controls": {
+        "autofocus": 0,
+        "focus": 0,
+        "exposure": -6,
+        "auto_white_balance": 0,
+        "white_balance_temperature": 2534,
+        "zoom": 100
+      },
+      "per_capture_control_readbacks_recorded": false,
+      "methods": {
+        "TSAI": {
+          "translation_mean_mm": 11.32297382951576,
+          "translation_max_mm": 30.529768412907135,
+          "rotation_mean_deg": 1.5558807072873584,
+          "rotation_max_deg": 3.235890911728034
+        },
+        "PARK": {
+          "translation_mean_mm": 8.001577135014164,
+          "translation_max_mm": 21.86640585991806,
+          "rotation_mean_deg": 1.5620337896186198,
+          "rotation_max_deg": 3.214999632065247
+        },
+        "HORAUD": {
+          "translation_mean_mm": 8.012394676986549,
+          "translation_max_mm": 21.88075896041785,
+          "rotation_mean_deg": 1.56187393563916,
+          "rotation_max_deg": 3.215243319755595
+        },
+        "ANDREFF": {
+          "translation_mean_mm": 53.48626628350521,
+          "translation_max_mm": 114.99747079694056,
+          "rotation_mean_deg": 1.5829653465350253,
+          "rotation_max_deg": 3.2186832341047564
+        },
+        "DANIILIDIS": {
+          "translation_mean_mm": 6.606442556153155,
+          "translation_max_mm": 16.54757522648609,
+          "rotation_mean_deg": 1.584589966604934,
+          "rotation_max_deg": 3.230400550220549
+        }
+      },
+      "intrinsic_variants": [
+        {
+          "name": "stored",
+          "train": {
+            "translation_mean_mm": 7.477044805566421,
+            "translation_max_mm": 17.94211500513332,
+            "rotation_mean_deg": 0.646963319494621,
+            "rotation_max_deg": 1.5498460280958568
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 9.415562025195586,
+            "translation_max_mm": 23.93204736189964,
+            "rotation_mean_deg": 1.0147102169660487,
+            "rotation_max_deg": 1.2824495438910954
+          }
+        },
+        {
+          "name": "independent_intrinsics_03",
+          "train": {
+            "translation_mean_mm": 5.373490713861347,
+            "translation_max_mm": 13.859017490850858,
+            "rotation_mean_deg": 0.705427620870534,
+            "rotation_max_deg": 1.4153301023128084
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 6.469394643484286,
+            "translation_max_mm": 16.929083285359695,
+            "rotation_mean_deg": 0.9133332480823834,
+            "rotation_max_deg": 1.3751656620227724
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 0.85,
+          "train": {
+            "translation_mean_mm": 5.7657653064075305,
+            "translation_max_mm": 12.277709535975186,
+            "rotation_mean_deg": 0.5558166391626249,
+            "rotation_max_deg": 1.269773332037414
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 7.853006620497732,
+            "translation_max_mm": 18.79841945882628,
+            "rotation_mean_deg": 0.9679905454620931,
+            "rotation_max_deg": 1.3549646472472836
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 0.875,
+          "train": {
+            "translation_mean_mm": 5.947528994457757,
+            "translation_max_mm": 12.853871313493759,
+            "rotation_mean_deg": 0.5628770790121176,
+            "rotation_max_deg": 1.303930240406077
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 7.9844910310466695,
+            "translation_max_mm": 19.475938383525214,
+            "rotation_mean_deg": 0.970137927908951,
+            "rotation_max_deg": 1.2508994268211622
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 0.9,
+          "train": {
+            "translation_mean_mm": 6.1774613193562,
+            "translation_max_mm": 13.50250226568581,
+            "rotation_mean_deg": 0.5737938906841854,
+            "rotation_max_deg": 1.3421271309557317
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 8.173110722606365,
+            "translation_max_mm": 20.237596083724693,
+            "rotation_mean_deg": 0.9741707911337145,
+            "rotation_max_deg": 1.1548050854401053
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 0.925,
+          "train": {
+            "translation_mean_mm": 6.451635090751701,
+            "translation_max_mm": 14.221595045404925,
+            "rotation_mean_deg": 0.5882424044951658,
+            "rotation_max_deg": 1.3856042887157143
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 8.417317733592023,
+            "translation_max_mm": 21.072305245616192,
+            "rotation_mean_deg": 0.9804641860982852,
+            "rotation_max_deg": 1.1654382167440467
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 0.9500000000000001,
+          "train": {
+            "translation_mean_mm": 6.7636004166032695,
+            "translation_max_mm": 15.426298792270648,
+            "rotation_mean_deg": 0.6056532343487082,
+            "rotation_max_deg": 1.4348278788689468
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 8.711624147231673,
+            "translation_max_mm": 21.97110043327308,
+            "rotation_mean_deg": 0.9892448292588856,
+            "rotation_max_deg": 1.198799190701268
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 0.9750000000000001,
+          "train": {
+            "translation_mean_mm": 7.107024762927228,
+            "translation_max_mm": 16.671838596218905,
+            "rotation_mean_deg": 0.625406987747235,
+            "rotation_max_deg": 1.4897172503989617
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 9.047363114305131,
+            "translation_max_mm": 22.92648762109597,
+            "rotation_mean_deg": 1.0006402636958218,
+            "rotation_max_deg": 1.2396657307253258
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 1.0,
+          "train": {
+            "translation_mean_mm": 7.477044805566421,
+            "translation_max_mm": 17.94211500513332,
+            "rotation_mean_deg": 0.646963319494621,
+            "rotation_max_deg": 1.5498460280958568
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 9.415562025195586,
+            "translation_max_mm": 23.93204736189964,
+            "rotation_mean_deg": 1.0147102169660487,
+            "rotation_max_deg": 1.2824495438910954
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 1.0250000000000001,
+          "train": {
+            "translation_mean_mm": 7.869990333876427,
+            "translation_max_mm": 19.233462784262503,
+            "rotation_mean_deg": 0.6698842419337342,
+            "rotation_max_deg": 1.6145983631550997
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 9.808786918692524,
+            "translation_max_mm": 24.982179007447304,
+            "rotation_mean_deg": 1.0314594537713395,
+            "rotation_max_deg": 1.32732287759073
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 1.05,
+          "train": {
+            "translation_mean_mm": 8.282586506165433,
+            "translation_max_mm": 20.5427684111383,
+            "rotation_mean_deg": 0.6938173394106488,
+            "rotation_max_deg": 1.6832786865444234
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 10.221418940607201,
+            "translation_max_mm": 26.07191067938091,
+            "rotation_mean_deg": 1.050834125604468,
+            "rotation_max_deg": 1.3743203295785436
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 1.0750000000000002,
+          "train": {
+            "translation_mean_mm": 8.711533773655137,
+            "translation_max_mm": 21.867406904542086,
+            "rotation_mean_deg": 0.7184704139579988,
+            "rotation_max_deg": 1.7551825524223144
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 10.649290524191114,
+            "translation_max_mm": 27.196783364001554,
+            "rotation_mean_deg": 1.0727125216128672,
+            "rotation_max_deg": 1.4233832827034043
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 1.1,
+          "train": {
+            "translation_mean_mm": 9.15367105691637,
+            "translation_max_mm": 23.205165118501274,
+            "rotation_mean_deg": 0.7435801033029057,
+            "rotation_max_deg": 1.829637547454897
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 11.089257355511897,
+            "translation_max_mm": 28.352743255060762,
+            "rotation_mean_deg": 1.0968943278691874,
+            "rotation_max_deg": 1.4743930938786889
+          }
+        }
+      ],
+      "per_capture": [
+        {
+          "index": 1,
+          "corner_count": 24,
+          "span_area_fraction": 0.09477529248045154,
+          "camera_distance_m": 0.41877734901179153,
+          "board_tilt_deg": 7.289003848195461,
+          "translation_error_mm": 1.352238266263478,
+          "rotation_error_deg": 1.969675868908959,
+          "reprojection_rms_px": 0.488458511935784,
+          "bracketing_joint_delta_deg": 0.0008392333984375,
+          "blocking_read_s": 0.23399999970570207,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.3791383566738018,
+            "rotation_sigma_norm_deg": 0.28717593272715064,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 2,
+          "corner_count": 24,
+          "span_area_fraction": 0.1355129895980038,
+          "camera_distance_m": 0.40249135851797585,
+          "board_tilt_deg": 3.929631241836083,
+          "translation_error_mm": 2.870167278753871,
+          "rotation_error_deg": 1.0498608069215276,
+          "reprojection_rms_px": 0.6312685610378028,
+          "bracketing_joint_delta_deg": 0.001251220703125,
+          "blocking_read_s": 0.2190000000409782,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.6983568991406031,
+            "rotation_sigma_norm_deg": 0.32527791787130306,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 3,
+          "corner_count": 16,
+          "span_area_fraction": 0.09061183646917319,
+          "camera_distance_m": 0.4091233229742038,
+          "board_tilt_deg": 3.3233111502494648,
+          "translation_error_mm": 7.115797600230587,
+          "rotation_error_deg": 0.5830753029960051,
+          "reprojection_rms_px": 0.4042823154159875,
+          "bracketing_joint_delta_deg": 0.000640869140625,
+          "blocking_read_s": 0.23499999986961484,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.5893155368236158,
+            "rotation_sigma_norm_deg": 0.21327233460258863,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 4,
+          "corner_count": 24,
+          "span_area_fraction": 0.1468818204947335,
+          "camera_distance_m": 0.4538216981343433,
+          "board_tilt_deg": 6.058454590519676,
+          "translation_error_mm": 3.4907451028441447,
+          "rotation_error_deg": 0.562683046052715,
+          "reprojection_rms_px": 0.5011299890669377,
+          "bracketing_joint_delta_deg": 0.00054931640625,
+          "blocking_read_s": 0.23400000017136335,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.2752097759428725,
+            "rotation_sigma_norm_deg": 0.21606212342837988,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 5,
+          "corner_count": 14,
+          "span_area_fraction": 0.07658084164325273,
+          "camera_distance_m": 0.48372532231800447,
+          "board_tilt_deg": 5.506476120789246,
+          "translation_error_mm": 6.314428710916152,
+          "rotation_error_deg": 1.5922727976563171,
+          "reprojection_rms_px": 0.3136197097723613,
+          "bracketing_joint_delta_deg": 0.0012664794921875,
+          "blocking_read_s": 0.25,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.30802548536430197,
+            "rotation_sigma_norm_deg": 0.2120670354961641,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 6,
+          "corner_count": 24,
+          "span_area_fraction": 0.11324602427561331,
+          "camera_distance_m": 0.4162204884911353,
+          "board_tilt_deg": 7.904621016542597,
+          "translation_error_mm": 6.567260575250942,
+          "rotation_error_deg": 2.072488267032105,
+          "reprojection_rms_px": 0.7952550668290762,
+          "bracketing_joint_delta_deg": 0.0008544921875,
+          "blocking_read_s": 0.23499999986961484,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.6945992001405212,
+            "rotation_sigma_norm_deg": 0.5440185390531709,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 7,
+          "corner_count": 24,
+          "span_area_fraction": 0.11733046113297758,
+          "camera_distance_m": 0.4037900413294203,
+          "board_tilt_deg": 6.5471584949181825,
+          "translation_error_mm": 15.123845363744238,
+          "rotation_error_deg": 2.2758124944595295,
+          "reprojection_rms_px": 0.8956757681174388,
+          "bracketing_joint_delta_deg": 0.001922607421875,
+          "blocking_read_s": 0.23499999986961484,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.8757957698721618,
+            "rotation_sigma_norm_deg": 0.5993029021444175,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 8,
+          "corner_count": 24,
+          "span_area_fraction": 0.11707752691639446,
+          "camera_distance_m": 0.3596011776006527,
+          "board_tilt_deg": 1.9170636348161019,
+          "translation_error_mm": 19.986971981926196,
+          "rotation_error_deg": 3.214999632065247,
+          "reprojection_rms_px": 0.7921364983018937,
+          "bracketing_joint_delta_deg": 0.000640869140625,
+          "blocking_read_s": 0.25,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.8372035686570142,
+            "rotation_sigma_norm_deg": 0.47124055935014497,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 9,
+          "corner_count": 24,
+          "span_area_fraction": 0.10408406533766738,
+          "camera_distance_m": 0.4240290866128698,
+          "board_tilt_deg": 6.600926489270142,
+          "translation_error_mm": 12.401084561787467,
+          "rotation_error_deg": 2.6025852146893036,
+          "reprojection_rms_px": 0.8931707260120281,
+          "bracketing_joint_delta_deg": 0.00189208984375,
+          "blocking_read_s": 0.20300000021234155,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 1.0004724890867973,
+            "rotation_sigma_norm_deg": 0.6877109095331654,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 10,
+          "corner_count": 24,
+          "span_area_fraction": 0.09978240923330002,
+          "camera_distance_m": 0.4385158142566771,
+          "board_tilt_deg": 7.9000628036490195,
+          "translation_error_mm": 2.555704994857998,
+          "rotation_error_deg": 2.2231104355650895,
+          "reprojection_rms_px": 0.7167584793323286,
+          "bracketing_joint_delta_deg": 0.000732421875,
+          "blocking_read_s": 0.23400000017136335,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.6540877098389699,
+            "rotation_sigma_norm_deg": 0.5223286385834147,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 11,
+          "corner_count": 24,
+          "span_area_fraction": 0.10438482651215357,
+          "camera_distance_m": 0.4415708434595171,
+          "board_tilt_deg": 7.540793939688718,
+          "translation_error_mm": 2.4317043518872667,
+          "rotation_error_deg": 1.79897847717988,
+          "reprojection_rms_px": 0.6762448962136096,
+          "bracketing_joint_delta_deg": 0.002777099609375,
+          "blocking_read_s": 0.20300000021234155,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.5883508561942561,
+            "rotation_sigma_norm_deg": 0.4772843373108687,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 12,
+          "corner_count": 24,
+          "span_area_fraction": 0.14293155198902238,
+          "camera_distance_m": 0.41540631675883655,
+          "board_tilt_deg": 3.2076351385222956,
+          "translation_error_mm": 6.3786152493472414,
+          "rotation_error_deg": 0.6845795810702496,
+          "reprojection_rms_px": 0.507801806737476,
+          "bracketing_joint_delta_deg": 0.00054931640625,
+          "blocking_read_s": 0.2190000000409782,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.6276971977589277,
+            "rotation_sigma_norm_deg": 0.22941168168206177,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 13,
+          "corner_count": 22,
+          "span_area_fraction": 0.11235871605676949,
+          "camera_distance_m": 0.4276015120484231,
+          "board_tilt_deg": 3.4275383643678814,
+          "translation_error_mm": 4.935169635671386,
+          "rotation_error_deg": 0.8696121358050642,
+          "reprojection_rms_px": 0.551725394983649,
+          "bracketing_joint_delta_deg": 0.0037689208984375,
+          "blocking_read_s": 0.23499999986961484,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.6787891259832257,
+            "rotation_sigma_norm_deg": 0.3388032155792839,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 14,
+          "corner_count": 19,
+          "span_area_fraction": 0.10338188575963513,
+          "camera_distance_m": 0.4282564883998884,
+          "board_tilt_deg": 3.0238851129783786,
+          "translation_error_mm": 5.358712458465499,
+          "rotation_error_deg": 0.7095545321185488,
+          "reprojection_rms_px": 0.4015578547527591,
+          "bracketing_joint_delta_deg": 0.0008544921875,
+          "blocking_read_s": 0.20300000021234155,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.5735773917077126,
+            "rotation_sigma_norm_deg": 0.24029862864641033,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 15,
+          "corner_count": 24,
+          "span_area_fraction": 0.08835112888126484,
+          "camera_distance_m": 0.441481300479002,
+          "board_tilt_deg": 6.661450743646208,
+          "translation_error_mm": 4.566117563942531,
+          "rotation_error_deg": 1.8094691915051304,
+          "reprojection_rms_px": 0.43867255334586275,
+          "bracketing_joint_delta_deg": 0.000640869140625,
+          "blocking_read_s": 0.23400000017136335,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.3631252669684808,
+            "rotation_sigma_norm_deg": 0.2678146060306229,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 16,
+          "corner_count": 24,
+          "span_area_fraction": 0.10856359556221126,
+          "camera_distance_m": 0.4635738786413606,
+          "board_tilt_deg": 6.38913785016954,
+          "translation_error_mm": 5.774861940577734,
+          "rotation_error_deg": 0.4635516076867444,
+          "reprojection_rms_px": 0.4439171241949667,
+          "bracketing_joint_delta_deg": 0.00128173828125,
+          "blocking_read_s": 0.25,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.27353387233598053,
+            "rotation_sigma_norm_deg": 0.23329523289823317,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 17,
+          "corner_count": 19,
+          "span_area_fraction": 0.10091868293792383,
+          "camera_distance_m": 0.4966074758416664,
+          "board_tilt_deg": 5.674536699124292,
+          "translation_error_mm": 9.019566912459476,
+          "rotation_error_deg": 0.9349859267341899,
+          "reprojection_rms_px": 0.3751912499398139,
+          "bracketing_joint_delta_deg": 0.00103759765625,
+          "blocking_read_s": 0.20299999974668026,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.2753968828928965,
+            "rotation_sigma_norm_deg": 0.20114076019061805,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 18,
+          "corner_count": 24,
+          "span_area_fraction": 0.11745216759672783,
+          "camera_distance_m": 0.5009433321966772,
+          "board_tilt_deg": 8.74205201168537,
+          "translation_error_mm": 13.210472248015167,
+          "rotation_error_deg": 2.2206055361278088,
+          "reprojection_rms_px": 0.44656994045408205,
+          "bracketing_joint_delta_deg": 0.0010528564453125,
+          "blocking_read_s": 0.20299999974668026,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.2969419790588761,
+            "rotation_sigma_norm_deg": 0.18350279447249568,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 19,
+          "corner_count": 24,
+          "span_area_fraction": 0.09464287145564818,
+          "camera_distance_m": 0.4388248471034033,
+          "board_tilt_deg": 9.061173813661599,
+          "translation_error_mm": 8.711672043423848,
+          "rotation_error_deg": 1.9763057974058773,
+          "reprojection_rms_px": 0.5825233131169514,
+          "bracketing_joint_delta_deg": 0.0009765625,
+          "blocking_read_s": 0.23400000017136335,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.473038943501056,
+            "rotation_sigma_norm_deg": 0.3402316387566562,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 20,
+          "corner_count": 22,
+          "span_area_fraction": 0.11243743826911061,
+          "camera_distance_m": 0.4263400370289994,
+          "board_tilt_deg": 14.145499068932944,
+          "translation_error_mm": 21.86640585991806,
+          "rotation_error_deg": 1.6264691403921085,
+          "reprojection_rms_px": 0.9492878114381752,
+          "bracketing_joint_delta_deg": 0.0008544921875,
+          "blocking_read_s": 0.23399999970570207,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 1.073391019351848,
+            "rotation_sigma_norm_deg": 0.5851173075903234,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        }
+      ],
+      "correlations_with_translation_residual": {
+        "span_area_fraction": 0.08130489374239226,
+        "camera_distance_m": -0.21714373403487186,
+        "board_tilt_deg": 0.28754232297225174,
+        "corner_count": 0.0320232057550584,
+        "reprojection_rms_px": 0.5493396407240828,
+        "bracketing_joint_delta_deg": -0.09916573024987288
+      },
+      "gravity_association": {
+        "heldout_r2_against_train_mean": -1.5917674061161247,
+        "heldout_rms_mm": 9.67535765640626,
+        "scope": "same-session association; gravity, view geometry and time can be confounded"
+      },
+      "time_index_association": {
+        "heldout_r2_against_train_mean": 0.19380335089620382,
+        "heldout_rms_mm": 5.396218299677374,
+        "scope": "same-session association; gravity, view geometry and time can be confounded"
+      },
+      "rotation_axis_singular_values": [
+        3.5116990622060746,
+        0.8059793854615237,
+        0.135524635074349
+      ],
+      "pose_source_variants": {
+        "before": {
+          "train": {
+            "translation_mean_mm": 9.690499956222881,
+            "translation_max_mm": 22.46431970008014,
+            "rotation_mean_deg": 1.4551120830863395,
+            "rotation_max_deg": 3.176940599754339
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 12.873133625032878,
+            "translation_max_mm": 32.79203539652052,
+            "rotation_mean_deg": 1.932349648215248,
+            "rotation_max_deg": 2.227644958113463
+          }
+        },
+        "after": {
+          "train": {
+            "translation_mean_mm": 9.693971788703454,
+            "translation_max_mm": 22.479560009632344,
+            "rotation_mean_deg": 1.4550313545605793,
+            "rotation_max_deg": 3.1755576765572324
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 12.87205302161641,
+            "translation_max_mm": 32.787621865138966,
+            "rotation_mean_deg": 1.9330138868153113,
+            "rotation_max_deg": 2.228024260682471
+          }
+        }
+      },
+      "fk_vs_recorded": {
+        "position_max_mm": 0.00970915534881111,
+        "rotation_max_deg": 0.0023216374002641357,
+        "consistency": {
+          "train": {
+            "translation_mean_mm": 9.692330047468104,
+            "translation_max_mm": 22.47043505495597,
+            "rotation_mean_deg": 1.45496447620535,
+            "rotation_max_deg": 3.176722372750834
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 12.873584010819382,
+            "translation_max_mm": 32.79390720790551,
+            "rotation_mean_deg": 1.9327492282816392,
+            "rotation_max_deg": 2.227134004094338
+          }
+        }
+      },
+      "bundle_fixed_intrinsics": {
+        "train_view_indices": [
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          9,
+          11,
+          12,
+          13,
+          14,
+          16,
+          17,
+          18,
+          19
+        ],
+        "diagnostic_holdout_view_indices": [
+          5,
+          10,
+          15,
+          20
+        ],
+        "train_corner_rms_px": 2.3534678349700138,
+        "heldout_corner_rms_px": 4.041020337963364,
+        "accepted_optimizer_steps": 24,
+        "camera_matrix": [
+          [
+            1015.0773561469865,
+            0.0,
+            633.0845470415626
+          ],
+          [
+            0.0,
+            1008.0425668042757,
+            358.8510130768382
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "distortion_coefficients": [
+          0.04099641979562573,
+          -0.2550446713460476,
+          0.0011318110445736288,
+          -0.0009165135274456976,
+          0.22042916365785784
+        ],
+        "optimizer_status": "bounded local diagnostic fit; convergence/global optimum not certified",
+        "parameters_near_bound": [],
+        "T_flange_from_camera_diagnostic": [
+          [
+            -0.022700519034891065,
+            -0.12178230902397214,
+            -0.9922972113456414,
+            -0.01662665421512557
+          ],
+          [
+            0.9975154432198589,
+            -0.06897002249563383,
+            -0.01435536606430593,
+            -0.003433564074529386
+          ],
+          [
+            -0.06669053136266806,
+            -0.990157666841873,
+            0.12304538927088438,
+            0.16847057046017563
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "T_base_from_board_diagnostic": [
+          [
+            0.9966999657749177,
+            -0.08072247344744747,
+            0.008547543787791101,
+            0.323310510930213
+          ],
+          [
+            -0.0807409872167102,
+            -0.9967334129555857,
+            0.0018429544706942149,
+            0.05684138630561203
+          ],
+          [
+            0.00837085464866687,
+            -0.0025270097815699674,
+            -0.9999617707762707,
+            -0.07120451446474602
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "scope": "diagnostic bundle model; no independent metric validation or active calibration update"
+      },
+      "bundle_free_intrinsics": {
+        "train_view_indices": [
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          9,
+          11,
+          12,
+          13,
+          14,
+          16,
+          17,
+          18,
+          19
+        ],
+        "diagnostic_holdout_view_indices": [
+          5,
+          10,
+          15,
+          20
+        ],
+        "train_corner_rms_px": 1.6214836224475353,
+        "heldout_corner_rms_px": 2.3006885885704107,
+        "accepted_optimizer_steps": 29,
+        "camera_matrix": [
+          [
+            906.445122696805,
+            0.0,
+            633.8977402647607
+          ],
+          [
+            0.0,
+            893.9171510549866,
+            389.64734393409765
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "distortion_coefficients": [
+          0.05600907373990133,
+          -0.2328598233458098,
+          0.0011318110445736288,
+          -0.0009165135274456976,
+          0.22042916365785784
+        ],
+        "optimizer_status": "bounded local diagnostic fit; convergence/global optimum not certified",
+        "parameters_near_bound": [],
+        "T_flange_from_camera_diagnostic": [
+          [
+            -0.02435020695328982,
+            -0.10759366082199712,
+            -0.9938967107160848,
+            -0.053744863938714096
+          ],
+          [
+            0.9978142576731253,
+            -0.06370810023401863,
+            -0.01754950565690483,
+            -0.00501619762561461
+          ],
+          [
+            -0.06143105570931878,
+            -0.9921516427016048,
+            0.10890979422873431,
+            0.1665448079032444
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "T_base_from_board_diagnostic": [
+          [
+            0.9969315503573554,
+            -0.07559110299586247,
+            -0.02033393837772731,
+            0.3232931261794062
+          ],
+          [
+            -0.07562869189488447,
+            -0.9971354592028102,
+            -0.0010848791035890728,
+            0.05822301509756559
+          ],
+          [
+            -0.020193683773619305,
+            0.002619379367270057,
+            -0.9997926554978194,
+            -0.06462832778327479
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "scope": "diagnostic bundle model; no independent metric validation or active calibration update"
+      }
+    },
+    {
+      "manifest": "C:\\Users\\alecc\\OneDrive - Duke University\\Intro to Robotics\\Final Project\\intro2robo_final\\data\\calibration\\wrist_hand_eye_07\\manifest.json",
+      "capture_count": 20,
+      "intrinsics": "C:\\Users\\alecc\\OneDrive - Duke University\\Intro to Robotics\\Final Project\\intro2robo_final\\config\\camera_wrist_c920_physical_94pct_03.json",
+      "intrinsics_hash_matches_capture": true,
+      "requested_controls": {
+        "autofocus": 0,
+        "focus": 0,
+        "exposure": -6,
+        "auto_white_balance": 0,
+        "white_balance_temperature": 2534,
+        "zoom": 100
+      },
+      "per_capture_control_readbacks_recorded": false,
+      "methods": {
+        "TSAI": {
+          "translation_mean_mm": 14.561025730839864,
+          "translation_max_mm": 37.06994226472958,
+          "rotation_mean_deg": 1.6995407806233793,
+          "rotation_max_deg": 3.304626160103758
+        },
+        "PARK": {
+          "translation_mean_mm": 15.696909832963296,
+          "translation_max_mm": 39.77176966366941,
+          "rotation_mean_deg": 1.6886112729553424,
+          "rotation_max_deg": 3.2873570266253895
+        },
+        "HORAUD": {
+          "translation_mean_mm": 15.729383502188705,
+          "translation_max_mm": 39.858124445440794,
+          "rotation_mean_deg": 1.6887202335530556,
+          "rotation_max_deg": 3.2858376339285487
+        },
+        "ANDREFF": {
+          "translation_mean_mm": 45.75323514240939,
+          "translation_max_mm": 102.22806819727981,
+          "rotation_mean_deg": 1.7106002601052084,
+          "rotation_max_deg": 3.395558198260967
+        },
+        "DANIILIDIS": {
+          "translation_mean_mm": 13.641694144000306,
+          "translation_max_mm": 35.87946911918385,
+          "rotation_mean_deg": 1.7184078152919533,
+          "rotation_max_deg": 3.373168703571752
+        }
+      },
+      "intrinsic_variants": [
+        {
+          "name": "stored",
+          "train": {
+            "translation_mean_mm": 7.351248265366735,
+            "translation_max_mm": 17.577393488216842,
+            "rotation_mean_deg": 0.9916802015248427,
+            "rotation_max_deg": 1.7410688733180122
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 8.65209925478244,
+            "translation_max_mm": 12.34175618746554,
+            "rotation_mean_deg": 0.8357128300488164,
+            "rotation_max_deg": 1.8327917539442682
+          }
+        },
+        {
+          "name": "independent_intrinsics_03",
+          "train": {
+            "translation_mean_mm": 9.217427024422001,
+            "translation_max_mm": 24.907495876930103,
+            "rotation_mean_deg": 0.9893439136669971,
+            "rotation_max_deg": 1.7900745755628409
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 10.194340311180156,
+            "translation_max_mm": 14.887838324175537,
+            "rotation_mean_deg": 0.8620294036817056,
+            "rotation_max_deg": 1.9657819453833043
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 0.85,
+          "train": {
+            "translation_mean_mm": 6.571856320614267,
+            "translation_max_mm": 10.769954474526676,
+            "rotation_mean_deg": 0.820896670787298,
+            "rotation_max_deg": 1.3695157188727864
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 8.1228012623953,
+            "translation_max_mm": 12.191899589481142,
+            "rotation_mean_deg": 0.9056823377421308,
+            "rotation_max_deg": 1.6434660015933376
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 0.875,
+          "train": {
+            "translation_mean_mm": 6.4588018075413665,
+            "translation_max_mm": 11.461070169747993,
+            "rotation_mean_deg": 0.8236159563007457,
+            "rotation_max_deg": 1.2439022549957053
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 8.069851922560439,
+            "translation_max_mm": 11.976617059883463,
+            "rotation_mean_deg": 0.8851321448083806,
+            "rotation_max_deg": 1.6640248578800432
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 0.9,
+          "train": {
+            "translation_mean_mm": 6.450503118701478,
+            "translation_max_mm": 12.362683594166112,
+            "rotation_mean_deg": 0.8375835601754698,
+            "rotation_max_deg": 1.3285144421505237
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 8.07927185180393,
+            "translation_max_mm": 11.853318436942008,
+            "rotation_mean_deg": 0.8666454947139837,
+            "rotation_max_deg": 1.686752699278127
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 0.925,
+          "train": {
+            "translation_mean_mm": 6.543168201218179,
+            "translation_max_mm": 13.446630409226582,
+            "rotation_mean_deg": 0.8625306954329011,
+            "rotation_max_deg": 1.4209437798121076
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 8.147093071143814,
+            "translation_max_mm": 11.829542911244598,
+            "rotation_mean_deg": 0.8516059930347744,
+            "rotation_max_deg": 1.7139224392767904
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 0.9500000000000001,
+          "train": {
+            "translation_mean_mm": 6.729669605545022,
+            "translation_max_mm": 14.68904702554628,
+            "rotation_mean_deg": 0.8974368933562002,
+            "rotation_max_deg": 1.5210472839246716
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 8.268433879824364,
+            "translation_max_mm": 11.905969029312082,
+            "rotation_mean_deg": 0.8410189691966323,
+            "rotation_max_deg": 1.746930122923719
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 0.9750000000000001,
+          "train": {
+            "translation_mean_mm": 7.002059572817622,
+            "translation_max_mm": 16.070869349369566,
+            "rotation_mean_deg": 0.940952962571101,
+            "rotation_max_deg": 1.6280934314189486
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 8.438268811041485,
+            "translation_max_mm": 12.078772887090103,
+            "rotation_mean_deg": 0.8355672891762171,
+            "rotation_max_deg": 1.7864870305417415
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 1.0,
+          "train": {
+            "translation_mean_mm": 7.351248265366735,
+            "translation_max_mm": 17.577393488216842,
+            "rotation_mean_deg": 0.9916802015248427,
+            "rotation_max_deg": 1.7410688733180122
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 8.65209925478244,
+            "translation_max_mm": 12.34175618746554,
+            "rotation_mean_deg": 0.8357128300488164,
+            "rotation_max_deg": 1.8327917539442682
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 1.0250000000000001,
+          "train": {
+            "translation_mean_mm": 7.768894071786322,
+            "translation_max_mm": 19.197672680791637,
+            "rotation_mean_deg": 1.048278987552281,
+            "rotation_max_deg": 1.858881241705561
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 8.906535002552104,
+            "translation_max_mm": 12.688138921966862,
+            "rotation_mean_deg": 0.8418001237853496,
+            "rotation_max_deg": 1.8856813724508787
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 1.05,
+          "train": {
+            "translation_mean_mm": 8.249201358075952,
+            "translation_max_mm": 20.924029974928185,
+            "rotation_mean_deg": 1.1094667047047992,
+            "rotation_max_deg": 1.9804820253526096
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 9.199730955319403,
+            "translation_max_mm": 13.111890879190526,
+            "rotation_mean_deg": 0.854124040841635,
+            "rotation_max_deg": 1.9447615698672815
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 1.0750000000000002,
+          "train": {
+            "translation_mean_mm": 8.790413491360951,
+            "translation_max_mm": 22.7518862940221,
+            "rotation_mean_deg": 1.1739997912690021,
+            "rotation_max_deg": 2.1049336148179436
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 9.53170178423294,
+            "translation_max_mm": 13.608645428377358,
+            "rotation_mean_deg": 0.8729096804881578,
+            "rotation_max_deg": 2.0095134454660424
+          }
+        },
+        {
+          "name": "focal_sweep",
+          "scale": 1.1,
+          "train": {
+            "translation_mean_mm": 9.395365896490741,
+            "translation_max_mm": 24.67979678308186,
+            "rotation_mean_deg": 1.2406895386329269,
+            "rotation_max_deg": 2.2314430852569185
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 9.904482818238044,
+            "translation_max_mm": 14.176203969014516,
+            "rotation_mean_deg": 0.8981717986354181,
+            "rotation_max_deg": 2.0793794439934876
+          }
+        }
+      ],
+      "per_capture": [
+        {
+          "index": 1,
+          "corner_count": 22,
+          "span_area_fraction": 0.1124695124105367,
+          "camera_distance_m": 0.4263208071651677,
+          "board_tilt_deg": 14.12772810168052,
+          "translation_error_mm": 21.385949430123535,
+          "rotation_error_deg": 1.427240973577103,
+          "reprojection_rms_px": 0.9477351430932849,
+          "bracketing_joint_delta_deg": 0.0008544921875,
+          "blocking_read_s": 0.21799999987706542,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 1.0725887826671394,
+            "rotation_sigma_norm_deg": 0.5852713373482747,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 2,
+          "corner_count": 19,
+          "span_area_fraction": 0.09396408656690862,
+          "camera_distance_m": 0.42898181803951346,
+          "board_tilt_deg": 15.103078249022754,
+          "translation_error_mm": 15.888857642366434,
+          "rotation_error_deg": 1.8430905503493746,
+          "reprojection_rms_px": 0.6102673586222744,
+          "bracketing_joint_delta_deg": 0.000701904296875,
+          "blocking_read_s": 0.23499999986961484,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.8852167788273086,
+            "rotation_sigma_norm_deg": 0.3397804577800092,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 3,
+          "corner_count": 20,
+          "span_area_fraction": 0.08394634498522766,
+          "camera_distance_m": 0.45816493669899105,
+          "board_tilt_deg": 0.9401551392736377,
+          "translation_error_mm": 19.89978513251735,
+          "rotation_error_deg": 2.9502872893598138,
+          "reprojection_rms_px": 0.5306458930856821,
+          "bracketing_joint_delta_deg": 0.0012664794921875,
+          "blocking_read_s": 0.23399999970570207,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.6791994405642383,
+            "rotation_sigma_norm_deg": 0.48276652365433886,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 4,
+          "corner_count": 20,
+          "span_area_fraction": 0.08362384659800834,
+          "camera_distance_m": 0.4919924010305143,
+          "board_tilt_deg": 3.9349732858271986,
+          "translation_error_mm": 14.242733593428001,
+          "rotation_error_deg": 0.7672121018367818,
+          "reprojection_rms_px": 0.5697793136884889,
+          "bracketing_joint_delta_deg": 0.001068115234375,
+          "blocking_read_s": 0.23400000017136335,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.6061494139103653,
+            "rotation_sigma_norm_deg": 0.4417577013271075,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 5,
+          "corner_count": 16,
+          "span_area_fraction": 0.07094201738517666,
+          "camera_distance_m": 0.5216374169171368,
+          "board_tilt_deg": 4.139385728651226,
+          "translation_error_mm": 16.77807246645466,
+          "rotation_error_deg": 0.6275859748579649,
+          "reprojection_rms_px": 0.37883040339261237,
+          "bracketing_joint_delta_deg": 0.0012664794921875,
+          "blocking_read_s": 0.23400000017136335,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.4256608260996021,
+            "rotation_sigma_norm_deg": 0.2818431250443643,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 6,
+          "corner_count": 24,
+          "span_area_fraction": 0.07466252575062148,
+          "camera_distance_m": 0.4532772933732776,
+          "board_tilt_deg": 6.283674987839144,
+          "translation_error_mm": 16.676728209738698,
+          "rotation_error_deg": 2.4836097266148025,
+          "reprojection_rms_px": 0.7129749836045373,
+          "bracketing_joint_delta_deg": 0.00152587890625,
+          "blocking_read_s": 0.2190000000409782,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.8874886166583493,
+            "rotation_sigma_norm_deg": 0.5976191639039005,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 7,
+          "corner_count": 24,
+          "span_area_fraction": 0.1004729503042088,
+          "camera_distance_m": 0.4354500574109182,
+          "board_tilt_deg": 6.920906068580414,
+          "translation_error_mm": 16.134130901277512,
+          "rotation_error_deg": 3.2873570266253895,
+          "reprojection_rms_px": 0.7113941209623771,
+          "bracketing_joint_delta_deg": 0.001068115234375,
+          "blocking_read_s": 0.25,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 1.0580231935823834,
+            "rotation_sigma_norm_deg": 0.6112012113646964,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 8,
+          "corner_count": 24,
+          "span_area_fraction": 0.13085674904940484,
+          "camera_distance_m": 0.43230963789067073,
+          "board_tilt_deg": 4.387618946443736,
+          "translation_error_mm": 9.470398074533579,
+          "rotation_error_deg": 0.5516524102566495,
+          "reprojection_rms_px": 0.4201105772952333,
+          "bracketing_joint_delta_deg": 0.00042724609375,
+          "blocking_read_s": 0.25,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.6200104038148455,
+            "rotation_sigma_norm_deg": 0.26806365628768913,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 9,
+          "corner_count": 24,
+          "span_area_fraction": 0.11910725375179834,
+          "camera_distance_m": 0.433728465612649,
+          "board_tilt_deg": 11.4279306544602,
+          "translation_error_mm": 39.77176966366941,
+          "rotation_error_deg": 1.4961895798619849,
+          "reprojection_rms_px": 0.7880512351201905,
+          "bracketing_joint_delta_deg": 0.0009765625,
+          "blocking_read_s": 0.25,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 1.1394049916011242,
+            "rotation_sigma_norm_deg": 0.6195575524731599,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 10,
+          "corner_count": 24,
+          "span_area_fraction": 0.08377183436999125,
+          "camera_distance_m": 0.44473902236282664,
+          "board_tilt_deg": 4.854537657879878,
+          "translation_error_mm": 15.431011096242509,
+          "rotation_error_deg": 2.5326734060203506,
+          "reprojection_rms_px": 0.709019729544632,
+          "bracketing_joint_delta_deg": 0.0014801025390625,
+          "blocking_read_s": 0.23499999986961484,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 1.029603593181868,
+            "rotation_sigma_norm_deg": 0.6500650809883172,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 11,
+          "corner_count": 22,
+          "span_area_fraction": 0.10330659000726881,
+          "camera_distance_m": 0.4973785565409846,
+          "board_tilt_deg": 2.862172133948648,
+          "translation_error_mm": 15.87960423477528,
+          "rotation_error_deg": 0.7269880830077299,
+          "reprojection_rms_px": 0.4208548829351596,
+          "bracketing_joint_delta_deg": 0.0008392333984375,
+          "blocking_read_s": 0.23499999986961484,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.3255603633841459,
+            "rotation_sigma_norm_deg": 0.22304637119484888,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 12,
+          "corner_count": 15,
+          "span_area_fraction": 0.07622986818452268,
+          "camera_distance_m": 0.5205632771285372,
+          "board_tilt_deg": 3.0541550672106723,
+          "translation_error_mm": 19.368870055151387,
+          "rotation_error_deg": 1.8414061885773856,
+          "reprojection_rms_px": 0.32669697805347037,
+          "bracketing_joint_delta_deg": 0.000640869140625,
+          "blocking_read_s": 0.21799999987706542,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.35331366445782564,
+            "rotation_sigma_norm_deg": 0.21562151745153907,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 13,
+          "corner_count": 24,
+          "span_area_fraction": 0.13097692006976205,
+          "camera_distance_m": 0.4032791098254236,
+          "board_tilt_deg": 4.641229805750981,
+          "translation_error_mm": 16.24335804990512,
+          "rotation_error_deg": 1.3967603960798256,
+          "reprojection_rms_px": 0.6373313970256536,
+          "bracketing_joint_delta_deg": 0.001708984375,
+          "blocking_read_s": 0.23399999970570207,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.8594923540940642,
+            "rotation_sigma_norm_deg": 0.46814461216663994,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 14,
+          "corner_count": 19,
+          "span_area_fraction": 0.11458830251660401,
+          "camera_distance_m": 0.41629789911222975,
+          "board_tilt_deg": 4.31939601802562,
+          "translation_error_mm": 12.414129526202629,
+          "rotation_error_deg": 1.4085021507491151,
+          "reprojection_rms_px": 0.5557451599526462,
+          "bracketing_joint_delta_deg": 0.0012664794921875,
+          "blocking_read_s": 0.20299999974668026,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.8334139443366732,
+            "rotation_sigma_norm_deg": 0.5670453469860958,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 15,
+          "corner_count": 20,
+          "span_area_fraction": 0.10116729577135629,
+          "camera_distance_m": 0.4245425030888404,
+          "board_tilt_deg": 4.074602327460279,
+          "translation_error_mm": 12.30443249837863,
+          "rotation_error_deg": 1.0228754206626438,
+          "reprojection_rms_px": 0.5885250890984126,
+          "bracketing_joint_delta_deg": 0.0021209716796875,
+          "blocking_read_s": 0.2190000000409782,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.761862490344381,
+            "rotation_sigma_norm_deg": 0.40023740014458165,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 16,
+          "corner_count": 22,
+          "span_area_fraction": 0.10843649955079754,
+          "camera_distance_m": 0.4265513561148075,
+          "board_tilt_deg": 4.209695303831847,
+          "translation_error_mm": 10.563485960899472,
+          "rotation_error_deg": 1.7645070119493453,
+          "reprojection_rms_px": 0.6506347855858062,
+          "bracketing_joint_delta_deg": 0.00128173828125,
+          "blocking_read_s": 0.23399999970570207,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.730198758682153,
+            "rotation_sigma_norm_deg": 0.43690242643238864,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 17,
+          "corner_count": 24,
+          "span_area_fraction": 0.08777046644199799,
+          "camera_distance_m": 0.4398889750876242,
+          "board_tilt_deg": 7.286177993172688,
+          "translation_error_mm": 4.402991323853141,
+          "rotation_error_deg": 2.7630390217129968,
+          "reprojection_rms_px": 0.49606804737234145,
+          "bracketing_joint_delta_deg": 0.000640869140625,
+          "blocking_read_s": 0.2190000000409782,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.375350840094455,
+            "rotation_sigma_norm_deg": 0.28294665514963435,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 18,
+          "corner_count": 22,
+          "span_area_fraction": 0.11898462709899225,
+          "camera_distance_m": 0.46820899284748324,
+          "board_tilt_deg": 7.863155669738003,
+          "translation_error_mm": 5.991800645547302,
+          "rotation_error_deg": 1.4368263118583737,
+          "reprojection_rms_px": 0.4214860804585543,
+          "bracketing_joint_delta_deg": 0.000396728515625,
+          "blocking_read_s": 0.23400000017136335,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.24015112920540405,
+            "rotation_sigma_norm_deg": 0.22222867275246205,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 19,
+          "corner_count": 16,
+          "span_area_fraction": 0.0849305785509427,
+          "camera_distance_m": 0.4852250894786709,
+          "board_tilt_deg": 7.951926746044714,
+          "translation_error_mm": 8.84685039026343,
+          "rotation_error_deg": 1.2078589673475102,
+          "reprojection_rms_px": 0.3568548729727432,
+          "bracketing_joint_delta_deg": 0.00128173828125,
+          "blocking_read_s": 0.23399999970570207,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.36334812736273225,
+            "rotation_sigma_norm_deg": 0.2543758375553872,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        },
+        {
+          "index": 20,
+          "corner_count": 12,
+          "span_area_fraction": 0.032014889157287854,
+          "camera_distance_m": 0.4590463136582316,
+          "board_tilt_deg": 5.975671486835806,
+          "translation_error_mm": 22.243237763937802,
+          "rotation_error_deg": 2.2365628678017035,
+          "reprojection_rms_px": 0.30174314490823,
+          "bracketing_joint_delta_deg": 0.001373291015625,
+          "blocking_read_s": 0.25,
+          "pnp_pixel_noise_uncertainty": {
+            "translation_sigma_norm_mm": 0.6433629684079314,
+            "rotation_sigma_norm_deg": 0.3819313952622724,
+            "scope": "linearized independent corner noise; does not bound systematic errors"
+          }
+        }
+      ],
+      "correlations_with_translation_residual": {
+        "span_area_fraction": -0.093324010849012,
+        "camera_distance_m": -0.011731165778580771,
+        "board_tilt_deg": 0.2563889503366484,
+        "corner_count": -0.05852104193744828,
+        "reprojection_rms_px": 0.36783527666391247,
+        "bracketing_joint_delta_deg": 0.11646001042768317
+      },
+      "gravity_association": {
+        "heldout_r2_against_train_mean": -1.7055251531879136,
+        "heldout_rms_mm": 17.253609835166316,
+        "scope": "same-session association; gravity, view geometry and time can be confounded"
+      },
+      "time_index_association": {
+        "heldout_r2_against_train_mean": -0.07024703181245728,
+        "heldout_rms_mm": 10.851660569693196,
+        "scope": "same-session association; gravity, view geometry and time can be confounded"
+      },
+      "rotation_axis_singular_values": [
+        3.8301722761993906,
+        2.058156396340859,
+        0.3062230932421526
+      ],
+      "pose_source_variants": {
+        "before": {
+          "train": {
+            "translation_mean_mm": 14.491505133354712,
+            "translation_max_mm": 37.16778014800361,
+            "rotation_mean_deg": 1.696524036059363,
+            "rotation_max_deg": 3.250732217549947
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 16.842865847031288,
+            "translation_max_mm": 22.520452176335755,
+            "rotation_mean_deg": 1.6629721590837574,
+            "rotation_max_deg": 2.5943513616971257
+          }
+        },
+        "after": {
+          "train": {
+            "translation_mean_mm": 14.49170535035997,
+            "translation_max_mm": 37.17379702872957,
+            "rotation_mean_deg": 1.6966144130333194,
+            "rotation_max_deg": 3.249788225839442
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 16.849775086577168,
+            "translation_max_mm": 22.534284873423267,
+            "rotation_mean_deg": 1.6641322688207962,
+            "rotation_max_deg": 2.594550326694174
+          }
+        }
+      },
+      "fk_vs_recorded": {
+        "position_max_mm": 0.010439046128441723,
+        "rotation_max_deg": 0.003472118452344273,
+        "consistency": {
+          "train": {
+            "translation_mean_mm": 14.489422325032098,
+            "translation_max_mm": 37.17150289664936,
+            "rotation_mean_deg": 1.696317809164448,
+            "rotation_max_deg": 3.2502299618740413
+          },
+          "diagnostic_holdout": {
+            "translation_mean_mm": 16.84603418913049,
+            "translation_max_mm": 22.52434728564947,
+            "rotation_mean_deg": 1.6630301571674702,
+            "rotation_max_deg": 2.593876877111528
+          }
+        }
+      },
+      "bundle_fixed_intrinsics": {
+        "train_view_indices": [
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          9,
+          11,
+          12,
+          13,
+          14,
+          16,
+          17,
+          18,
+          19
+        ],
+        "diagnostic_holdout_view_indices": [
+          5,
+          10,
+          15,
+          20
+        ],
+        "train_corner_rms_px": 4.338273954554004,
+        "heldout_corner_rms_px": 3.787650065593824,
+        "accepted_optimizer_steps": 30,
+        "camera_matrix": [
+          [
+            1015.0773561469865,
+            0.0,
+            633.0845470415626
+          ],
+          [
+            0.0,
+            1008.0425668042757,
+            358.8510130768382
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "distortion_coefficients": [
+          0.04099641979562573,
+          -0.2550446713460476,
+          0.0011318110445736288,
+          -0.0009165135274456976,
+          0.22042916365785784
+        ],
+        "optimizer_status": "bounded local diagnostic fit; convergence/global optimum not certified",
+        "parameters_near_bound": [],
+        "T_flange_from_camera_diagnostic": [
+          [
+            -0.010786978477867415,
+            -0.13556311671121518,
+            -0.9907099890900763,
+            0.003688116914153492
+          ],
+          [
+            0.9962021514602146,
+            -0.0870639757503251,
+            0.001066561102858854,
+            0.0009001525180834319
+          ],
+          [
+            -0.08639973681300978,
+            -0.9869359176329981,
+            0.13598742575898093,
+            0.16122970460299435
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "T_base_from_board_diagnostic": [
+          [
+            0.9950989985384753,
+            -0.09883433799402067,
+            0.003123578237838483,
+            0.32723804422060365
+          ],
+          [
+            -0.0988456860514805,
+            -0.9950958383493141,
+            0.0037152185518176777,
+            0.050900959418552945
+          ],
+          [
+            0.0027410685391595544,
+            -0.004005762494119954,
+            -0.9999882201356696,
+            -0.05704230707159371
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "scope": "diagnostic bundle model; no independent metric validation or active calibration update"
+      },
+      "bundle_free_intrinsics": {
+        "train_view_indices": [
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          9,
+          11,
+          12,
+          13,
+          14,
+          16,
+          17,
+          18,
+          19
+        ],
+        "diagnostic_holdout_view_indices": [
+          5,
+          10,
+          15,
+          20
+        ],
+        "train_corner_rms_px": 3.5439954851737174,
+        "heldout_corner_rms_px": 3.214437449488941,
+        "accepted_optimizer_steps": 30,
+        "camera_matrix": [
+          [
+            979.6211587457645,
+            0.0,
+            664.8580200159578
+          ],
+          [
+            0.0,
+            953.3463558269686,
+            432.01469035900027
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "distortion_coefficients": [
+          0.0402881569696933,
+          -0.22618905851497106,
+          0.0011318110445736288,
+          -0.0009165135274456976,
+          0.22042916365785784
+        ],
+        "optimizer_status": "bounded local diagnostic fit; convergence/global optimum not certified",
+        "parameters_near_bound": [],
+        "T_flange_from_camera_diagnostic": [
+          [
+            -0.0033970660545138975,
+            -0.08089235535167716,
+            -0.9967170545284549,
+            -0.010474482147007323
+          ],
+          [
+            0.9965981882747177,
+            -0.08234834049967565,
+            0.0032866311778849133,
+            0.0074378062295432585
+          ],
+          [
+            -0.08234385872529426,
+            -0.9933152458623633,
+            0.080896917540913,
+            0.1495088827029911
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "T_base_from_board_diagnostic": [
+          [
+            0.9944824263760512,
+            -0.0943659301109826,
+            -0.04582330044301506,
+            0.32161497400124595
+          ],
+          [
+            -0.09477091145204672,
+            -0.9954762747980778,
+            -0.0067424518307852635,
+            0.05287168536712344
+          ],
+          [
+            -0.04497975068572519,
+            0.011047965805128492,
+            -0.9989268063676231,
+            -0.047358382227774526
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "scope": "diagnostic bundle model; no independent metric validation or active calibration update"
+      }
+    }
+  ]
+}

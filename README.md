@@ -353,8 +353,9 @@ and provenance. Existing JSON fields and scripted behavior are preserved.
 `config/rack_opening_frames.json` stores physical `tube_1`-`tube_4` opening frames at Z=0;
 these map to slots 1-4, independently of the simulator's three logical liquid-container names.
 They differ from legacy candidate-rim coordinates by the CAD-derived 5 mm lip-height offset.
-`config/physical_calibration.json` leaves the three hardware mount transforms `null` pending
-measurement; the known simulation mounts never silently fill those placeholders.
+`config/physical_calibration.json` contains the measured stationary side-camera transform.
+The wrist-camera hand-eye and TCP transforms remain `null`; known simulation mounts never
+silently fill those placeholders.
 
 Start with [CALIBRATION_INSTRUCTIONS.txt](CALIBRATION_INSTRUCTIONS.txt) for the exact camera
 walkthrough plus the complete physical color/HSV setup and commands. It explains how to collect
@@ -525,6 +526,16 @@ last transform, camera estimates/overlays still work and every base-coordinate r
 No identity transform is assumed. A wrist camera needs its own intrinsics and a hand-eye/robot
 kinematic calibration that supplies the camera-to-base transform for each exposure; the static
 side-camera mount must not be reused for it.
+
+The offline physical side-camera extrinsic workflow is documented in
+[`docs/physical_transform_calibration_runbook.txt`](docs/physical_transform_calibration_runbook.txt).
+It combines independently measured `T_base_from_board` references with saved ChArUco observations,
+requires separate fit and held-out cases, and writes a reviewed candidate without modifying the
+active physical calibration or authorizing robot motion:
+
+```bash
+python scripts/calibrate_side_extrinsic.py path/to/measurements.json --output-dir outputs/side_extrinsic_01
+```
 
 To regenerate fixed object geometry and the original simulation camera calibration:
 

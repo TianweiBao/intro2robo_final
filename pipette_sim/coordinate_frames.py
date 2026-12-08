@@ -15,7 +15,7 @@ import numpy as np
 from .transforms import RigidTransform
 
 ROOT = Path(__file__).resolve().parent.parent
-FRAME_NAMES = ("base", "flange", "tcp", "side_camera", "wrist_camera", "rack", "dish",
+FRAME_NAMES = ("base", "flange", "tcp", "side_camera", "wrist_camera", "overhead_camera", "rack", "dish",
                "tube_1", "tube_2", "tube_3", "tube_4")
 RELATION_KINDS = frozenset(("fixed_geometry", "fixed_calibration", "robot_fk", "estimated_rgb", "simulation_model"))
 
@@ -47,7 +47,7 @@ class FrameGraph:
         ):
             opening_pair = (T_A_from_B.to_frame == "rack" and T_A_from_B.from_frame.startswith("tube_")) or (
                 T_A_from_B.from_frame == "rack" and T_A_from_B.to_frame.startswith("tube_"))
-            camera_observation = (T_A_from_B.to_frame in ("side_camera", "wrist_camera")
+            camera_observation = (T_A_from_B.to_frame in ("side_camera", "wrist_camera", "overhead_camera")
                                   and T_A_from_B.from_frame in ("rack", "dish"))
             if not ((kind == "fixed_geometry" and opening_pair) or (kind == "estimated_rgb" and camera_observation)):
                 raise ValueError("Labware edges must be fixed rack/opening geometry or camera-relative RGB estimates; no world-pose truth")
@@ -142,9 +142,10 @@ def add_physical_calibration(graph, path=None):
 
 def camera_frame_name(calibration):
     camera = calibration.get("camera_frame", calibration.get("camera", "side"))
-    aliases = {"side": "side_camera", "wrist": "wrist_camera", "side_camera": "side_camera", "wrist_camera": "wrist_camera"}
+    aliases = {"side": "side_camera", "wrist": "wrist_camera", "overhead": "overhead_camera",
+               "side_camera": "side_camera", "wrist_camera": "wrist_camera", "overhead_camera": "overhead_camera"}
     if camera not in aliases:
-        raise ValueError(f"Declare side_camera or wrist_camera explicitly; got {camera!r}")
+        raise ValueError(f"Declare side_camera, wrist_camera or overhead_camera explicitly; got {camera!r}")
     return aliases[camera]
 
 
@@ -152,9 +153,10 @@ def camera_mount_transform(calibration):
     """Read explicit naming, accepting the older T_base_from_camera as an alias."""
     camera = camera_frame_name(calibration)
     named_key = f"T_base_from_{camera}"
-    other_key = "T_base_from_wrist_camera" if camera == "side_camera" else "T_base_from_side_camera"
-    if calibration.get(other_key) is not None:
-        raise ValueError(f"Calibration for {camera} contains the wrong camera's mount: {other_key}")
+    for other in ("side_camera", "wrist_camera", "overhead_camera"):
+        other_key = f"T_base_from_{other}"
+        if other != camera and calibration.get(other_key) is not None:
+            raise ValueError(f"Calibration for {camera} contains the wrong camera's mount: {other_key}")
     named, legacy = calibration.get(named_key), calibration.get("T_base_from_camera")
     if named is not None and legacy is not None:
         first, second = RigidTransform("base", camera, named), RigidTransform("base", camera, legacy)
@@ -177,7 +179,7 @@ def add_labware_estimates(graph, prediction, *, camera_frame):
     rack_top/dish_floor in the legacy result are the documented rack/dish frames.
     No scene access, occupancy, cached pose, or default pose is used here.
     """
-    if camera_frame not in ("side_camera", "wrist_camera"):
+    if camera_frame not in ("side_camera", "wrist_camera", "overhead_camera"):
         raise ValueError("Image estimates must name their optical camera frame")
     graph.clear_estimates()
     for name in ("rack", "dish"):

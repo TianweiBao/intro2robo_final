@@ -22,7 +22,7 @@ class CoordinateFrameTests(unittest.TestCase):
                                           contributing_ids=[17], status="ok_single_tag"), dish=dict(valid=False)))
 
     def test_required_frame_names_and_exact_openings(self):
-        self.assertEqual(set(FRAME_NAMES), {"base", "flange", "tcp", "side_camera", "wrist_camera", "rack", "dish",
+        self.assertEqual(set(FRAME_NAMES), {"base", "flange", "tcp", "side_camera", "wrist_camera", "overhead_camera", "rack", "dish",
                                            "tube_1", "tube_2", "tube_3", "tube_4"})
         centers = [[-.025, -.025, 0], [.025, -.025, 0], [-.025, .025, 0], [.025, .025, 0]]
         for index, (entry, expected) in enumerate(zip(rack_opening_transforms().values(), centers), 1):
@@ -41,15 +41,14 @@ class CoordinateFrameTests(unittest.TestCase):
         back = graph.resolve(to_frame="tube_1", from_frame="base")
         np.testing.assert_allclose((back @ result).matrix, np.eye(4), atol=1e-12)
 
-    def test_missing_physical_calibration_is_unavailable_not_identity(self):
+    def test_partial_physical_calibration_loads_only_measured_transform(self):
         graph = FrameGraph()
         missing = add_physical_calibration(graph)
-        self.assertEqual(set(missing), {"T_base_from_side_camera", "T_flange_from_tcp", "T_flange_from_wrist_camera"})
-        self.assertEqual(graph.to_dict(), {})
+        self.assertEqual(set(missing), {"T_flange_from_tcp", "T_flange_from_wrist_camera"})
+        self.assertIsNotNone(graph.resolve(to_frame="base", from_frame="side_camera"))
         add_rack_openings(graph)
         add_labware_estimates(graph, self.prediction(), camera_frame="side_camera")
-        with self.assertRaises(KeyError):
-            graph.resolve(to_frame="base", from_frame="rack")
+        self.assertIsNotNone(graph.resolve(to_frame="base", from_frame="rack"))
 
     def test_unknown_frame_and_ambiguous_alternate_path_are_rejected(self):
         graph = FrameGraph()

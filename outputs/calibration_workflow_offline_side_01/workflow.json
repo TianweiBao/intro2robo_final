@@ -1,0 +1,15 @@
+{
+  "setup": "side-innomaker",
+  "profile": "C:\\Users\\alecc\\OneDrive - Duke University\\Intro to Robotics\\Final Project\\intro2robo_final\\config\\camera_side_innomaker_u20cam.json",
+  "source": "3",
+  "backend": "dshow",
+  "session": "C:\\Users\\alecc\\OneDrive - Duke University\\Intro to Robotics\\Final Project\\intro2robo_final\\outputs\\calibration_workflow_offline_side_01",
+  "commands": [],
+  "next_interactive_stages": [
+    "S: capture clear full plate",
+    "Click numbered hole centers; K skips hidden holes, S saves",
+    "Automatic held-out plate fit"
+  ],
+  "robot_motion_authorized": false,
+  "active_configuration_modified": false
+}

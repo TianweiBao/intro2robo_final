@@ -55,7 +55,7 @@ def vision_config_from_dict(data, min_area_px=None):
     binding = data.get('camera_binding')
     if binding is not None:
         if (not isinstance(binding, dict) or not isinstance(binding.get('device_profile'), dict)
-                or binding['device_profile'].get('camera') not in ('side', 'wrist')
+                or binding['device_profile'].get('camera') not in ('side', 'wrist', 'overhead')
                 or not binding['device_profile'].get('device_label')):
             raise ValueError('Invalid HSV camera binding')
     if min_area_px is not None:

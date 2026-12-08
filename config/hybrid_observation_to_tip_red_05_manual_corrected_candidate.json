@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "scope": "hybrid_centered_wrist_observation_to_tip_xy_candidate",
+  "status": "supervised_trial_candidate",
+  "created_utc": "2026-12-08T14:15:00-05:00",
+  "source_calibration": "config/hybrid_observation_to_tip_red_04_coarse_candidate.json",
+  "source_manifests": [
+    "data/calibration/hybrid_observation_offset_red_02/manifest.json",
+    "data/calibration/hybrid_observation_offset_red_04/manifest.json"
+  ],
+  "local_xy_calibration": "config/wrist_local_xy_red_02_candidate.json",
+  "side_calibration": "config/camera_side_innomaker_physical_94pct_03.json",
+  "hsv_config": "config/hsv_wrist_c920_current_profile_candidate.json",
+  "hsv_config_id": "79121bd032a5",
+  "requested_color": "red",
+  "reference_pixel_xy": [
+    640.0,
+    360.0
+  ],
+  "reference_tool_pose_kortex": {
+    "x_m": 0.4853088855743408,
+    "y_m": -0.08657506853342056,
+    "z_m": 0.35377123951911926,
+    "theta_x_deg": 92.07682037353516,
+    "theta_y_deg": 178.5457305908203,
+    "theta_z_deg": 79.85597229003906
+  },
+  "reference_pose_source": "Operator-supplied telemetry after manual tip alignment in this conversation",
+  "centered_observation_to_tip_aligned_base_xy_m": [
+    0.05679835514847595,
+    -0.05744171676712938
+  ],
+  "manual_correction": {
+    "failed_measured_endpoint_base_xyz_m": [
+      0.5061720609664917,
+      -0.03939509019255638,
+      0.353167861700058
+    ],
+    "manually_aligned_base_xyz_m": [
+      0.4853088855743408,
+      -0.08657506853342056,
+      0.35377123951911926
+    ],
+    "correction_base_xy_m": [
+      -0.02086317539215088,
+      -0.04717997834086418
+    ],
+    "method": "One supervised XY correction from the measured failed endpoint to the operator-confirmed tip-over-tube hover; Z and orientation were held approximately fixed."
+  },
+  "pair_count": 5,
+  "offset_residual_mean_mm": null,
+  "offset_residual_max_mm": null,
+  "source_calibration_residual_max_mm": 2.7864419801958604,
+  "max_allowed_offset_residual_mm": 4.0,
+  "robot_motion_authorized": false,
+  "limitations": [
+    "Corrected offset has no independent validation residual; original fit statistics do not establish corrected targeting accuracy.",
+    "One-point manual correction intended only for supervised insertion practice.",
+    "Valid only near the captured tool orientation, hover height, camera settings, and current wrist-camera mount.",
+    "No descent or pipette actuation is authorized by this calibration file."
+  ]
+}

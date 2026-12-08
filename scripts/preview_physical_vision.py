@@ -24,6 +24,13 @@ from pipette_sim.vision_config import load_vision_config
 from pipette_sim.hsv_calibration import validate_hsv_profile
 
 
+def fitted_display_size(image, max_width=1280, max_height=720):
+    """Return an aspect-preserving desktop size that shows the complete image."""
+    height, width = image.shape[:2]
+    scale = min(max_width/width, max_height/height, 1.)
+    return max(1, round(width*scale)), max(1, round(height*scale))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--calibration', type=Path, required=True)
@@ -73,7 +80,12 @@ def main():
             raise ValueError('Could not read image')
         annotated = process(image, dict(received_utc=utc_now(), timestamp_source='offline_file; exposure unavailable'), save=True)
         if args.display:
-            cv2.imshow('Physical RGB pose preview', annotated)
+            window = 'Physical RGB pose preview'
+            cv2.namedWindow(window, cv2.WINDOW_NORMAL | cv2.WINDOW_KEEPRATIO)
+            cv2.resizeWindow(window, *fitted_display_size(annotated))
+            display = annotated.copy()
+            cv2.rectangle(display, (0, 0), (display.shape[1]-1, display.shape[0]-1), (0, 220, 255), 3)
+            cv2.imshow(window, display)
             cv2.waitKey(0)
             cv2.destroyAllWindows()
         return 0
@@ -83,14 +95,24 @@ def main():
         validate_session_match(calibration, profile, camera.metadata())
         validate_hsv_profile(vision, profile, camera.metadata())
         write_json(args.output_dir/'camera_session.json', camera.metadata())
+        window = 'Physical RGB pose preview'
+        cv2.namedWindow(window, cv2.WINDOW_NORMAL | cv2.WINDOW_KEEPRATIO)
         print('S save snapshot | Q/Esc quit. Color regions do not identify occupied tube slots.')
+        first_display = True
         while True:
             annotated = process(bgr, stamp)
-            cv2.imshow('Physical RGB pose preview', annotated)
+            if first_display:
+                display_size = fitted_display_size(annotated)
+                cv2.resizeWindow(window, *display_size)
+                print(f'Display scales the complete annotated {annotated.shape[1]}x{annotated.shape[0]} image to {display_size[0]}x{display_size[1]}; saved camera frames remain full resolution.')
+                first_display = False
+            display = annotated.copy()
+            cv2.rectangle(display, (0, 0), (display.shape[1]-1, display.shape[0]-1), (0, 220, 255), 3)
+            cv2.imshow(window, display)
             key = cv2.waitKey(1) & 0xff
-            if key in (ord('q'), 27) or cv2.getWindowProperty('Physical RGB pose preview', cv2.WND_PROP_VISIBLE) < 1:
+            if key in (ord('q'), ord('Q'), 27) or cv2.getWindowProperty(window, cv2.WND_PROP_VISIBLE) < 1:
                 break
-            if key == ord('s'):
+            if key in (ord('s'), ord('S')):
                 process(bgr, stamp, save=True)
             bgr, stamp = camera.read()
             validate_session_match(calibration, profile, camera.metadata())

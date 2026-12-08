@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "scope": "wrist_fixed_orientation_local_xy_candidate",
+  "status": "validated_candidate",
+  "created_utc": "2026-12-08T13:06:27.303064+00:00",
+  "source_manifest": "data\\calibration\\wrist_local_xy_red_02\\manifest.json",
+  "camera_profile": {
+    "schema_version": 1,
+    "camera": "wrist",
+    "device_label": "logitech_c920_wrist",
+    "model": "Logitech C920 Pro HD",
+    "image_size_px": [
+      1280,
+      720
+    ],
+    "fourcc": "MJPG",
+    "fps": 30,
+    "stream_description": "1280x720 at 30 fps, MJPEG requested, raw decoded BGR with no software crop/mirror/rotation/undistortion",
+    "controls": {
+      "autofocus": 0,
+      "focus": 0,
+      "exposure": -6,
+      "auto_white_balance": 0,
+      "white_balance_temperature": 2534,
+      "zoom": 100
+    },
+    "note": "Dedicated wrist-camera profile. Windows DirectShow probe on source 2 decoded 1280x720 and reported manual focus mode (DirectShow autofocus readback 2), focus 0, exposure -6 and zoom 100. Auto white balance was enabled during the initial probe; this profile disables it and requests the observed 2534 temperature. Re-probe after applying this profile and preserve any setter/readback warnings. Serial identity is not verified by OpenCV. Reconfirm the same full field of view, focus, resolution, and controls after moving to Ubuntu."
+  },
+  "hsv_config": "config\\hsv_wrist_c920_current_profile_candidate.json",
+  "hsv_config_id": "79121bd032a5",
+  "requested_color": "red",
+  "pixel_to_base_xy_m_per_px": [
+    [
+      4.610694870393416e-05,
+      0.00021617938211224911
+    ],
+    [
+      0.00021149119930129927,
+      -4.0290111892118735e-05
+    ]
+  ],
+  "affine_intercept_base_xy_m": [
+    0.3135215421294633,
+    -0.2392463867775348
+  ],
+  "command_rule": "delta_base_xy_m = pixel_to_base_xy_m_per_px @ (desired_px - observed_px)",
+  "capture_count": 9,
+  "robot_span_mm": [
+    70.26278972625732,
+    54.693542420864105
+  ],
+  "fit_rmse_mm": 0.6181737723800934,
+  "fit_max_error_mm": 0.9458651272382949,
+  "heldout_mean_error_mm": 0.8510218304912471,
+  "heldout_max_error_mm": 1.4025563655170947,
+  "matrix_condition_number": 1.0348425192999726,
+  "max_z_drift_mm": 0.3606826066970825,
+  "max_orientation_drift_deg": 0.09452433919846631,
+  "thresholds": {
+    "min_span_mm_per_base_axis": 8.0,
+    "max_fit_rmse_mm": 0.75,
+    "max_heldout_error_mm": 1.5,
+    "max_matrix_condition_number": 10.0
+  },
+  "robot_motion_authorized": false,
+  "limitations": [
+    "Valid only near the captured tool orientation, Z height, camera settings, and rack plane.",
+    "Does not define a desired pipette-over-tube pixel or authorize descent/motion.",
+    "Recalibrate after changing camera mounting, tool orientation, height, or image mode."
+  ]
+}

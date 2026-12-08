@@ -1,0 +1,299 @@
+CAMERA / TOOL SETUP DECISION AND CALIBRATION DIAGNOSIS
+2026-12-08 - offline work only; no robot or camera available
+
+RECOMMENDATION
+
+Prefer a lighter tool with a rigid stationary near-overhead RGB camera plus the
+existing side camera. Start with the existing C920 overhead if fastest setup is
+the priority. The D435 is a useful optional RGB/depth source, but depth is not a
+shortcut to millimetre-accurate tube insertion. Do not remove the pipette or its
+actuation capability in the name of reducing payload.
+
+The recommendation is based on reducing calibration/motion dependencies, not on
+a proven diagnosis that weight caused the wrist calibration failures. Payload
+mass, center of gravity, physical sag and true tip accuracy have not been measured.
+
+CURRENT PROJECT STATE (from the handover and latest saved runs)
+
+- The hardware proof has not reached/inserted into a tube in an execute run.
+- Joint-based start preparation worked; subsequent Cartesian travel encountered
+  a J6 limit. The current fixed tool orientation leaves only about 14 degrees
+  of J6 margin around the recorded teach posture. This is separate from payload.
+- The wrist optical-center-to-tip shift is about 76 mm. The existing task covers
+  about 120 mm including camera offsets and scanning, increasing reach demands.
+- Full wrist hand-eye and TCP transforms remain unavailable. The current controller
+  relies on a paired rim teach at one tool orientation. Moving the wrist camera or
+  remounting the pipette invalidates the affected hints/teach; old execution
+  settings must not silently be reused for a changed setup.
+- The current motor remains the legacy cycle firmware. Its powered bench cycle
+  was acknowledged after 6.62 seconds. This is not a calibrated volume result.
+
+1. LIGHTENING THE ATTACHMENT AND MOVING VISION OVERHEAD
+
+Feasibility: favorable, conditional on a rigid overhead support and a lighter
+but still rigid pipette fixture. Camera removal is the lowest-complexity change.
+Relieve cable drag with strain relief attached to the bench/support, not by
+leaving cables taut against a moving wrist.
+
+Kinova's current product page lists 0.5 kg continuous payload. Weigh the complete
+added assembly (pipette, holder, actuator, camera/bracket and supported cables)
+and estimate its center of gravity; mass alone does not characterize wrist load.
+The actual applicable limits depend on configuration and manufacturer guidance.
+The Kortex documentation exposes payload mass/center-of-mass fields, but model/
+firmware support must be confirmed before changing settings. No control gains,
+torque limits, payload settings or firmware were changed by this review.
+
+Illustrative engineering calculation, not this robot's measured load:
+  gravity moment = mass x 9.81 x perpendicular lever arm
+  0.15 kg at 0.10 m = 0.147 N m; the same mass at 0.05 m = 0.074 N m.
+Removing a wrist camera can reduce mass and lever arm simultaneously.
+
+Advantages of fixed overhead + side views:
+- Camera-to-base calibration is stationary; wrist hand-eye is eliminated for
+  that camera. Calibration does not require moving a loaded robot through poses.
+- Whole-rack color detection may identify the correct opening before arm motion.
+  The 76 mm wrist-camera observation excursion is unnecessary.
+- The side view remains useful for height, tip visibility and checking descent.
+- A rack can still move within the registered workspace: track its tags afresh.
+
+Remaining requirements/limitations:
+- A different camera location does not remove arm sag, tool-tip offset, joint
+  limits or collision checks. Free tool yaw still needs a valid TCP/rigid-tool
+  model or independent visual tip feedback; camera relocation alone is not proof.
+- A near-overhead view can be occluded by the pipette/arm at the last approach.
+  Put the camera outside the swept volume, slightly off axis if needed, and use
+  the side camera for the obscured part. Test visibility before final mounting.
+- A useful initial mounting trial is roughly 0.45-0.65 m above the rack top,
+  adjusted for actual field of view, focus, reachable area and overhead clearance.
+  This is a setup starting point, not a manufacturer distance specification.
+- Bench-mounting a heavy servo via a new cable/linkage may introduce backlash,
+  friction and compliance. Prefer camera/bracket/cable mass removal first; a new
+  mechanical transmission is a separate development risk.
+- Current run_pipetting_proof.py uses the wrist camera path. The new overhead
+  calibration tools are prepared, but overhead autonomous control is NOT yet
+  integrated or hardware-validated. Do not substitute an overhead profile into
+  the wrist controller and execute it.
+
+2. OFFLINE WRIST HAND-EYE FINDINGS
+
+Reproduction (kinova environment, OpenCV 4):
+  python scripts/diagnose_wrist_hand_eye.py --output-dir outputs/hand_eye_diagnosis_NEW
+
+Results of this review: outputs/hand_eye_diagnosis_03/report.json
+80 saved image/pose pairs: four sessions, 20 pairs each. Five OpenCV solvers were
+compared, followed by an intrinsics comparison, a focal sweep, before/after pose
+tests, independent MuJoCo FK, local PnP covariance, gravity/time associations and
+bounded nonlinear reprojection fits. Original images/configurations are unchanged.
+
+PARK whole-session board-pose consistency (not independent physical accuracy):
+  Session    Translation mean / maximum      Rotation mean / maximum
+  02              21.69 / 63.06 mm                2.77 / 6.90 deg
+  04               9.22 / 15.32 mm                1.55 / 3.44 deg
+  06               8.00 / 21.87 mm                1.56 / 3.21 deg
+  07              15.70 / 39.77 mm                1.69 / 3.29 deg
+
+None of the four sessions establishes the desired 2 mm / 0.3 deg consistency.
+That is a retrospective count, not a statistical success rate for a new setup.
+Changing solver alone did not produce an insertion-ready result.
+
+Hypothesis: pose convention / wrong tool frame / Euler conversion
+  Evidence: MuJoCo gripper-tool FK vs recorded native poses differs by at most
+  0.0767 mm in session 02 and about 0.01 mm in the other three. Fixed flange/tool
+  transformations can be absorbed into the solved rigid hand-eye transform.
+  Assessment: unlikely to explain the centimetre-scale residuals. This verifies
+  computation using the same joint encoders, NOT true deflection under load.
+
+Hypothesis: wrong or changing intrinsics
+  Evidence: requests were manual focus=0, autofocus=0, zoom=100. Per-image actual
+  control readbacks were NOT stored, so autofocus/optics changes cannot be ruled
+  out retrospectively. The handover's claim that the 94pct file was simply a
+  focal hack was unsupported: its provenance records a 70-view / 22-check refit
+  with measured 28.2 mm board pitch. The separate candidate uses 45 training views.
+  The 94% describes print size; uniform board-scale correction is not equivalent
+  to multiplying focal length by 0.94.
+  Re-solving stored corners with the separate intrinsic candidate changes mean
+  held-out consistency (fixed diagnostic split):
+    02: 25.57 -> 28.62 mm; 04: 8.01 -> 6.08 mm;
+    06: 9.42 -> 6.47 mm; 07: 8.65 -> 10.19 mm.
+  Assessment: intrinsics contribute in some sessions; neither file solves all.
+  Broad focal sweeps do not identify a single consistent corrective scale.
+
+Hypothesis: small/far planar board, corner noise, weak viewing geometry
+  Evidence: local propagation of measured pixel noise predicts approximately
+  0.36-0.51 deg rotation and 0.58-0.82 mm translation uncertainty in board PnP,
+  averaged by session. This can hurt a hand-eye solve, but it is below the observed
+  residuals and excludes distortion/board/model systematics. Residual correlation
+  with board size and distance is not consistent across the four sessions.
+  Rotations are not all about exactly one axis; some sessions have weak third-axis
+  excitation. This is a quality issue, not evidence that more identical views fix it.
+  Action: a rigid flat board, sharp at the final locked focus; broader image
+  coverage and varied non-parallel rotations; use as close a view as remains sharp.
+  A board spanning about 50-70% of the image is a practical starting point, not
+  a requirement to crop corners or force the board into an out-of-focus distance.
+
+Hypothesis: load-related robot flex / camera bracket flex / slipping mount
+  Evidence: a simple gravity-direction regression predicted held-out translational
+  residuals better than a constant in only session 04 (R2=0.38). It was worse in
+  sessions 02, 06 and 07. Gravity, viewing angle and time are confounded here.
+  Assessment: mechanically plausible and not ruled out, but NOT established as
+  the dominant cause. A constant base-Z bias alone cannot explain the observed
+  varying board rotations; pose-dependent flex or another systematic is needed.
+  A/B test when hardware returns: same rigid target, same set of stopped robot
+  joint poses, normal load vs lighter load, external stationary-camera observations,
+  recorded mass/CoG and motor temperatures. Compare independently observed tip/
+  rigid-marker positions, not just commanded-vs-measured encoder FK.
+  Use cable slack and repeat an identical pose after each sequence to expose slip.
+
+Hypothesis: image/robot timing, motion blur, vibration
+  Evidence: saved bracketing joint deltas do not show a consistent correlation
+  with translational residuals. Host timestamps cannot prove exposure timing or
+  detect all motion between two pose samples. Requested controls are not readbacks.
+  Assessment: unresolved. New capture code drains frames for a bounded window,
+  requires three recent stable board-pose estimates and records actual control
+  readbacks per pair. It still does not claim hardware exposure synchronization.
+
+Hypothesis: board scale, flatness, corner layout
+  Assessment: correct 28.2 mm scale is encoded, but physical flatness and exact
+  printed pitch cannot be verified offline. A saved photo shows a paper target
+  on the bench; it does not certify planarity. Use a rigid backing and check both
+  print axes. A correct declared scale does not prove physical dimensions.
+
+Nonlinear constrained reprojection check:
+  Model uses ONE camera/tool transform and ONE stationary base/board transform;
+  held-out image poses are predicted from robot poses, not fitted independently.
+  Held-out corner RMS, fixed vs free intrinsics (fx/fy,cx/cy,k1/k2):
+    02:  6.23 -> 24.77 px (worse; a principal-point parameter reached its bound)
+    04: 11.29 ->  3.84 px
+    06:  4.04 ->  2.30 px
+    07:  3.79 ->  3.21 px
+  These are bounded local diagnostic fits, not certified global optima. Training
+  errors remain large in session 02. Optimized fx differs substantially between
+  sessions (~874 to 1101 px); nuisance parameters may absorb physical/model error.
+  Assessment: a fixed rigid model with the recorded intrinsics is inconsistent.
+  Do NOT promote these jointly fitted intrinsics as a new calibration. Existing
+  data do not uniquely distinguish optical bias, non-rigidity, board error and timing.
+
+Decision: lighten/stiffen the assembly for sound mechanical reasons and prefer
+stationary vision to remove the hand-eye dependency. If retaining wrist vision,
+perform one controlled corrected capture and an independent held-out targeting
+check; do not repeat unconstrained recaptures or adjust focal length until a fit passes.
+No defensible percentage success rate can be assigned to either future setup yet.
+
+3. STREAMLINED CALIBRATION READY FOR SETUP DAY
+
+Run from the repository, with the kinova environment active:
+
+  python scripts/calibration_workflow.py --setup overhead-c920 --source 2
+
+Alternatives, same entry point:
+  python scripts/calibration_workflow.py --setup side-innomaker --source 3
+  python scripts/calibration_workflow.py --setup wrist-c920 --source 2 --with-hand-eye
+  python scripts/calibration_workflow.py --setup overhead-d435 --source auto
+
+Use --plan to inspect the process without hardware or creating a session. The
+D435 option needs requirements-realsense.txt installed when that device is used.
+The SDK adapter is prepared but has not been tested against a connected D435.
+
+Each stationary workflow:
+1. S saves 24 valid training views, then 8 NEW independent check views. The complete
+   frame is shown/saved; corner, blur and dataset-diversity checks remain enabled.
+2. Intrinsics are fitted automatically. Failed fits do not proceed to registration.
+3. S captures the clear mounting plate; numbered-hole annotation opens automatically.
+   Click hole centers, K skips hidden holes, U undoes, S saves. Both frozen fit
+   and check sets need at least four non-collinear visible points.
+4. Automatic stationary camera/base solve and held-out check; 2 mm plate-plane
+   maximum gate. Output is registration_candidate.json, not an active robot config.
+
+--intrinsics <file> skips unnecessary intrinsic capture only for the same device
+profile, optics and mode. --capture-dir resumes fitting saved captures; --plate-image
+and --clicks enable offline registration. --focus <value> saves a session-specific
+UVC focus/profile before fitting; do not reuse older intrinsics after changing it.
+Profiles, commands, images, fit reports and candidates stay together in a new
+outputs/calibration_* directory. Old measurements and active calibrations are preserved.
+
+Offline replay already tested on the real saved side-camera plate image:
+  outputs/calibration_workflow_offline_side_01/registration_candidate.json
+  Held-out maximum 1.570 mm on the plate plane.
+
+Fast setup does not mean skipping these distinct checks:
+- Camera intrinsics are reusable if lens/focus/resolution/crop stay unchanged.
+  Moving a fixed camera changes its extrinsics, not inherently its intrinsics.
+- Camera-to-base registration must be repeated if camera or robot/plate moves.
+- Plate-plane accuracy is not tube-rim-height accuracy. Test independent known
+  targets at the actual rim height before claiming insertion precision.
+- Use a calibrated ray intersected with the measured rim plane, not an unchanged
+  plate homography. stationary_targeting.py implements the height-aware geometry.
+- The plate/base yaw bound is still up to 1 degree. At 0.5 m, a 1 degree angular
+  error corresponds to about 8.7 mm lateral uncertainty. Small pixel residuals
+  do not eliminate that independent datum uncertainty.
+- Moving the camera overhead invalidates wrist hand-eye, pixel maps/offset hints
+  for targeting in the new role. Remounting the pipette also invalidates old TCP/
+  rim teaches. New role-specific HSV review is needed under the new lighting.
+
+4. D435 VS C920 OVERHEAD
+
+The Korean registration MSIP-REM-CPU-D435C names model D435, not D435i. The label
+therefore points to a D435; identify it finally by SDK device name/serial. An IMU
+in a D435i would not remove the need for robot-base registration on a fixed stand.
+
+Manufacturer data: D435-family RGB supports 1920x1080; depth supports 1280x720.
+The global-shutter specification belongs to the stereo depth imagers; RGB is
+rolling shutter. Minimum usable depth depends on stream mode, so the often-quoted
+0.1/0.2 m value is not universal. At 1280x720 the listed minimum is about 0.28 m;
+at 848x480 about 0.195 m. Our proposed overhead geometry is farther away.
+
+For this project:
+- C920: quickest RGB-only migration; existing lens/control experience and software.
+- D435: useful if already available, USB3/SDK work promptly and height sensing of
+  a matte rack/fixture is valuable. More integration/verification than C920.
+- Neither has demonstrated 2 mm physical insertion accuracy in this setup.
+- The vendor depth quality specification is percent-level under stated conditions;
+  it is not a universal millimetre guarantee. For scale, 2% of 0.5 m is 10 mm,
+  not a prediction that every pixel will be wrong by 10 mm.
+- Reflective metal, transparent walls, dark holes and liquid can give invalid or
+  background depth. Do not use a tube-center depth pixel as a rim or liquid level.
+  Prefer RGB centers plus known/measured rim height; use depth as a coarse check
+  on a matte fixture only after independently testing it.
+- The optional adapter records actual SDK name/serial, RGB factory intrinsics,
+  distortion model and frame-clock metadata. Factory distortion is not silently
+  relabeled as OpenCV's model; this workflow explicitly fits RGB intrinsics.
+
+PRIMARY REFERENCES (consulted 2026-12-08)
+
+Kinova product specifications:
+https://www.kinovarobotics.com/product/gen3-lite-robots
+Kinova payload mass / center-of-mass message fields (support is model/firmware-specific):
+https://docs.kinovarobotics.com/ref/autogen/Messages/ControlConfig.html
+OpenCV calibration, hand-eye transform conventions and non-parallel rotation requirement:
+https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html
+OpenCV pattern quality/flatness guidance:
+https://github.com/opencv/opencv/blob/5.x/doc/tutorials/calib3d/camera_calibration_pattern/camera_calibration_pattern.markdown
+Korean government D435 registration:
+https://www.rra.go.kr/ko/license/A_b_popup_keyno.do?key_no=MSIP-REM-CPU-D435C
+RealSense manufacturer D400 datasheet (RGB/depth modes, shutters, minimum Z, quality):
+https://www.realsenseai.com/wp-content/uploads/2026/03/RealSense-D400-Series-Datasheet-Mar-2026.pdf
+RealSense depth quality conditions:
+https://support.realsenseai.com/hc/en-us/articles/360059129453-Depth-accuracy-for-Intel-RealSense-D400-Series-Cameras
+RealSense manufacturer guidance on transparent/specular targets:
+https://support.realsenseai.com/hc/en-us/article_attachments/360081846174
+RealSense Python SDK device bindings (including first_color_sensor):
+https://github.com/realsenseai/librealsense/blob/master/wrappers/python/pyrs_device.cpp
+
+SOFTWARE VALIDATION AND REMAINING LIMITS
+
+46 calibration/geometry tests passed:
+  python -m unittest tests.test_stationary_calibration_workflow tests.test_coordinate_frames tests.test_physical_camera_calibration tests.test_plate_grid_annotation
+Includes synthetic fixed-camera registration, held-out point rejection, known-height
+ray intersections, no-hardware plan mode, diagnostic optimizer/noise propagation,
+and mocked RealSense identity, mode negotiation, photometry and cleanup.
+
+Adding tests.test_proof_autonomy ran 76 tests: 75 passed, one failed. The current
+wrist rehearsal test_moved_rack_and_shuffled_tubes_reach_requested_color stopped
+on WITHDRAW with settled errors [-0.23, 0.20, 2.20] mm, exceeding 2.0/1.5 mm XY/Z
+limits after two corrections. This is simulated-device evidence of a remaining
+endpoint/motion-validation issue. No controller tolerance was relaxed. Camera
+calibration readiness does not establish a completed hardware pipetting proof.
+
+The setup recommendation and expected simplification are engineering judgments.
+No physical load test, camera capture, robot motion or setup change occurred in
+this offline review. No active hardware calibration was promoted or overwritten.

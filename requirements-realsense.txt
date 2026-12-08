@@ -1,0 +1,2 @@
+# Optional SDK source, needed only for calibration_workflow --setup overhead-d435.
+pyrealsense2

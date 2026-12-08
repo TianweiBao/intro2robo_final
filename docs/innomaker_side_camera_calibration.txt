@@ -1,0 +1,96 @@
+INNOMAKER U20CAM SIDE-CAMERA CALIBRATION AND UBUNTU TRANSFER
+============================================================
+
+What transfers between computers
+--------------------------------
+The intrinsic calibration JSON transfers to Ubuntu only while all of these remain
+unchanged: the exact physical camera and lens, focus, 1920x1080 image mode, field
+of view/crop, mirroring/rotation, and camera mount. Exposure and white balance do
+not change ideal pinhole intrinsics, but they affect corner detection and must be
+kept stable. The numeric Windows camera index does not transfer; find the Ubuntu
+/dev/video* node again. The camera-to-robot extrinsic remains valid only if the
+mount does not move.
+
+Windows setup confirmed on 2026-12-08
+-------------------------------------
+Device name: Innomaker-U20CAM-1080p-S1
+OpenCV DirectShow index during this session: 2 (indices can change)
+Selected mode: 1920x1080, 30 fps, MJPEG requested
+Locked white balance: 4600, automatic white balance off
+Locked exposure: -6
+Focus/autofocus readback: unsupported in UVC. Adjust the threaded lens physically,
+secure it, and do not touch the lens after capture begins.
+
+The device advertised MJPEG 1920x1080 at 30 fps and YUY2 1920x1080 at 5 fps.
+DirectShow decoded 1920x1080 at 30 fps but OpenCV reported YUY2 after requesting
+MJPG. Treat that FOURCC readback as a warning, not proof of transport format.
+
+1. Focus, probe, and visually identify the camera on Windows
+------------------------------------------------------------
+From the project root in the mujoco environment:
+
+python scripts/capture_camera_calibration.py --profile config/camera_side_innomaker_u20cam.json --source 2 --backend dshow --focus-assist
+
+Hold the stationary board at working distance so it fills 50-70% of the frame.
+Rotate the threaded lens slowly until at least 12/24 corners are detected and the
+blur score is at least 50; prefer well above 50. The first diagnostic frame before
+focusing scored only 12.1 and must not be used. The assistant saves no images.
+Press Q when focused, secure the lens, then run:
+
+python scripts/capture_camera_calibration.py --profile config/camera_side_innomaker_u20cam.json --source 2 --backend dshow --probe
+
+Pass: decoded frame is [1920, 1080], backend is DSHOW, the image comes from the
+InnoMaker lens, the board is sharp, and exposure is usable. Ignore neither a
+different resolution nor the possibility that USB indices changed.
+
+2. Measure the printed board, then collect a new dataset
+--------------------------------------------------------
+Print aruco/calibration/charuco_us_letter_print.html at 100% / Actual Size with
+no Fit to Page. Mount it flat. Measure several square pitches in X and Y. Use the
+measured value below; 28.2 is only valid if this physical print measures 28.2 mm.
+
+python scripts/capture_camera_calibration.py --profile config/camera_side_innomaker_u20cam.json --source 2 --backend dshow --measured-square-mm 28.2 --output-dir data/calibration/side_innomaker_intrinsics_01
+
+Use C for 25-40 diverse training views and V for 8-10 independent check views.
+Cover the center, edges, and corners; vary distance and out-of-plane tilt. Never
+move the camera or refocus it. Press Q when finished.
+
+3. Fit and accept only a held-out pass
+--------------------------------------
+python scripts/calibrate_camera.py data/calibration/side_innomaker_intrinsics_01 --output-calibration config/camera_side_innomaker_physical_01.json --output-dir outputs/calibration_side_innomaker_01
+
+Review outputs/calibration_side_innomaker_01/summary.md. Require both training
+and held-out RMS <= 0.5 px and Pixel review: True. If it fails, collect a new,
+more diverse dataset under a new run number; do not relax the threshold.
+
+4. Copy the artifacts to Ubuntu and reproduce the stream
+--------------------------------------------------------
+Copy these without editing them:
+- config/camera_side_innomaker_u20cam.json
+- config/camera_side_innomaker_physical_01.json
+- data/calibration/side_innomaker_intrinsics_01 (keep as evidence)
+- outputs/calibration_side_innomaker_01
+
+On Ubuntu, identify the camera and supported modes:
+
+v4l2-ctl --list-devices
+v4l2-ctl --device /dev/videoN --list-formats-ext
+
+Select the node that exposes MJPG 1920x1080 at 30 fps. Probe with the Ubuntu
+node's numeric OpenCV index (not necessarily 2) and backend v4l2:
+
+python scripts/capture_camera_calibration.py --profile config/camera_side_innomaker_u20cam.json --source N --backend v4l2 --probe
+
+Pass: actual frame is 1920x1080, reported rate is approximately 30 fps, image is
+not mirrored/rotated/cropped, field of view matches Windows, and the board is
+sharp. Restore manual exposure and white balance with v4l2-ctl if the Linux
+driver does not accept the profile values.
+
+5. Validate on Ubuntu before robot use
+--------------------------------------
+Capture 8-10 new held-out board images on Ubuntu without moving the camera or
+changing the lens. Score them using the transferred calibration. The held-out
+reprojection RMS must remain <= 0.5 px. Also compare at least three independently
+measured lens-to-board-center distances across the working range. If the field of
+view, focus, resolution, crop, or held-out score differs, recalibrate on Ubuntu.
+Do not command robot motion from a calibration check.

@@ -6,3 +6,5 @@ outputs/
 # Physical calibration captures are persistent, user-collected data (not outputs).
 data/calibration/
 .vscode/
+# Local test/runtime scratch files, never calibration evidence.
+/tmp/

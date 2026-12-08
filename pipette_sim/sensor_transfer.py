@@ -16,6 +16,7 @@ from . import specs as S
 from .color_alignment import _vertical_target, observe_ring, settle_robot
 from .labware_pose import annotate_frames, estimate_labware, load_pose_policy
 from .pipette_actuator import SimulatedPipetteActuator
+from .autonomy import source_cycle
 from .transfer_motion import insertion_collision_model
 from .work_observation import ROOT, WorkMotionError, execute_work_trajectory, plan_work_trajectory, work_goal
 
@@ -140,15 +141,17 @@ def run_sensor_transfer(sim, *, color, alignment, geometry, rack_pose, dish_pose
             raise WorkMotionError("Requested source ring could not be freshly confirmed")
         source = observed["selected"]
         point = np.asarray(source["position_base_m"])
-        phase("prepare_pipette_in_air")
-        motor.prepare(settings["volume_ul"])
-        phase("insert_usable_tip")
-        move(point-[0., 0., settings["insertion_depth_m"]], "source_insert", path_mode="vertical", speed=settings["insertion_speed_m_s"], keep_heading=True)
-        phase("aspirate_motor_command")
-        motor.aspirate()
-        motor.wait(settings["liquid_dwell_s"])
-        phase("withdraw_source")
-        move(point+[0., 0., settings["travel_clearance_m"]], "source_withdraw", path_mode="vertical", speed=settings["withdrawal_speed_m_s"], keep_heading=True)
+        class SourceMotor:
+            def prepare(self):
+                motor.prepare(settings["volume_ul"])
+            def aspirate(self):
+                motor.aspirate()
+            def wait(self, seconds):
+                motor.wait(seconds)
+        source_cycle(SourceMotor(),
+            insert=lambda: move(point-[0., 0., settings["insertion_depth_m"]], "source_insert", path_mode="vertical", speed=settings["insertion_speed_m_s"], keep_heading=True),
+            withdraw=lambda: move(point+[0., 0., settings["travel_clearance_m"]], "source_withdraw", path_mode="vertical", speed=settings["withdrawal_speed_m_s"], keep_heading=True),
+            phase=phase, dwell_s=settings["liquid_dwell_s"])
         phase("refresh_side_dish_rgb")
         dish = fresh_dish("side", "side_dish")
         phase("transfer_to_dish_observation")

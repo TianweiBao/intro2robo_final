@@ -1,0 +1,124 @@
+PHYSICAL TRANSFORM CALIBRATION - STEP 1
+=======================================
+
+CURRENT STATUS
+--------------
+
+The InnoMaker U20CAM-1080P side-camera intrinsic calibration passed pixel and
+held-out review. The plate-grid extrinsic also passed its held-out gates. The
+repository now contains a validated nominal T_base_from_side_camera, subject to
+the declared plate/base yaw uncertainty bound. It does not yet contain measured
+values for:
+
+  T_flange_from_wrist_camera
+  T_flange_from_tcp
+
+This first procedure addresses T_base_from_side_camera only. It is read-only and
+does not connect to or command the robot.
+
+The physical fixture datum is recorded in config/physical_plate_frame.json. The
+300 x 300 mm plate has a measured 25 mm hole pitch. The robot base is centered
+over the center grid hole and its bottom surface is flush with the plate top.
+Observed Base-frame directions are +X toward the front/red arrow, +Y away/green
+arrow, and +Z upward. A low-speed Cartesian jog check established that base XY
+yaw is less than 1 degree from the plate rows, passing the 2 degree gate. The
+official Gen3 lite base model and flush mounting establish Z=0 at the plate top.
+See config/physical_plate_frame.json for the evidence and uncertainty bound.
+
+The accepted side-camera solve is in outputs/side_plate_grid_extrinsic_02. It
+uses manually clicked plate holes with disjoint fit and held-out sets. Its held-out
+plane error is RMS 1.477 mm and max 2.969 mm; held-out reprojection error is RMS
+1.675 px and max 2.876 px.
+
+
+SIDE-CAMERA EXTRINSIC DATA REQUIRED
+-----------------------------------
+
+Collect at least five board poses:
+
+- Three diverse poses for fitting.
+- Two new poses reserved for held-out validation.
+- Fit poses should span at least 0.10 m and 15 degrees in the camera frame.
+
+For every pose, two independent pieces of information are required:
+
+1. A saved physical ChArUco observation containing T_side_camera_from_board.
+2. A metrology-derived T_base_from_board using the exact same board origin and
+   axes as the board definition.
+
+The board origin is the top-left corner of the patterned area. +X runs right and
++Y runs down when viewing the printed board upright; +Z completes a right-handed
+frame. Do not use the paper edge, page center, or patterned-area center as the
+origin. Do not derive T_base_from_board from the camera being calibrated.
+
+Acceptable reference methods include a rigid surveyed fixture or other documented
+metrology tied to the robot base. A visually aligned or tape-estimated pose is not
+adequate for a 5 mm targeting claim. Record position and orientation uncertainty.
+
+
+CAPTURE EACH BOARD OBSERVATION
+------------------------------
+
+Keep the side camera rigid and use its locked controls. Use a new output directory
+for every pose:
+
+  python scripts/preview_physical_vision.py `
+    --profile config/camera_side_c920.json `
+    --calibration config/camera_side_c920_physical_94pct.json `
+    --source 2 --backend dshow --target board `
+    --output-dir data/calibration/side_board_extrinsic_01
+
+Press S once only after the complete board is sharp, then press Q. Repeat with
+new directory numbers. Each saved observation must report:
+
+- objects.board.valid = true
+- objects.board.reason = ok
+- board_observation.corner_count >= 12; prefer 24
+- objects.board.reprojection_rmse_px <= 0.5
+
+
+CREATE THE MEASUREMENT MANIFEST
+-------------------------------
+
+Copy:
+
+  config/side_extrinsic_measurements.example.json
+
+to:
+
+  config/side_extrinsic_measurements_01.json
+
+Replace every null with the actual measured matrix or uncertainty. Correct every
+observation path. Never put guessed values into the manifest.
+
+
+FIT AND VALIDATE
+----------------
+
+Run:
+
+  python scripts/calibrate_side_extrinsic.py config/side_extrinsic_measurements_01.json `
+    --output-dir outputs/side_extrinsic_01
+
+Default gates:
+
+- At least 3 fit observations and 2 held-out observations.
+- Fit pose span at least 0.10 m and 15 degrees.
+- Every held-out position error no more than 5 mm.
+- Every held-out full rotation error no more than 2 degrees.
+
+The script writes summary.md and result.json. It does not modify the active
+physical calibration. A passing result is a validated candidate for engineering
+review, not automatic permission to move.
+
+
+STOP CONDITIONS
+---------------
+
+Stop if the camera moves, camera controls change, the board bends, the board pose
+cannot be tied accurately to the robot base, the saved board pose is invalid, or
+fit and held-out cases are not genuinely independent.
+
+After the side-camera candidate passes, the next substeps are wrist hand-eye
+calibration using synchronized flange FK and then TCP position/orientation
+calibration. Neither should reuse guessed simulation mount transforms.
