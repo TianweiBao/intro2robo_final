@@ -1,0 +1,1243 @@
+{
+  "schema_version": 1,
+  "name": "candidate_physical_wrist",
+  "min_area_px": 20.0,
+  "kernel_size": 3,
+  "hsv_ranges": {
+    "red": [
+      {
+        "lower": [
+          174,
+          203,
+          157
+        ],
+        "upper": [
+          179,
+          255,
+          250
+        ]
+      },
+      {
+        "lower": [
+          0,
+          203,
+          157
+        ],
+        "upper": [
+          6,
+          255,
+          250
+        ]
+      }
+    ],
+    "green": [
+      {
+        "lower": [
+          57,
+          94,
+          59
+        ],
+        "upper": [
+          81,
+          249,
+          255
+        ]
+      }
+    ],
+    "blue": [
+      {
+        "lower": [
+          105,
+          216,
+          127
+        ],
+        "upper": [
+          118,
+          255,
+          255
+        ]
+      }
+    ]
+  },
+  "target_type": "tube_color_region",
+  "camera_binding": {
+    "device_profile": {
+      "schema_version": 1,
+      "camera": "wrist",
+      "device_label": "logitech_c920_wrist",
+      "model": "Logitech C920 Pro HD",
+      "image_size_px": [
+        1280,
+        720
+      ],
+      "stream_description": "Raw BGR USB webcam stream, no software crop/zoom/mirror/undistortion",
+      "controls": {
+        "autofocus": 0
+      },
+      "note": "Requested capture mode, NOT calibration. Confirm actual device/index, sharp manual focus and driver control support. Change resolution before capture if needed; calibrate each mode independently. Serial identity is not verified by OpenCV."
+    },
+    "fixed_controls": {
+      "autofocus": 2.0,
+      "focus": 0.0,
+      "zoom": 100.0
+    },
+    "control_observations": [
+      {
+        "source_kind": "webcam_index",
+        "backend": "DSHOW",
+        "camera_identity_source": "user_selected_profile; serial not independently verified",
+        "profile": {
+          "schema_version": 1,
+          "camera": "wrist",
+          "device_label": "logitech_c920_wrist",
+          "model": "Logitech C920 Pro HD",
+          "image_size_px": [
+            1280,
+            720
+          ],
+          "stream_description": "Raw BGR USB webcam stream, no software crop/zoom/mirror/undistortion",
+          "controls": {
+            "autofocus": 0
+          },
+          "note": "Requested capture mode, NOT calibration. Confirm actual device/index, sharp manual focus and driver control support. Change resolution before capture if needed; calibrate each mode independently. Serial identity is not verified by OpenCV."
+        },
+        "control_requests": {
+          "autofocus": {
+            "requested": 0.0,
+            "setter_returned_success": true
+          }
+        },
+        "reported_controls": {
+          "autofocus": 2.0,
+          "focus": 0.0,
+          "exposure": -6.0,
+          "auto_exposure": -1.0,
+          "auto_white_balance": 1.0,
+          "white_balance_temperature": 2397.0,
+          "zoom": 100.0
+        },
+        "reported_fps": -1.0,
+        "warnings": [],
+        "note": "Control readbacks depend on backend; zero may mean unsupported. Network buffering/exposure age cannot be established here. Source URL/credentials are not recorded."
+      },
+      {
+        "source_kind": "webcam_index",
+        "backend": "DSHOW",
+        "camera_identity_source": "user_selected_profile; serial not independently verified",
+        "profile": {
+          "schema_version": 1,
+          "camera": "wrist",
+          "device_label": "logitech_c920_wrist",
+          "model": "Logitech C920 Pro HD",
+          "image_size_px": [
+            1280,
+            720
+          ],
+          "stream_description": "Raw BGR USB webcam stream, no software crop/zoom/mirror/undistortion",
+          "controls": {
+            "autofocus": 0
+          },
+          "note": "Requested capture mode, NOT calibration. Confirm actual device/index, sharp manual focus and driver control support. Change resolution before capture if needed; calibrate each mode independently. Serial identity is not verified by OpenCV."
+        },
+        "control_requests": {
+          "autofocus": {
+            "requested": 0.0,
+            "setter_returned_success": true
+          }
+        },
+        "reported_controls": {
+          "autofocus": 2.0,
+          "focus": 0.0,
+          "exposure": -6.0,
+          "auto_exposure": -1.0,
+          "auto_white_balance": 1.0,
+          "white_balance_temperature": 2371.0,
+          "zoom": 100.0
+        },
+        "reported_fps": -1.0,
+        "warnings": [],
+        "note": "Control readbacks depend on backend; zero may mean unsupported. Network buffering/exposure age cannot be established here. Source URL/credentials are not recorded."
+      },
+      {
+        "source_kind": "webcam_index",
+        "backend": "DSHOW",
+        "camera_identity_source": "user_selected_profile; serial not independently verified",
+        "profile": {
+          "schema_version": 1,
+          "camera": "wrist",
+          "device_label": "logitech_c920_wrist",
+          "model": "Logitech C920 Pro HD",
+          "image_size_px": [
+            1280,
+            720
+          ],
+          "stream_description": "Raw BGR USB webcam stream, no software crop/zoom/mirror/undistortion",
+          "controls": {
+            "autofocus": 0
+          },
+          "note": "Requested capture mode, NOT calibration. Confirm actual device/index, sharp manual focus and driver control support. Change resolution before capture if needed; calibrate each mode independently. Serial identity is not verified by OpenCV."
+        },
+        "control_requests": {
+          "autofocus": {
+            "requested": 0.0,
+            "setter_returned_success": true
+          }
+        },
+        "reported_controls": {
+          "autofocus": 2.0,
+          "focus": 0.0,
+          "exposure": -6.0,
+          "auto_exposure": -1.0,
+          "auto_white_balance": 1.0,
+          "white_balance_temperature": 2371.0,
+          "zoom": 100.0
+        },
+        "reported_fps": -1.0,
+        "warnings": [],
+        "note": "Control readbacks depend on backend; zero may mean unsupported. Network buffering/exposure age cannot be established here. Source URL/credentials are not recorded."
+      },
+      {
+        "source_kind": "webcam_index",
+        "backend": "DSHOW",
+        "camera_identity_source": "user_selected_profile; serial not independently verified",
+        "profile": {
+          "schema_version": 1,
+          "camera": "wrist",
+          "device_label": "logitech_c920_wrist",
+          "model": "Logitech C920 Pro HD",
+          "image_size_px": [
+            1280,
+            720
+          ],
+          "stream_description": "Raw BGR USB webcam stream, no software crop/zoom/mirror/undistortion",
+          "controls": {
+            "autofocus": 0
+          },
+          "note": "Requested capture mode, NOT calibration. Confirm actual device/index, sharp manual focus and driver control support. Change resolution before capture if needed; calibrate each mode independently. Serial identity is not verified by OpenCV."
+        },
+        "control_requests": {
+          "autofocus": {
+            "requested": 0.0,
+            "setter_returned_success": true
+          }
+        },
+        "reported_controls": {
+          "autofocus": 2.0,
+          "focus": 0.0,
+          "exposure": -6.0,
+          "auto_exposure": -1.0,
+          "auto_white_balance": 1.0,
+          "white_balance_temperature": 2371.0,
+          "zoom": 100.0
+        },
+        "reported_fps": -1.0,
+        "warnings": [],
+        "note": "Control readbacks depend on backend; zero may mean unsupported. Network buffering/exposure age cannot be established here. Source URL/credentials are not recorded."
+      },
+      {
+        "source_kind": "webcam_index",
+        "backend": "DSHOW",
+        "camera_identity_source": "user_selected_profile; serial not independently verified",
+        "profile": {
+          "schema_version": 1,
+          "camera": "wrist",
+          "device_label": "logitech_c920_wrist",
+          "model": "Logitech C920 Pro HD",
+          "image_size_px": [
+            1280,
+            720
+          ],
+          "stream_description": "Raw BGR USB webcam stream, no software crop/zoom/mirror/undistortion",
+          "controls": {
+            "autofocus": 0
+          },
+          "note": "Requested capture mode, NOT calibration. Confirm actual device/index, sharp manual focus and driver control support. Change resolution before capture if needed; calibrate each mode independently. Serial identity is not verified by OpenCV."
+        },
+        "control_requests": {
+          "autofocus": {
+            "requested": 0.0,
+            "setter_returned_success": true
+          }
+        },
+        "reported_controls": {
+          "autofocus": 2.0,
+          "focus": 0.0,
+          "exposure": -6.0,
+          "auto_exposure": -1.0,
+          "auto_white_balance": 1.0,
+          "white_balance_temperature": 2371.0,
+          "zoom": 100.0
+        },
+        "reported_fps": -1.0,
+        "warnings": [],
+        "note": "Control readbacks depend on backend; zero may mean unsupported. Network buffering/exposure age cannot be established here. Source URL/credentials are not recorded."
+      },
+      {
+        "source_kind": "webcam_index",
+        "backend": "DSHOW",
+        "camera_identity_source": "user_selected_profile; serial not independently verified",
+        "profile": {
+          "schema_version": 1,
+          "camera": "wrist",
+          "device_label": "logitech_c920_wrist",
+          "model": "Logitech C920 Pro HD",
+          "image_size_px": [
+            1280,
+            720
+          ],
+          "stream_description": "Raw BGR USB webcam stream, no software crop/zoom/mirror/undistortion",
+          "controls": {
+            "autofocus": 0
+          },
+          "note": "Requested capture mode, NOT calibration. Confirm actual device/index, sharp manual focus and driver control support. Change resolution before capture if needed; calibrate each mode independently. Serial identity is not verified by OpenCV."
+        },
+        "control_requests": {
+          "autofocus": {
+            "requested": 0.0,
+            "setter_returned_success": true
+          }
+        },
+        "reported_controls": {
+          "autofocus": 2.0,
+          "focus": 0.0,
+          "exposure": -6.0,
+          "auto_exposure": -1.0,
+          "auto_white_balance": 1.0,
+          "white_balance_temperature": 2371.0,
+          "zoom": 100.0
+        },
+        "reported_fps": -1.0,
+        "warnings": [],
+        "note": "Control readbacks depend on backend; zero may mean unsupported. Network buffering/exposure age cannot be established here. Source URL/credentials are not recorded."
+      },
+      {
+        "source_kind": "webcam_index",
+        "backend": "DSHOW",
+        "camera_identity_source": "user_selected_profile; serial not independently verified",
+        "profile": {
+          "schema_version": 1,
+          "camera": "wrist",
+          "device_label": "logitech_c920_wrist",
+          "model": "Logitech C920 Pro HD",
+          "image_size_px": [
+            1280,
+            720
+          ],
+          "stream_description": "Raw BGR USB webcam stream, no software crop/zoom/mirror/undistortion",
+          "controls": {
+            "autofocus": 0
+          },
+          "note": "Requested capture mode, NOT calibration. Confirm actual device/index, sharp manual focus and driver control support. Change resolution before capture if needed; calibrate each mode independently. Serial identity is not verified by OpenCV."
+        },
+        "control_requests": {
+          "autofocus": {
+            "requested": 0.0,
+            "setter_returned_success": true
+          }
+        },
+        "reported_controls": {
+          "autofocus": 2.0,
+          "focus": 0.0,
+          "exposure": -6.0,
+          "auto_exposure": -1.0,
+          "auto_white_balance": 1.0,
+          "white_balance_temperature": 2371.0,
+          "zoom": 100.0
+        },
+        "reported_fps": -1.0,
+        "warnings": [],
+        "note": "Control readbacks depend on backend; zero may mean unsupported. Network buffering/exposure age cannot be established here. Source URL/credentials are not recorded."
+      },
+      {
+        "source_kind": "webcam_index",
+        "backend": "DSHOW",
+        "camera_identity_source": "user_selected_profile; serial not independently verified",
+        "profile": {
+          "schema_version": 1,
+          "camera": "wrist",
+          "device_label": "logitech_c920_wrist",
+          "model": "Logitech C920 Pro HD",
+          "image_size_px": [
+            1280,
+            720
+          ],
+          "stream_description": "Raw BGR USB webcam stream, no software crop/zoom/mirror/undistortion",
+          "controls": {
+            "autofocus": 0
+          },
+          "note": "Requested capture mode, NOT calibration. Confirm actual device/index, sharp manual focus and driver control support. Change resolution before capture if needed; calibrate each mode independently. Serial identity is not verified by OpenCV."
+        },
+        "control_requests": {
+          "autofocus": {
+            "requested": 0.0,
+            "setter_returned_success": true
+          }
+        },
+        "reported_controls": {
+          "autofocus": 2.0,
+          "focus": 0.0,
+          "exposure": -6.0,
+          "auto_exposure": -1.0,
+          "auto_white_balance": 1.0,
+          "white_balance_temperature": 2371.0,
+          "zoom": 100.0
+        },
+        "reported_fps": -1.0,
+        "warnings": [],
+        "note": "Control readbacks depend on backend; zero may mean unsupported. Network buffering/exposure age cannot be established here. Source URL/credentials are not recorded."
+      },
+      {
+        "source_kind": "webcam_index",
+        "backend": "DSHOW",
+        "camera_identity_source": "user_selected_profile; serial not independently verified",
+        "profile": {
+          "schema_version": 1,
+          "camera": "wrist",
+          "device_label": "logitech_c920_wrist",
+          "model": "Logitech C920 Pro HD",
+          "image_size_px": [
+            1280,
+            720
+          ],
+          "stream_description": "Raw BGR USB webcam stream, no software crop/zoom/mirror/undistortion",
+          "controls": {
+            "autofocus": 0
+          },
+          "note": "Requested capture mode, NOT calibration. Confirm actual device/index, sharp manual focus and driver control support. Change resolution before capture if needed; calibrate each mode independently. Serial identity is not verified by OpenCV."
+        },
+        "control_requests": {
+          "autofocus": {
+            "requested": 0.0,
+            "setter_returned_success": true
+          }
+        },
+        "reported_controls": {
+          "autofocus": 2.0,
+          "focus": 0.0,
+          "exposure": -6.0,
+          "auto_exposure": -1.0,
+          "auto_white_balance": 1.0,
+          "white_balance_temperature": 2354.0,
+          "zoom": 100.0
+        },
+        "reported_fps": -1.0,
+        "warnings": [],
+        "note": "Control readbacks depend on backend; zero may mean unsupported. Network buffering/exposure age cannot be established here. Source URL/credentials are not recorded."
+      },
+      {
+        "source_kind": "webcam_index",
+        "backend": "DSHOW",
+        "camera_identity_source": "user_selected_profile; serial not independently verified",
+        "profile": {
+          "schema_version": 1,
+          "camera": "wrist",
+          "device_label": "logitech_c920_wrist",
+          "model": "Logitech C920 Pro HD",
+          "image_size_px": [
+            1280,
+            720
+          ],
+          "stream_description": "Raw BGR USB webcam stream, no software crop/zoom/mirror/undistortion",
+          "controls": {
+            "autofocus": 0
+          },
+          "note": "Requested capture mode, NOT calibration. Confirm actual device/index, sharp manual focus and driver control support. Change resolution before capture if needed; calibrate each mode independently. Serial identity is not verified by OpenCV."
+        },
+        "control_requests": {
+          "autofocus": {
+            "requested": 0.0,
+            "setter_returned_success": true
+          }
+        },
+        "reported_controls": {
+          "autofocus": 2.0,
+          "focus": 0.0,
+          "exposure": -6.0,
+          "auto_exposure": -1.0,
+          "auto_white_balance": 1.0,
+          "white_balance_temperature": 2354.0,
+          "zoom": 100.0
+        },
+        "reported_fps": -1.0,
+        "warnings": [],
+        "note": "Control readbacks depend on backend; zero may mean unsupported. Network buffering/exposure age cannot be established here. Source URL/credentials are not recorded."
+      },
+      {
+        "source_kind": "webcam_index",
+        "backend": "DSHOW",
+        "camera_identity_source": "user_selected_profile; serial not independently verified",
+        "profile": {
+          "schema_version": 1,
+          "camera": "wrist",
+          "device_label": "logitech_c920_wrist",
+          "model": "Logitech C920 Pro HD",
+          "image_size_px": [
+            1280,
+            720
+          ],
+          "stream_description": "Raw BGR USB webcam stream, no software crop/zoom/mirror/undistortion",
+          "controls": {
+            "autofocus": 0
+          },
+          "note": "Requested capture mode, NOT calibration. Confirm actual device/index, sharp manual focus and driver control support. Change resolution before capture if needed; calibrate each mode independently. Serial identity is not verified by OpenCV."
+        },
+        "control_requests": {
+          "autofocus": {
+            "requested": 0.0,
+            "setter_returned_success": true
+          }
+        },
+        "reported_controls": {
+          "autofocus": 2.0,
+          "focus": 0.0,
+          "exposure": -6.0,
+          "auto_exposure": -1.0,
+          "auto_white_balance": 1.0,
+          "white_balance_temperature": 2354.0,
+          "zoom": 100.0
+        },
+        "reported_fps": -1.0,
+        "warnings": [],
+        "note": "Control readbacks depend on backend; zero may mean unsupported. Network buffering/exposure age cannot be established here. Source URL/credentials are not recorded."
+      },
+      {
+        "source_kind": "webcam_index",
+        "backend": "DSHOW",
+        "camera_identity_source": "user_selected_profile; serial not independently verified",
+        "profile": {
+          "schema_version": 1,
+          "camera": "wrist",
+          "device_label": "logitech_c920_wrist",
+          "model": "Logitech C920 Pro HD",
+          "image_size_px": [
+            1280,
+            720
+          ],
+          "stream_description": "Raw BGR USB webcam stream, no software crop/zoom/mirror/undistortion",
+          "controls": {
+            "autofocus": 0
+          },
+          "note": "Requested capture mode, NOT calibration. Confirm actual device/index, sharp manual focus and driver control support. Change resolution before capture if needed; calibrate each mode independently. Serial identity is not verified by OpenCV."
+        },
+        "control_requests": {
+          "autofocus": {
+            "requested": 0.0,
+            "setter_returned_success": true
+          }
+        },
+        "reported_controls": {
+          "autofocus": 2.0,
+          "focus": 0.0,
+          "exposure": -6.0,
+          "auto_exposure": -1.0,
+          "auto_white_balance": 1.0,
+          "white_balance_temperature": 2354.0,
+          "zoom": 100.0
+        },
+        "reported_fps": -1.0,
+        "warnings": [],
+        "note": "Control readbacks depend on backend; zero may mean unsupported. Network buffering/exposure age cannot be established here. Source URL/credentials are not recorded."
+      },
+      {
+        "source_kind": "webcam_index",
+        "backend": "DSHOW",
+        "camera_identity_source": "user_selected_profile; serial not independently verified",
+        "profile": {
+          "schema_version": 1,
+          "camera": "wrist",
+          "device_label": "logitech_c920_wrist",
+          "model": "Logitech C920 Pro HD",
+          "image_size_px": [
+            1280,
+            720
+          ],
+          "stream_description": "Raw BGR USB webcam stream, no software crop/zoom/mirror/undistortion",
+          "controls": {
+            "autofocus": 0
+          },
+          "note": "Requested capture mode, NOT calibration. Confirm actual device/index, sharp manual focus and driver control support. Change resolution before capture if needed; calibrate each mode independently. Serial identity is not verified by OpenCV."
+        },
+        "control_requests": {
+          "autofocus": {
+            "requested": 0.0,
+            "setter_returned_success": true
+          }
+        },
+        "reported_controls": {
+          "autofocus": 2.0,
+          "focus": 0.0,
+          "exposure": -5.0,
+          "auto_exposure": -1.0,
+          "auto_white_balance": 1.0,
+          "white_balance_temperature": 2414.0,
+          "zoom": 100.0
+        },
+        "reported_fps": -1.0,
+        "warnings": [],
+        "note": "Control readbacks depend on backend; zero may mean unsupported. Network buffering/exposure age cannot be established here. Source URL/credentials are not recorded."
+      },
+      {
+        "source_kind": "webcam_index",
+        "backend": "DSHOW",
+        "camera_identity_source": "user_selected_profile; serial not independently verified",
+        "profile": {
+          "schema_version": 1,
+          "camera": "wrist",
+          "device_label": "logitech_c920_wrist",
+          "model": "Logitech C920 Pro HD",
+          "image_size_px": [
+            1280,
+            720
+          ],
+          "stream_description": "Raw BGR USB webcam stream, no software crop/zoom/mirror/undistortion",
+          "controls": {
+            "autofocus": 0
+          },
+          "note": "Requested capture mode, NOT calibration. Confirm actual device/index, sharp manual focus and driver control support. Change resolution before capture if needed; calibrate each mode independently. Serial identity is not verified by OpenCV."
+        },
+        "control_requests": {
+          "autofocus": {
+            "requested": 0.0,
+            "setter_returned_success": true
+          }
+        },
+        "reported_controls": {
+          "autofocus": 2.0,
+          "focus": 0.0,
+          "exposure": -6.0,
+          "auto_exposure": -1.0,
+          "auto_white_balance": 1.0,
+          "white_balance_temperature": 2362.0,
+          "zoom": 100.0
+        },
+        "reported_fps": -1.0,
+        "warnings": [],
+        "note": "Control readbacks depend on backend; zero may mean unsupported. Network buffering/exposure age cannot be established here. Source URL/credentials are not recorded."
+      },
+      {
+        "source_kind": "webcam_index",
+        "backend": "DSHOW",
+        "camera_identity_source": "user_selected_profile; serial not independently verified",
+        "profile": {
+          "schema_version": 1,
+          "camera": "wrist",
+          "device_label": "logitech_c920_wrist",
+          "model": "Logitech C920 Pro HD",
+          "image_size_px": [
+            1280,
+            720
+          ],
+          "stream_description": "Raw BGR USB webcam stream, no software crop/zoom/mirror/undistortion",
+          "controls": {
+            "autofocus": 0
+          },
+          "note": "Requested capture mode, NOT calibration. Confirm actual device/index, sharp manual focus and driver control support. Change resolution before capture if needed; calibrate each mode independently. Serial identity is not verified by OpenCV."
+        },
+        "control_requests": {
+          "autofocus": {
+            "requested": 0.0,
+            "setter_returned_success": true
+          }
+        },
+        "reported_controls": {
+          "autofocus": 2.0,
+          "focus": 0.0,
+          "exposure": -6.0,
+          "auto_exposure": -1.0,
+          "auto_white_balance": 1.0,
+          "white_balance_temperature": 2362.0,
+          "zoom": 100.0
+        },
+        "reported_fps": -1.0,
+        "warnings": [],
+        "note": "Control readbacks depend on backend; zero may mean unsupported. Network buffering/exposure age cannot be established here. Source URL/credentials are not recorded."
+      },
+      {
+        "source_kind": "webcam_index",
+        "backend": "DSHOW",
+        "camera_identity_source": "user_selected_profile; serial not independently verified",
+        "profile": {
+          "schema_version": 1,
+          "camera": "wrist",
+          "device_label": "logitech_c920_wrist",
+          "model": "Logitech C920 Pro HD",
+          "image_size_px": [
+            1280,
+            720
+          ],
+          "stream_description": "Raw BGR USB webcam stream, no software crop/zoom/mirror/undistortion",
+          "controls": {
+            "autofocus": 0
+          },
+          "note": "Requested capture mode, NOT calibration. Confirm actual device/index, sharp manual focus and driver control support. Change resolution before capture if needed; calibrate each mode independently. Serial identity is not verified by OpenCV."
+        },
+        "control_requests": {
+          "autofocus": {
+            "requested": 0.0,
+            "setter_returned_success": true
+          }
+        },
+        "reported_controls": {
+          "autofocus": 2.0,
+          "focus": 0.0,
+          "exposure": -6.0,
+          "auto_exposure": -1.0,
+          "auto_white_balance": 1.0,
+          "white_balance_temperature": 2354.0,
+          "zoom": 100.0
+        },
+        "reported_fps": -1.0,
+        "warnings": [],
+        "note": "Control readbacks depend on backend; zero may mean unsupported. Network buffering/exposure age cannot be established here. Source URL/credentials are not recorded."
+      },
+      {
+        "source_kind": "webcam_index",
+        "backend": "DSHOW",
+        "camera_identity_source": "user_selected_profile; serial not independently verified",
+        "profile": {
+          "schema_version": 1,
+          "camera": "wrist",
+          "device_label": "logitech_c920_wrist",
+          "model": "Logitech C920 Pro HD",
+          "image_size_px": [
+            1280,
+            720
+          ],
+          "stream_description": "Raw BGR USB webcam stream, no software crop/zoom/mirror/undistortion",
+          "controls": {
+            "autofocus": 0
+          },
+          "note": "Requested capture mode, NOT calibration. Confirm actual device/index, sharp manual focus and driver control support. Change resolution before capture if needed; calibrate each mode independently. Serial identity is not verified by OpenCV."
+        },
+        "control_requests": {
+          "autofocus": {
+            "requested": 0.0,
+            "setter_returned_success": true
+          }
+        },
+        "reported_controls": {
+          "autofocus": 2.0,
+          "focus": 0.0,
+          "exposure": -6.0,
+          "auto_exposure": -1.0,
+          "auto_white_balance": 1.0,
+          "white_balance_temperature": 2354.0,
+          "zoom": 100.0
+        },
+        "reported_fps": -1.0,
+        "warnings": [],
+        "note": "Control readbacks depend on backend; zero may mean unsupported. Network buffering/exposure age cannot be established here. Source URL/credentials are not recorded."
+      },
+      {
+        "source_kind": "webcam_index",
+        "backend": "DSHOW",
+        "camera_identity_source": "user_selected_profile; serial not independently verified",
+        "profile": {
+          "schema_version": 1,
+          "camera": "wrist",
+          "device_label": "logitech_c920_wrist",
+          "model": "Logitech C920 Pro HD",
+          "image_size_px": [
+            1280,
+            720
+          ],
+          "stream_description": "Raw BGR USB webcam stream, no software crop/zoom/mirror/undistortion",
+          "controls": {
+            "autofocus": 0
+          },
+          "note": "Requested capture mode, NOT calibration. Confirm actual device/index, sharp manual focus and driver control support. Change resolution before capture if needed; calibrate each mode independently. Serial identity is not verified by OpenCV."
+        },
+        "control_requests": {
+          "autofocus": {
+            "requested": 0.0,
+            "setter_returned_success": true
+          }
+        },
+        "reported_controls": {
+          "autofocus": 2.0,
+          "focus": 0.0,
+          "exposure": -6.0,
+          "auto_exposure": -1.0,
+          "auto_white_balance": 1.0,
+          "white_balance_temperature": 2354.0,
+          "zoom": 100.0
+        },
+        "reported_fps": -1.0,
+        "warnings": [],
+        "note": "Control readbacks depend on backend; zero may mean unsupported. Network buffering/exposure age cannot be established here. Source URL/credentials are not recorded."
+      },
+      {
+        "source_kind": "webcam_index",
+        "backend": "DSHOW",
+        "camera_identity_source": "user_selected_profile; serial not independently verified",
+        "profile": {
+          "schema_version": 1,
+          "camera": "wrist",
+          "device_label": "logitech_c920_wrist",
+          "model": "Logitech C920 Pro HD",
+          "image_size_px": [
+            1280,
+            720
+          ],
+          "stream_description": "Raw BGR USB webcam stream, no software crop/zoom/mirror/undistortion",
+          "controls": {
+            "autofocus": 0
+          },
+          "note": "Requested capture mode, NOT calibration. Confirm actual device/index, sharp manual focus and driver control support. Change resolution before capture if needed; calibrate each mode independently. Serial identity is not verified by OpenCV."
+        },
+        "control_requests": {
+          "autofocus": {
+            "requested": 0.0,
+            "setter_returned_success": true
+          }
+        },
+        "reported_controls": {
+          "autofocus": 2.0,
+          "focus": 0.0,
+          "exposure": -6.0,
+          "auto_exposure": -1.0,
+          "auto_white_balance": 1.0,
+          "white_balance_temperature": 2354.0,
+          "zoom": 100.0
+        },
+        "reported_fps": -1.0,
+        "warnings": [],
+        "note": "Control readbacks depend on backend; zero may mean unsupported. Network buffering/exposure age cannot be established here. Source URL/credentials are not recorded."
+      },
+      {
+        "source_kind": "webcam_index",
+        "backend": "DSHOW",
+        "camera_identity_source": "user_selected_profile; serial not independently verified",
+        "profile": {
+          "schema_version": 1,
+          "camera": "wrist",
+          "device_label": "logitech_c920_wrist",
+          "model": "Logitech C920 Pro HD",
+          "image_size_px": [
+            1280,
+            720
+          ],
+          "stream_description": "Raw BGR USB webcam stream, no software crop/zoom/mirror/undistortion",
+          "controls": {
+            "autofocus": 0
+          },
+          "note": "Requested capture mode, NOT calibration. Confirm actual device/index, sharp manual focus and driver control support. Change resolution before capture if needed; calibrate each mode independently. Serial identity is not verified by OpenCV."
+        },
+        "control_requests": {
+          "autofocus": {
+            "requested": 0.0,
+            "setter_returned_success": true
+          }
+        },
+        "reported_controls": {
+          "autofocus": 2.0,
+          "focus": 0.0,
+          "exposure": -6.0,
+          "auto_exposure": -1.0,
+          "auto_white_balance": 1.0,
+          "white_balance_temperature": 2354.0,
+          "zoom": 100.0
+        },
+        "reported_fps": -1.0,
+        "warnings": [],
+        "note": "Control readbacks depend on backend; zero may mean unsupported. Network buffering/exposure age cannot be established here. Source URL/credentials are not recorded."
+      },
+      {
+        "source_kind": "webcam_index",
+        "backend": "DSHOW",
+        "camera_identity_source": "user_selected_profile; serial not independently verified",
+        "profile": {
+          "schema_version": 1,
+          "camera": "wrist",
+          "device_label": "logitech_c920_wrist",
+          "model": "Logitech C920 Pro HD",
+          "image_size_px": [
+            1280,
+            720
+          ],
+          "stream_description": "Raw BGR USB webcam stream, no software crop/zoom/mirror/undistortion",
+          "controls": {
+            "autofocus": 0
+          },
+          "note": "Requested capture mode, NOT calibration. Confirm actual device/index, sharp manual focus and driver control support. Change resolution before capture if needed; calibrate each mode independently. Serial identity is not verified by OpenCV."
+        },
+        "control_requests": {
+          "autofocus": {
+            "requested": 0.0,
+            "setter_returned_success": true
+          }
+        },
+        "reported_controls": {
+          "autofocus": 2.0,
+          "focus": 0.0,
+          "exposure": -6.0,
+          "auto_exposure": -1.0,
+          "auto_white_balance": 1.0,
+          "white_balance_temperature": 2354.0,
+          "zoom": 100.0
+        },
+        "reported_fps": -1.0,
+        "warnings": [],
+        "note": "Control readbacks depend on backend; zero may mean unsupported. Network buffering/exposure age cannot be established here. Source URL/credentials are not recorded."
+      },
+      {
+        "source_kind": "webcam_index",
+        "backend": "DSHOW",
+        "camera_identity_source": "user_selected_profile; serial not independently verified",
+        "profile": {
+          "schema_version": 1,
+          "camera": "wrist",
+          "device_label": "logitech_c920_wrist",
+          "model": "Logitech C920 Pro HD",
+          "image_size_px": [
+            1280,
+            720
+          ],
+          "stream_description": "Raw BGR USB webcam stream, no software crop/zoom/mirror/undistortion",
+          "controls": {
+            "autofocus": 0
+          },
+          "note": "Requested capture mode, NOT calibration. Confirm actual device/index, sharp manual focus and driver control support. Change resolution before capture if needed; calibrate each mode independently. Serial identity is not verified by OpenCV."
+        },
+        "control_requests": {
+          "autofocus": {
+            "requested": 0.0,
+            "setter_returned_success": true
+          }
+        },
+        "reported_controls": {
+          "autofocus": 2.0,
+          "focus": 0.0,
+          "exposure": -6.0,
+          "auto_exposure": -1.0,
+          "auto_white_balance": 1.0,
+          "white_balance_temperature": 2354.0,
+          "zoom": 100.0
+        },
+        "reported_fps": -1.0,
+        "warnings": [],
+        "note": "Control readbacks depend on backend; zero may mean unsupported. Network buffering/exposure age cannot be established here. Source URL/credentials are not recorded."
+      },
+      {
+        "source_kind": "webcam_index",
+        "backend": "DSHOW",
+        "camera_identity_source": "user_selected_profile; serial not independently verified",
+        "profile": {
+          "schema_version": 1,
+          "camera": "wrist",
+          "device_label": "logitech_c920_wrist",
+          "model": "Logitech C920 Pro HD",
+          "image_size_px": [
+            1280,
+            720
+          ],
+          "stream_description": "Raw BGR USB webcam stream, no software crop/zoom/mirror/undistortion",
+          "controls": {
+            "autofocus": 0
+          },
+          "note": "Requested capture mode, NOT calibration. Confirm actual device/index, sharp manual focus and driver control support. Change resolution before capture if needed; calibrate each mode independently. Serial identity is not verified by OpenCV."
+        },
+        "control_requests": {
+          "autofocus": {
+            "requested": 0.0,
+            "setter_returned_success": true
+          }
+        },
+        "reported_controls": {
+          "autofocus": 2.0,
+          "focus": 0.0,
+          "exposure": -6.0,
+          "auto_exposure": -1.0,
+          "auto_white_balance": 1.0,
+          "white_balance_temperature": 2354.0,
+          "zoom": 100.0
+        },
+        "reported_fps": -1.0,
+        "warnings": [],
+        "note": "Control readbacks depend on backend; zero may mean unsupported. Network buffering/exposure age cannot be established here. Source URL/credentials are not recorded."
+      },
+      {
+        "source_kind": "webcam_index",
+        "backend": "DSHOW",
+        "camera_identity_source": "user_selected_profile; serial not independently verified",
+        "profile": {
+          "schema_version": 1,
+          "camera": "wrist",
+          "device_label": "logitech_c920_wrist",
+          "model": "Logitech C920 Pro HD",
+          "image_size_px": [
+            1280,
+            720
+          ],
+          "stream_description": "Raw BGR USB webcam stream, no software crop/zoom/mirror/undistortion",
+          "controls": {
+            "autofocus": 0
+          },
+          "note": "Requested capture mode, NOT calibration. Confirm actual device/index, sharp manual focus and driver control support. Change resolution before capture if needed; calibrate each mode independently. Serial identity is not verified by OpenCV."
+        },
+        "control_requests": {
+          "autofocus": {
+            "requested": 0.0,
+            "setter_returned_success": true
+          }
+        },
+        "reported_controls": {
+          "autofocus": 2.0,
+          "focus": 0.0,
+          "exposure": -6.0,
+          "auto_exposure": -1.0,
+          "auto_white_balance": 1.0,
+          "white_balance_temperature": 2354.0,
+          "zoom": 100.0
+        },
+        "reported_fps": -1.0,
+        "warnings": [],
+        "note": "Control readbacks depend on backend; zero may mean unsupported. Network buffering/exposure age cannot be established here. Source URL/credentials are not recorded."
+      }
+    ],
+    "note": "Declared identity; unsupported controls are not verified. Automatic exposure/white balance can change colors; validate operating lighting separately."
+  },
+  "fit_provenance": {
+    "split": "development",
+    "source": "physical",
+    "camera": "wrist",
+    "image_ids": [
+      "part_000_frame_00000",
+      "part_000_frame_00001",
+      "part_000_frame_00002",
+      "part_000_frame_00003",
+      "part_000_frame_00004",
+      "part_000_frame_00005",
+      "part_000_frame_00006",
+      "part_000_frame_00007",
+      "part_000_frame_00008",
+      "part_000_frame_00009",
+      "part_000_frame_00010",
+      "part_000_frame_00011",
+      "part_000_frame_00012",
+      "part_000_frame_00013",
+      "part_000_frame_00014",
+      "part_000_frame_00015",
+      "part_000_frame_00016",
+      "part_000_frame_00017",
+      "part_000_frame_00018",
+      "part_000_frame_00019",
+      "part_000_frame_00020",
+      "part_000_frame_00021",
+      "part_000_frame_00022",
+      "part_000_frame_00023"
+    ],
+    "session_ids": [
+      "wrist_c920_hsv_dev_01"
+    ],
+    "development_images_sha256": {
+      "part_000_frame_00000": "bace7c3eba03a3d8ab001dbe8c949bfdec62c73886cc1441de47ace148b4b2f7",
+      "part_000_frame_00001": "33ab16d4bf242b342708d067d8be353ee4800172ef4f994c9c0dac0f1aa9c873",
+      "part_000_frame_00002": "f519524c819d43b51ffd1e7d56473adcc9c400009fbdfba8b5d3d291a122afee",
+      "part_000_frame_00003": "ccb00f72c4813035ce5dcc7cb5ef5159e519ce982b5561ad7dac60be33840bee",
+      "part_000_frame_00004": "541575cdf711caf0188c69aad4a5f5b30d1bf9fa465d775846885ed9801b84c2",
+      "part_000_frame_00005": "73a749dd0fb048ed7b1c51741a75245a4c4b05cc56adf5632e05ea2b9115c2f9",
+      "part_000_frame_00006": "5a949d5d21bc5bd6e97f635f3faf914f8424ef50fd4939b648b2c6da42df4bdf",
+      "part_000_frame_00007": "5206543b0cc7067027d6cfef309ea1c944c9bf7f36617afdbf11b40d4a59ed96",
+      "part_000_frame_00008": "4b62c3e44859b67f87e737373a7fff8968decaf5ebc41e38669f209825f9415a",
+      "part_000_frame_00009": "182242dc3be979003bc962ce749bdd5e1cbd475324fd2be67f9eecade34b5665",
+      "part_000_frame_00010": "71a68450d9d73b61be94c63953bd3283ae15efd241996a9a15210c6fddde7856",
+      "part_000_frame_00011": "c41f61a4fbcf1e3cab4d83aced48e8c3172b0a047cdc24e149ff40c4d5c790ca",
+      "part_000_frame_00012": "af9b828902f2420afcecbf0de4260adfa42aea998d6fd266285d02c422139013",
+      "part_000_frame_00013": "d05f5299911c5d0826044bbc67388dac298235a272b53ca00400eb7c5faea712",
+      "part_000_frame_00014": "0a549bd19043efd3efff42c2fbb1d0b1bf02630284f13b0e71443007e034aee7",
+      "part_000_frame_00015": "54701e0f3606d9d1d909d9f7f05a2ae8a39ea94469cec3220b22f4c7fb3a8798",
+      "part_000_frame_00016": "f35aa711a8eff6e29ac434da4a78bdf3135766ab393d5f6b3e3b000b10ddce25",
+      "part_000_frame_00017": "4c9bfaefc58770a423a069c9f411debf8053e8984155fcc16d7bfa232f21db9c",
+      "part_000_frame_00018": "c8d4fadbea90bb47ec6c712325be74d54495f9d814773a8e8d0dd52c29f3b219",
+      "part_000_frame_00019": "6dd6a8f2202d2ff3e5028443780afa97fdde37cbfb4a3b6acd6a37a611e1d435",
+      "part_000_frame_00020": "4632e83ee46ad0553b0b51fea6eef23901b2e8f7919553507a3dbddc4f1840f5",
+      "part_000_frame_00021": "66e349d2856a96e2b6a896753e4c7e537e86e8691471b81bf353091af0e9a563",
+      "part_000_frame_00022": "2049e39612351fc1c06191948f40cf26fe6085afff3b2352c67c17d8303ffa50",
+      "part_000_frame_00023": "f46f0c80869b94d4a832fe1a72af46fb407d46816033cdea8b2342744800ff45"
+    },
+    "development_masks_sha256": {
+      "part_000_frame_00000": {
+        "masks/manual_00000_region_1.png": "43981e6dc4d39633042cf30bd09a2acfc4c55d1ea8682c97e707403877ff035b",
+        "masks/manual_00000_region_2.png": "ece705dc1478b62a6b9c92b0d5fb314f0642d02b887a5307db29392fd5bd4026",
+        "masks/manual_00000_region_3.png": "26b4d5cafa5df25bf9ad26acde95af06c19dff15531c82acba01b78671248045",
+        "masks/manual_00000_ignore.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f"
+      },
+      "part_000_frame_00001": {
+        "masks/manual_00001_region_1.png": "e37ee441cf0ece1a482e49c1f5d1974b204e7b3fd9c342bd3cb5c1d1b5590b9e",
+        "masks/manual_00001_region_2.png": "006a4880b2d5102d05ae16b38ca2b7911ace3f81ac220a042de6b9a140a28e87",
+        "masks/manual_00001_region_3.png": "73ac42ffde525501876e55e5d1803570138357be4bcc18a64f8c3a83e7bc9d2a",
+        "masks/manual_00001_ignore.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f"
+      },
+      "part_000_frame_00002": {
+        "masks/manual_00002_region_1.png": "ea2948ab6766f359bd95272ae12dd690b8279e0dc446e8d1c6a4f0d30bcc6f84",
+        "masks/manual_00002_region_2.png": "2cd2631627b58d89f2f09a9a289f4fef908be02ba0bfba7d4d78531148e83e75",
+        "masks/manual_00002_region_3.png": "eaabad598e957846ea23dd00f40557bd26d9fe7e33fd4e439860d1af7f26c518",
+        "masks/manual_00002_ignore.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f"
+      },
+      "part_000_frame_00003": {
+        "masks/manual_00003_region_1.png": "a178585086d6215e24b1331850c2c53f4011de07315f1f58238e81617b085766",
+        "masks/manual_00003_region_2.png": "1974de30097b189b32d006bb9de7edfd5bd6b794109d585c79cd4d72f7b1ee19",
+        "masks/manual_00003_region_3.png": "af3913cdf79208bd5adf29c3fbfefd93d434201e4d2a8089841dddf2550a4753",
+        "masks/manual_00003_ignore.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f"
+      },
+      "part_000_frame_00004": {
+        "masks/manual_00004_region_1.png": "bc43e5c0c08f10f032495a871e820b464441853be9465c04ad58aaf7546bddc4",
+        "masks/manual_00004_region_2.png": "96d7d0ae5ed38785cd125e2311a54105e16870a16be7d68e8c59bdcb72c188b8",
+        "masks/manual_00004_region_3.png": "3103813e8367ba875ac92549e479c60ac29913b2b6f398f465951f077a9fc06b",
+        "masks/manual_00004_ignore.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f"
+      },
+      "part_000_frame_00005": {
+        "masks/manual_00005_region_1.png": "8f0a93c7d5a163cb7b492709a0422deb8a19142952be0f49826bf0a4861d18d4",
+        "masks/manual_00005_region_2.png": "3b36ebe399f457dbb4b64f94543c74db2d3c0a578908fd73cb9a8ee66681d512",
+        "masks/manual_00005_region_3.png": "bf81d886c3a8e2441de33712dcca94d985f43ed538e538f51f98b03c180b07a9",
+        "masks/manual_00005_ignore.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f"
+      },
+      "part_000_frame_00006": {
+        "masks/manual_00006_region_1.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00006_region_2.png": "26871d64c39f063fab4560754db37578816a6ad6050cd5ac608c1ac6d67b7a35",
+        "masks/manual_00006_region_3.png": "1d2a00b655caa894d8b4272da1ec500d6876551d7beaae317488ef92a02a54ce",
+        "masks/manual_00006_ignore.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f"
+      },
+      "part_000_frame_00007": {
+        "masks/manual_00007_region_1.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00007_region_2.png": "82aa64225f90ee695db682165f8bea2559e5428994a9843202885382ecd64441",
+        "masks/manual_00007_region_3.png": "aeb3afd3d1d3c97a394ca10c2aba7f031f4f16ec55e648984290a5ae10b4b302",
+        "masks/manual_00007_ignore.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f"
+      },
+      "part_000_frame_00008": {
+        "masks/manual_00008_region_1.png": "72814e384df7627d886213ab9414635fbb3048980f6d5ae9d6a850ed92620811",
+        "masks/manual_00008_region_2.png": "b0ac4688e524b3a8afa644b73d0aa3f6bafa4e2a756985b3f9b6955d681d6340",
+        "masks/manual_00008_region_3.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00008_ignore.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f"
+      },
+      "part_000_frame_00009": {
+        "masks/manual_00009_region_1.png": "57d75a93e07b5b5f900c68cc04e5cc5dbee3c3c80d4a55a9bda98326540c47f5",
+        "masks/manual_00009_region_2.png": "8e77bc7ee69c8034458e03742450aeb7fb14d38403deb2d428e7ab88b462c996",
+        "masks/manual_00009_region_3.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00009_ignore.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f"
+      },
+      "part_000_frame_00010": {
+        "masks/manual_00010_region_1.png": "6e861502820cd50175a21445fce8ddfb00f570df8d1ba444a8e84fb60b4a1dbc",
+        "masks/manual_00010_region_2.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00010_region_3.png": "564202f2bec6b551acddaacfbe1e2aa45208cb165324ee2a6015fb0cc4677276",
+        "masks/manual_00010_ignore.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f"
+      },
+      "part_000_frame_00011": {
+        "masks/manual_00011_region_1.png": "3870800bdbd6b355e717883440c608fbbee62de2c5a62b611f98468fc650a1dd",
+        "masks/manual_00011_region_2.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00011_region_3.png": "d0cff5d418fb68dd7823a67d5ab7e6fabcfa57888fb265ddbeb39dbad2d9fb94",
+        "masks/manual_00011_ignore.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f"
+      },
+      "part_000_frame_00012": {
+        "masks/manual_00012_region_1.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00012_region_2.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00012_region_3.png": "d4f6017e79a3facb99dffae4f9e896440b93048fc6b7b8c1179c1ab93873784a",
+        "masks/manual_00012_ignore.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f"
+      },
+      "part_000_frame_00013": {
+        "masks/manual_00013_region_1.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00013_region_2.png": "834f958771db52a13351b763421a546f93b53b9be3f8338ea4c5d1d54b547da5",
+        "masks/manual_00013_region_3.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00013_ignore.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f"
+      },
+      "part_000_frame_00014": {
+        "masks/manual_00014_region_1.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00014_region_2.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00014_region_3.png": "6c81e6ef70434589efc9832f56f87a144bd613d75d87bb21eccf4688a420dead",
+        "masks/manual_00014_ignore.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f"
+      },
+      "part_000_frame_00015": {
+        "masks/manual_00015_region_1.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00015_region_2.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00015_region_3.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00015_ignore.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f"
+      },
+      "part_000_frame_00016": {
+        "masks/manual_00016_region_1.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00016_region_2.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00016_region_3.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00016_ignore.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f"
+      },
+      "part_000_frame_00017": {
+        "masks/manual_00017_region_1.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00017_region_2.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00017_region_3.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00017_ignore.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f"
+      },
+      "part_000_frame_00018": {
+        "masks/manual_00018_region_1.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00018_region_2.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00018_region_3.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00018_ignore.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f"
+      },
+      "part_000_frame_00019": {
+        "masks/manual_00019_region_1.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00019_region_2.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00019_region_3.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00019_ignore.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f"
+      },
+      "part_000_frame_00020": {
+        "masks/manual_00020_region_1.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00020_region_2.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00020_region_3.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00020_ignore.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f"
+      },
+      "part_000_frame_00021": {
+        "masks/manual_00021_region_1.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00021_region_2.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00021_region_3.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00021_ignore.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f"
+      },
+      "part_000_frame_00022": {
+        "masks/manual_00022_region_1.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00022_region_2.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00022_region_3.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00022_ignore.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f"
+      },
+      "part_000_frame_00023": {
+        "masks/manual_00023_region_1.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00023_region_2.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00023_region_3.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f",
+        "masks/manual_00023_ignore.png": "9e355810b89772e4a0bd95f4c5f78a0e7e7e4438334064d84d6dad53a54b614f"
+      }
+    },
+    "pixel_counts": {
+      "red": 91294,
+      "green": 121986,
+      "blue": 99784
+    },
+    "method": "0.5/99.5 percentiles + H=3/SV=20 margins; red unwrapped; low-chroma pixels excluded",
+    "validation_status": "not_evaluated; run held-out evaluation before selecting this configuration"
+  },
+  "manual_adjustment": {
+    "source_split": "development",
+    "image_ids": [
+      "part_000_frame_00000",
+      "part_000_frame_00001",
+      "part_000_frame_00002",
+      "part_000_frame_00003",
+      "part_000_frame_00004",
+      "part_000_frame_00005",
+      "part_000_frame_00006",
+      "part_000_frame_00007",
+      "part_000_frame_00008",
+      "part_000_frame_00009",
+      "part_000_frame_00010",
+      "part_000_frame_00011",
+      "part_000_frame_00012",
+      "part_000_frame_00013",
+      "part_000_frame_00014",
+      "part_000_frame_00015",
+      "part_000_frame_00016",
+      "part_000_frame_00017",
+      "part_000_frame_00018",
+      "part_000_frame_00019",
+      "part_000_frame_00020",
+      "part_000_frame_00021",
+      "part_000_frame_00022",
+      "part_000_frame_00023"
+    ],
+    "note": "User-adjusted HSV/morphology/region-area controls; held-out evaluation still required"
+  }
+}
