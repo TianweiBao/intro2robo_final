@@ -55,6 +55,14 @@ def load_profile(path):
     for key, value in profile.get('controls', {}).items():
         if key not in CONTROLS or not np.isfinite(value):
             raise ValueError(f'Unsupported/nonfinite camera control: {key}')
+    fourcc = profile.get('fourcc')
+    if fourcc is not None and (not isinstance(fourcc, str) or len(fourcc) != 4
+                               or not fourcc.isascii() or not fourcc.isprintable()):
+        raise ValueError('Profile fourcc must be exactly four printable ASCII characters')
+    fps = profile.get('fps')
+    if fps is not None and (isinstance(fps, bool) or not isinstance(fps, (int, float))
+                            or not np.isfinite(fps) or fps <= 0):
+        raise ValueError('Profile fps must be finite and positive')
     return profile
 
 
@@ -87,9 +95,19 @@ class PhysicalCamera:
         if not self.capture.isOpened():
             self.capture.release()
             raise ValueError('Cannot open source. Check device index or verify local stream playback; no URL is guessed.')
+        self.stream_requests = {}
+        if profile.get('fourcc') is not None:
+            value = cv2.VideoWriter_fourcc(*profile['fourcc'])
+            self.stream_requests['fourcc'] = dict(requested=profile['fourcc'],
+                setter_returned_success=bool(self.capture.set(cv2.CAP_PROP_FOURCC, value)))
         width, height = profile['image_size_px']
-        self.capture.set(cv2.CAP_PROP_FRAME_WIDTH, width)
-        self.capture.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
+        self.stream_requests['width'] = dict(requested=width,
+            setter_returned_success=bool(self.capture.set(cv2.CAP_PROP_FRAME_WIDTH, width)))
+        self.stream_requests['height'] = dict(requested=height,
+            setter_returned_success=bool(self.capture.set(cv2.CAP_PROP_FRAME_HEIGHT, height)))
+        if profile.get('fps') is not None:
+            self.stream_requests['fps'] = dict(requested=float(profile['fps']),
+                setter_returned_success=bool(self.capture.set(cv2.CAP_PROP_FPS, profile['fps'])))
         requested = dict(profile.get('controls', {}))
         if focus is not None:
             if not np.isfinite(focus):
@@ -122,15 +140,29 @@ class PhysicalCamera:
             value = float(self.capture.get(prop))
             controls[name] = value if np.isfinite(value) else None
         fps = float(self.capture.get(cv2.CAP_PROP_FPS))
+        fourcc_raw = float(self.capture.get(cv2.CAP_PROP_FOURCC))
+        fourcc = None
+        if np.isfinite(fourcc_raw) and fourcc_raw >= 0:
+            fourcc_number = int(round(fourcc_raw))
+            candidate = ''.join(chr((fourcc_number >> (8 * index)) & 0xff) for index in range(4))
+            fourcc = candidate if candidate.isprintable() else None
         warnings = [f'{key}: control setter returned failure; confirm settings through the driver/app'
                     for key, request in self.control_requests.items() if not request['setter_returned_success']]
+        warnings.extend(f'{key}: stream-mode setter returned failure; confirm the actual mode'
+                        for key, request in self.stream_requests.items() if not request['setter_returned_success'])
+        if self.profile.get('fourcc') and fourcc and fourcc != self.profile['fourcc']:
+            warnings.append(f'FOURCC readback {fourcc} differs from requested {self.profile["fourcc"]}; '
+                            'backend readback can describe the decoded transport, so verify the enumerated device mode')
+        if self.profile.get('fps') and np.isfinite(fps) and abs(fps - self.profile['fps']) > .5:
+            warnings.append(f'FPS readback {fps:g} differs from requested {self.profile["fps"]:g}')
         backend = self.capture.getBackendName()
         if autofocus_enabled(controls.get('autofocus'), backend):
             warnings.append('Autofocus reports enabled: lock it before calibration/use')
         return dict(source_kind=self.source_kind, backend=backend,
                     camera_identity_source='user_selected_profile; serial not independently verified',
-                    profile=self.profile, control_requests=self.control_requests, reported_controls=controls,
-                    reported_fps=fps if np.isfinite(fps) else None,
+                    profile=self.profile, stream_requests=self.stream_requests,
+                    control_requests=self.control_requests, reported_controls=controls,
+                    reported_fourcc=fourcc, reported_fps=fps if np.isfinite(fps) else None,
                     warnings=warnings,
                     note='Control readbacks depend on backend; zero may mean unsupported. Network buffering/exposure age cannot be established here. Source URL/credentials are not recorded.')
 
@@ -145,7 +177,7 @@ def validate_session_match(calibration, profile, camera_metadata=None):
     if calibration.get('distortion_model') != 'opencv_brown_conrady_5' or len(calibration.get('distortion_coefficients', [])) != 5:
         raise ValueError('Unsupported distortion model: require the declared OpenCV 5-coefficient pinhole fit')
     saved = calibration.get('device_profile', {})
-    for key in ('camera', 'device_label', 'model', 'image_size_px', 'stream_description'):
+    for key in ('camera', 'device_label', 'model', 'image_size_px', 'stream_description', 'fourcc', 'fps'):
         if saved.get(key) != profile.get(key):
             raise ValueError(f'Calibration/profile mismatch: {key}')
     if any(calibration.get(key) is not None for key in

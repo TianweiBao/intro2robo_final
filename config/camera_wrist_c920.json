@@ -4,7 +4,16 @@
   "device_label": "logitech_c920_wrist",
   "model": "Logitech C920 Pro HD",
   "image_size_px": [1280, 720],
-  "stream_description": "Raw BGR USB webcam stream, no software crop/zoom/mirror/undistortion",
-  "controls": {"autofocus": 0},
-  "note": "Requested capture mode, NOT calibration. Confirm actual device/index, sharp manual focus and driver control support. Change resolution before capture if needed; calibrate each mode independently. Serial identity is not verified by OpenCV."
+  "fourcc": "MJPG",
+  "fps": 30,
+  "stream_description": "1280x720 at 30 fps, MJPEG requested, raw decoded BGR with no software crop/mirror/rotation/undistortion",
+  "controls": {
+    "autofocus": 0,
+    "focus": 0,
+    "exposure": -6,
+    "auto_white_balance": 0,
+    "white_balance_temperature": 2534,
+    "zoom": 100
+  },
+  "note": "Dedicated wrist-camera profile. Windows DirectShow probe on source 2 decoded 1280x720 and reported manual focus mode (DirectShow autofocus readback 2), focus 0, exposure -6 and zoom 100. Auto white balance was enabled during the initial probe; this profile disables it and requests the observed 2534 temperature. Re-probe after applying this profile and preserve any setter/readback warnings. Serial identity is not verified by OpenCV. Reconfirm the same full field of view, focus, resolution, and controls after moving to Ubuntu."
 }

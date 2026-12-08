@@ -23,7 +23,8 @@ from pipette_sim.physical_camera import utc_now, write_json
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('capture_dir', type=Path)
+    parser.add_argument('capture_dirs', type=Path, nargs='+',
+                        help='one or more compatible capture directories; splits remain unchanged')
     parser.add_argument('--output-calibration', type=Path, required=True)
     parser.add_argument('--output-dir', type=Path, required=True, help='new report directory')
     parser.add_argument('--min-blur', type=float, default=50.)
@@ -35,7 +36,27 @@ def main():
         parser.error('Choose new calibration/report paths; existing data is preserved')
     if args.max_reprojection_rms_px <= 0:
         parser.error('Reprojection threshold must be positive')
-    manifest, definition, board, groups, observations = read_calibration_dataset(args.capture_dir, min_blur=args.min_blur)
+    datasets = [read_calibration_dataset(path, min_blur=args.min_blur) for path in args.capture_dirs]
+    manifest, definition, board = datasets[0][:3]
+    geometry_keys = ('dictionary', 'squares_x', 'squares_y', 'square_length_m', 'marker_length_m',
+                     'marker_ids', 'border_bits', 'chessboard_corners_m', 'marker_corners_m')
+    geometry = {key: definition.get(key) for key in geometry_keys}
+    for path, (other_manifest, other_definition, _, _, _) in zip(args.capture_dirs[1:], datasets[1:]):
+        if other_manifest['device_profile'] != manifest['device_profile']:
+            raise ValueError(f'Capture profile differs across datasets: {path}')
+        if {key: other_definition.get(key) for key in geometry_keys} != geometry:
+            raise ValueError(f'Board geometry differs across datasets: {path}')
+        first_controls = manifest['capture_metadata'].get('reported_controls', {})
+        other_controls = other_manifest['capture_metadata'].get('reported_controls', {})
+        for key in ('focus', 'zoom'):
+            if (first_controls.get(key) is not None and other_controls.get(key) is not None
+                    and abs(first_controls[key] - other_controls[key]) > .5):
+                raise ValueError(f'Camera {key} differs across datasets: {path}')
+    groups = {split: sum((dataset[3][split] for dataset in datasets), [])
+              for split in ('train', 'validation')}
+    observations = []
+    for path, dataset in zip(args.capture_dirs, datasets):
+        observations.extend(dict(capture_dir=str(path), **row) for row in dataset[4])
     if args.measured_square_mm is not None:
         definition = rescale_board_definition(definition,args.measured_square_mm)
         board = board_from_definition(definition)
@@ -46,8 +67,12 @@ def main():
         image_size_px=profile['image_size_px'], camera_matrix=matrix.tolist(), distortion_coefficients=distortion.tolist(),
         distortion_model='opencv_brown_conrady_5', device_profile=profile,
         capture_metadata=manifest['capture_metadata'], created_utc=utc_now(), opencv_version=cv2.__version__,
-        board_definition=definition, capture_manifest_sha256=hashlib.sha256((args.capture_dir/'manifest.json').read_bytes()).hexdigest(),
-        T_base_from_camera=None, provenance='ChArUco raw-image training fit, declared measured print pitch; independent held-out pixel review',
+        board_definition=definition,
+        capture_manifests=[dict(capture_dir=str(path),
+            sha256=hashlib.sha256((path/'manifest.json').read_bytes()).hexdigest()) for path in args.capture_dirs],
+        T_base_from_camera=None,
+        provenance=(f'ChArUco raw-image training fit across {len(args.capture_dirs)} compatible capture dataset(s), '
+                    'declared measured print pitch; independent held-out pixel review'),
         review=metrics, robot_motion_authorized=False,
         status='pixel_review_passed_needs_metric_validation' if metrics['passes_pixel_review'] else 'pixel_review_failed_do_not_use')
     if args.measured_square_mm is not None:

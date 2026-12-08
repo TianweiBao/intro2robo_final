@@ -24,6 +24,7 @@ from pipette_sim.physical_camera import (PhysicalCamera, autofocus_enabled, load
 from pipette_sim.physical_perception import observe_physical_frame
 from pipette_sim.transforms import make_transform_matrix
 from pipette_sim.vision_config import load_vision_config
+from scripts.preview_physical_vision import fitted_display_size
 
 
 class CalibrationTests(unittest.TestCase):
@@ -47,6 +48,11 @@ class CalibrationTests(unittest.TestCase):
         self.assertFalse(autofocus_enabled(0, 'DSHOW'))
         self.assertTrue(autofocus_enabled(1, 'MSMF'))
         self.assertFalse(autofocus_enabled(-1, 'MSMF'))
+
+    def test_pose_preview_display_size_preserves_complete_frame_aspect(self):
+        self.assertEqual(fitted_display_size(np.zeros((1080, 1920, 3), np.uint8)), (1280, 720))
+        self.assertEqual(fitted_display_size(np.zeros((1260, 1920, 3), np.uint8)), (1097, 720))
+        self.assertEqual(fitted_display_size(np.zeros((360, 640, 3), np.uint8)), (640, 360))
 
     def views(self, count, seed=0, noise=0.):
         rng = np.random.default_rng(seed)
@@ -306,6 +312,79 @@ class CalibrationTests(unittest.TestCase):
 
 
 class CameraAdapterTests(unittest.TestCase):
+    def test_capture_window_scales_complete_full_hd_frame(self):
+        from scripts.capture_camera_calibration import main as capture_main
+        camera = unittest.mock.Mock()
+        camera.read.return_value = (np.zeros((1080, 1920, 3), np.uint8), {'frame_number': 1})
+        camera.metadata.return_value = {
+            'backend': 'DSHOW',
+            'reported_controls': {'autofocus': -1., 'focus': -1., 'zoom': -1.},
+            'warnings': [],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)/'capture'
+            argv = ['capture_camera_calibration', '--profile', 'config/camera_side_innomaker_u20cam.json',
+                    '--source', '2', '--backend', 'dshow', '--measured-square-mm', '28.2',
+                    '--output-dir', str(output)]
+            with (patch('sys.argv', argv),
+                  patch('scripts.capture_camera_calibration.PhysicalCamera', return_value=camera),
+                  patch('scripts.capture_camera_calibration.cv2.namedWindow'),
+                  patch('scripts.capture_camera_calibration.cv2.resizeWindow') as resize,
+                  patch('scripts.capture_camera_calibration.cv2.imshow'),
+                  patch('scripts.capture_camera_calibration.cv2.waitKey', return_value=ord('q')),
+                  patch('scripts.capture_camera_calibration.cv2.destroyAllWindows')):
+                self.assertEqual(capture_main(), 0)
+            resize.assert_called_once_with('Physical camera calibration capture', 1280, 720)
+            self.assertTrue((output/'manifest.json').is_file())
+
+    def test_focus_assist_loads_board_and_exits_without_dataset(self):
+        from scripts.capture_camera_calibration import main as capture_main
+        camera = unittest.mock.Mock()
+        camera.read.return_value = (np.zeros((1080, 1920, 3), np.uint8), {'frame_number': 1})
+        camera.metadata.return_value = {
+            'backend': 'DSHOW',
+            'reported_controls': {'autofocus': -1., 'focus': -1., 'zoom': -1.},
+            'warnings': [],
+        }
+        argv = ['capture_camera_calibration', '--profile', 'config/camera_side_innomaker_u20cam.json',
+                '--source', '2', '--backend', 'dshow', '--focus-assist']
+        with (patch('sys.argv', argv),
+              patch('scripts.capture_camera_calibration.PhysicalCamera', return_value=camera),
+              patch('scripts.capture_camera_calibration.cv2.namedWindow'),
+              patch('scripts.capture_camera_calibration.cv2.resizeWindow'),
+              patch('scripts.capture_camera_calibration.cv2.imshow'),
+              patch('scripts.capture_camera_calibration.cv2.waitKey', return_value=ord('q')),
+              patch('scripts.capture_camera_calibration.cv2.destroyAllWindows')):
+            self.assertEqual(capture_main(), 0)
+        camera.close.assert_called_once()
+
+    def test_stream_mode_profile_validation_and_requests(self):
+        with tempfile.TemporaryDirectory() as directory:
+            profile_path = Path(directory)/'camera.json'
+            profile = copy.deepcopy(load_profile('config/camera_wrist_c920.json'))
+            profile.update(fourcc='MJPG', fps=30)
+            write_json(profile_path, profile)
+            loaded = load_profile(profile_path)
+            fake = unittest.mock.Mock()
+            fake.isOpened.return_value = True
+            fake.set.return_value = True
+            with patch('pipette_sim.physical_camera.cv2.VideoCapture', return_value=fake):
+                camera = PhysicalCamera(2, loaded, backend='dshow')
+                fake.set.assert_any_call(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*'MJPG'))
+                fake.set.assert_any_call(cv2.CAP_PROP_FPS, 30)
+                self.assertEqual(camera.stream_requests['fps']['requested'], 30.)
+                camera.close()
+            for invalid in ('MJPEG', '', 1234):
+                profile['fourcc'] = invalid
+                write_json(profile_path, profile)
+                with self.assertRaisesRegex(ValueError, 'fourcc'):
+                    load_profile(profile_path)
+            profile['fourcc'] = 'MJPG'
+            profile['fps'] = 0
+            write_json(profile_path, profile)
+            with self.assertRaisesRegex(ValueError, 'fps'):
+                load_profile(profile_path)
+
     def test_network_open_is_bounded_and_credentials_are_not_recorded(self):
         fake = unittest.mock.Mock()
         fake.isOpened.return_value = True

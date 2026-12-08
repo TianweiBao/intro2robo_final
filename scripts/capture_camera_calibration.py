@@ -1,7 +1,8 @@
-"""Capture ChArUco train/check images from a physical webcam or explicit stream.
+"""Focus a camera or capture ChArUco train/check images from a physical source.
 
 C: capture training view. V: capture independent validation view. Q/Esc: quit.
-No robot connection. --probe checks source decoding without a calibration session.
+No robot connection. --probe checks one frame. --focus-assist opens a live,
+read-only setup view without creating a calibration dataset.
 """
 from __future__ import annotations
 
@@ -32,13 +33,18 @@ def main():
     parser.add_argument('--min-corners', type=int, default=12)
     parser.add_argument('--min-blur', type=float, default=50.)
     parser.add_argument('--probe', action='store_true', help='read one frame and report actual size, without GUI or dataset')
+    parser.add_argument('--focus-assist', action='store_true',
+                        help='live full-frame and center-detail views with ChArUco/blur feedback; saves nothing')
     args = parser.parse_args()
     profile = load_profile(args.profile)
-    if not args.probe and (not args.output_dir or args.measured_square_mm is None):
+    if args.probe and args.focus_assist:
+        parser.error('--probe and --focus-assist are mutually exclusive')
+    collecting = not args.probe and not args.focus_assist
+    if collecting and (not args.output_dir or args.measured_square_mm is None):
         parser.error('Capture requires a new --output-dir and --measured-square-mm after checking print scale')
-    if args.output_dir and args.output_dir.exists() and not args.probe:
+    if args.output_dir and args.output_dir.exists() and collecting:
         parser.error('Choose a new capture directory; existing calibration data is preserved')
-    definition, _ = load_board(args.board)
+    definition, board = load_board(args.board)
     if args.measured_square_mm is not None:
         if not np.isfinite(args.measured_square_mm) or args.measured_square_mm <= 0:
             parser.error('Measured square pitch must be finite and positive')
@@ -53,7 +59,45 @@ def main():
             print('Camera setting:', warning)
         if args.probe:
             print('Decoded BGR frame:', list(bgr.shape[1::-1]), '|', profile['device_label'], '|', camera.metadata()['backend'])
+            print('Reported stream:', {'fourcc': metadata['reported_fourcc'], 'fps': metadata['reported_fps']})
+            print('Reported controls:', metadata['reported_controls'])
             print('Device identity is user-declared. A decoded frame does not prove network exposure freshness.')
+            return 0
+        if args.focus_assist:
+            full_window = 'Camera focus assist - full frame'
+            detail_window = 'Camera focus assist - center 50 percent'
+            cv2.namedWindow(full_window, cv2.WINDOW_NORMAL)
+            cv2.namedWindow(detail_window, cv2.WINDOW_NORMAL)
+            cv2.resizeWindow(full_window, 960, 540)
+            cv2.resizeWindow(detail_window, 960, 540)
+            print('Focus assist saves nothing. Put the stationary board at working distance, rotate the physical lens slowly, and press Q/Esc when sharp.')
+            while True:
+                observation = board_observation(bgr, board, min_corners=args.min_corners, min_blur=args.min_blur)
+                view = bgr.copy()
+                if observation['corner_count']:
+                    cv2.aruco.drawDetectedCornersCharuco(view,
+                        np.asarray(observation['corners_px'], np.float32).reshape(-1, 1, 2),
+                        np.asarray(observation['charuco_ids'], np.int32).reshape(-1, 1))
+                color = (0, 220, 0) if observation['valid'] else (0, 180, 255)
+                label = (f'{observation["reason"]} | corners {observation["corner_count"]}/24 | '
+                         f'blur {observation["blur_score"]:.0f} (need >= {args.min_blur:.0f})')
+                cv2.putText(view, label, (12, 30), cv2.FONT_HERSHEY_SIMPLEX, .7, color, 2)
+                cv2.putText(view, 'Board stationary, fill 50-70% of frame; rotate lens slowly; Q quits',
+                            (12, 60), cv2.FONT_HERSHEY_SIMPLEX, .6, color, 2)
+                height, width = bgr.shape[:2]
+                center = bgr[height//4:3*height//4, width//4:3*width//4]
+                detail = cv2.resize(center, (width, height), interpolation=cv2.INTER_NEAREST)
+                cv2.putText(detail, '2x center detail - judge printed edges here', (12, 30),
+                            cv2.FONT_HERSHEY_SIMPLEX, .7, (0, 220, 255), 2)
+                cv2.imshow(full_window, view)
+                cv2.imshow(detail_window, detail)
+                key = cv2.waitKey(1) & 0xff
+                if key in (ord('q'), 27):
+                    break
+                if (cv2.getWindowProperty(full_window, cv2.WND_PROP_VISIBLE) < 1
+                        or cv2.getWindowProperty(detail_window, cv2.WND_PROP_VISIBLE) < 1):
+                    break
+                bgr, stamp = camera.read()
             return 0
         args.output_dir.mkdir(parents=True, exist_ok=False)
         (args.output_dir/'images').mkdir()
@@ -63,22 +107,45 @@ def main():
             created_utc=utc_now(), device_profile=profile, capture_metadata=camera.metadata(),
             board_definition_sha256=hashlib.sha256((args.output_dir/'board_definition.json').read_bytes()).hexdigest(), images=[])
         write_json(args.output_dir/'manifest.json', manifest)
+        capture_window = 'Physical camera calibration capture'
+        cv2.namedWindow(capture_window, cv2.WINDOW_NORMAL)
+        cv2.resizeWindow(capture_window, 1280, 720)
         print('C: training | V: independent validation | Q/Esc: finish. Move/tilt board across image, vary distance.')
+        print(f'Display is a scaled view of the complete {profile["image_size_px"][0]}x{profile["image_size_px"][1]} frame; saved PNGs remain full resolution.')
         while True:
             observation = board_observation(bgr, board, min_corners=args.min_corners, min_blur=args.min_blur)
             view = bgr.copy()
+            height, width = view.shape[:2]
+            for fraction in (1/3, 2/3):
+                cv2.line(view, (round(width*fraction), 0), (round(width*fraction), height), (90, 90, 90), 1)
+                cv2.line(view, (0, round(height*fraction)), (width, round(height*fraction)), (90, 90, 90), 1)
             if observation['corner_count']:
                 cv2.aruco.drawDetectedCornersCharuco(view, np.asarray(observation['corners_px'], np.float32).reshape(-1, 1, 2),
                     np.asarray(observation['charuco_ids'], np.int32).reshape(-1, 1))
             counts = {split: sum(row['split'] == split for row in manifest['images']) for split in ('train', 'validation')}
+            covered_cells = set()
+            for row in manifest['images']:
+                center = row['observation'].get('center_fraction_xy')
+                if center:
+                    covered_cells.add((min(2, int(center[0]*3)), min(2, int(center[1]*3))))
             label = f'{profile["camera"]} {observation["reason"]} | corners {observation["corner_count"]} blur {observation["blur_score"]:.0f} | train {counts["train"]} check {counts["validation"]}'
             cv2.putText(view, label, (12, 26), cv2.FONT_HERSHEY_SIMPLEX, .55, (0, 220, 255), 2)
-            cv2.putText(view, 'C train | V check | Q quit | Confirm sharp LOCKED focus; no robot motion', (12, 51), cv2.FONT_HERSHEY_SIMPLEX, .5, (0, 220, 255), 1)
-            cv2.imshow('Physical camera calibration capture', view)
+            if observation['center_fraction_xy']:
+                center = observation['center_fraction_xy']
+                span = observation['span_fraction_xy']
+                geometry = (f'center {center[0]:.2f},{center[1]:.2f} | span {span[0]:.2f},{span[1]:.2f} '
+                            f'| covered grid cells {len(covered_cells)}/9')
+            else:
+                geometry = f'center/span unavailable | covered grid cells {len(covered_cells)}/9'
+            cv2.putText(view, geometry, (12, 51), cv2.FONT_HERSHEY_SIMPLEX, .5, (0, 220, 255), 1)
+            cv2.putText(view, 'C train | V check | Q quit | Fill all 9 grid cells; include span >=0.40 views',
+                        (12, 75), cv2.FONT_HERSHEY_SIMPLEX, .5, (0, 220, 255), 1)
+            cv2.rectangle(view, (0, 0), (width-1, height-1), (0, 220, 255), 3)
+            cv2.imshow(capture_window, view)
             key = cv2.waitKey(1) & 0xff
-            if key in (ord('q'), 27) or cv2.getWindowProperty('Physical camera calibration capture', cv2.WND_PROP_VISIBLE) < 1:
+            if key in (ord('q'), ord('Q'), 27) or cv2.getWindowProperty(capture_window, cv2.WND_PROP_VISIBLE) < 1:
                 break
-            if key in (ord('c'), ord('v')):
+            if key in (ord('c'), ord('C'), ord('v'), ord('V')):
                 if not observation['valid']:
                     print('Not saved:', observation['reason'])
                 else:
@@ -90,7 +157,7 @@ def main():
                     else:
                         if not cv2.imwrite(str(args.output_dir/relative), bgr):
                             raise ValueError('Failed to save raw calibration image')
-                        manifest['images'].append(dict(image=relative, split='train' if key == ord('c') else 'validation',
+                        manifest['images'].append(dict(image=relative, split='train' if key in (ord('c'), ord('C')) else 'validation',
                             sha256=hashlib.sha256((args.output_dir/relative).read_bytes()).hexdigest(), pixel_sha256=pixel_digest,
                             timestamp=stamp, observation=observation, camera_metadata=camera.metadata()))
                         manifest['capture_metadata'] = camera.metadata()

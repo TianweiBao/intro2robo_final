@@ -1,0 +1,136 @@
+ROBOT HARDWARE INTEGRATION PLAN
+===============================
+
+Goal
+----
+Move the existing simulation workflow onto the physical robot safely. Begin in
+read-only shadow mode, validate every coordinate transform, and introduce real
+motion incrementally. Do not send simulation trajectories directly to the robot.
+
+
+1. COMPLETE THE PHYSICAL TRANSFORM CHAIN
+----------------------------------------
+
+Measure and validate these transforms:
+
+- T_base_from_side_camera
+- T_flange_from_wrist_camera
+- T_flange_from_tcp
+
+Store the measured transforms, calibration status, and provenance in:
+
+  config/physical_calibration.json
+
+Validate them using held-out robot poses and independently measured physical
+targets. The side-camera intrinsic calibration has passed pixel review, but
+camera-to-base, wrist hand-eye, TCP, and metric targeting accuracy must be
+validated before robot motion uses camera observations.
+
+
+2. SEPARATE SIMULATION LOGIC FROM HARDWARE INTERFACES
+-----------------------------------------------------
+
+Refactor the workflow around three backend interfaces:
+
+  RobotBackend
+    read_joint_positions()
+    read_flange_pose()
+    execute_trajectory()
+    hold()
+    emergency_stop()
+
+  CameraBackend
+    capture_side()
+    capture_wrist()
+    frame_timestamp()
+
+  PipetteActuator
+    prepare(volume)
+    aspirate()
+    blowout()
+    reset()
+    stop()
+
+Keep the current MuJoCo implementations for regression testing and add physical
+implementations for the Kinova robot, real cameras, and pipette motor. Perception
+and planning should use these interfaces without knowing which backend is active.
+
+
+3. BUILD HARDWARE SHADOW MODE
+-----------------------------
+
+Create a hardware command that connects to the real devices but never commands
+robot motion. It should:
+
+- Read real joint positions and calculate robot forward kinematics.
+- Capture timestamped side- and wrist-camera images.
+- Estimate rack, dish, and requested tube targets in the robot base frame.
+- Plan the WORK and hover trajectories.
+- Check calibration status, frame age, joint ordering, joint limits, workspace
+  limits, collision clearance, and trajectory timing.
+- Save the proposed trajectory, images, transforms, and a readable report.
+- Clearly report whether the plan is accepted or rejected.
+
+Shadow mode is the first end-to-end test of the physical coordinate system. It
+must not offer an automatic path from a failed preflight to motion execution.
+
+
+4. FINALIZE THE PIPETTE MOTOR PROTOCOL
+--------------------------------------
+
+Replace the current single press/release serial command with explicit operations:
+
+  PREPARE <volume>
+  ASPIRATE
+  BLOWOUT
+  RESET
+  STOP
+  STATUS
+
+Every command should return an acknowledgement, current state, and a clear error
+or timeout response. If position or encoder feedback is available, verify the
+requested endpoint before reporting success. A communication failure must leave
+the motor stopped and cause the robot supervisor to hold or stop safely.
+
+Test the motor independently from the robot before connecting it to the complete
+transfer state machine.
+
+
+5. INTRODUCE PHYSICAL MOTION IN GATED STAGES
+--------------------------------------------
+
+Use a separate conservative hardware motion configuration. Do not reuse the
+simulation's 1.5x speed multiplier. Keep an operator at the emergency stop.
+
+Bring-up order:
+
+1. Verify read-only telemetry, joint signs/order, units, and forward kinematics.
+2. Command a small free-space joint motion at low speed.
+3. Move to a fixed elevated safe pose with no labware in the workspace.
+4. Execute a vision-planned WORK pose with no rack beneath the tool.
+5. Hover 60-100 mm above the physical rack and measure targeting error.
+6. Repeat hover trials at several rack positions and orientations.
+7. Perform color alignment while remaining above the tubes.
+8. Test shallow insertion with an empty, dry setup.
+9. Test water aspiration and dispensing under direct supervision.
+10. Run the complete autonomous sequence only after all earlier gates pass.
+
+At every stage, stop or hold on:
+
+- Operator stop or emergency stop
+- Stale or missing camera frames
+- Missing, mismatched, or unvalidated calibration
+- Invalid or unstable rack/dish detection
+- Unexpected robot mode or joint state
+- Excessive trajectory tracking error
+- Workspace, joint-limit, or collision-check failure
+- Pipette serial timeout or motor error
+
+
+NEXT IMPLEMENTATION MILESTONE
+-----------------------------
+
+Extract a backend-neutral supervisor and implement real-hardware shadow mode.
+In parallel with that software work, complete and validate the three physical
+transforms. After both are complete, progress from shadow mode to elevated WORK
+motion, then hover alignment, dry insertion, and finally liquid transfer.

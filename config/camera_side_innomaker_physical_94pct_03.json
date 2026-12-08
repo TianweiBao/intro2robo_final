@@ -1,0 +1,780 @@
+{
+  "schema_version": 1,
+  "scope": "physical_intrinsics",
+  "camera": "side",
+  "image_size_px": [
+    1920,
+    1080
+  ],
+  "camera_matrix": [
+    [
+      1211.5388682912637,
+      0.0,
+      918.5924569246936
+    ],
+    [
+      0.0,
+      1201.5292446995538,
+      561.9980518295479
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "distortion_coefficients": [
+    -0.46647944254855017,
+    0.2609401412833228,
+    0.002860969495619828,
+    0.0025819335386935032,
+    -0.0767717641925113
+  ],
+  "distortion_model": "opencv_brown_conrady_5",
+  "device_profile": {
+    "schema_version": 1,
+    "camera": "side",
+    "device_label": "innomaker_u20cam_1080p_s1_side",
+    "model": "InnoMaker U20CAM-1080P-S1",
+    "image_size_px": [
+      1920,
+      1080
+    ],
+    "fourcc": "MJPG",
+    "fps": 30,
+    "stream_description": "1920x1080 at 30 fps, MJPEG requested, no software crop/zoom/mirror/rotation/undistortion",
+    "controls": {
+      "auto_white_balance": 0,
+      "white_balance_temperature": 4600,
+      "exposure": -6
+    },
+    "note": "Dedicated side-camera profile. Windows DirectShow device enumeration identified Innomaker-U20CAM-1080p-S1 and advertised MJPEG 1920x1080 at 30 fps. OpenCV DirectShow decoded a 1920x1080 frame at 30 fps but reported FOURCC YUY2 after MJPG was requested; preserve that warning because backend FOURCC readback is not sufficient proof of USB transport. UVC focus/autofocus controls report unsupported; focus the threaded lens physically, secure it, and require a blur score of at least 50 before capture. Reconfirm the physical lens, sharpness, resolution, field of view, exposure, white balance, and held-out ChArUco error after moving to Ubuntu. Never reuse a C920 intrinsic calibration for this camera."
+  },
+  "capture_metadata": {
+    "source_kind": "webcam_index",
+    "backend": "DSHOW",
+    "camera_identity_source": "user_selected_profile; serial not independently verified",
+    "profile": {
+      "schema_version": 1,
+      "camera": "side",
+      "device_label": "innomaker_u20cam_1080p_s1_side",
+      "model": "InnoMaker U20CAM-1080P-S1",
+      "image_size_px": [
+        1920,
+        1080
+      ],
+      "fourcc": "MJPG",
+      "fps": 30,
+      "stream_description": "1920x1080 at 30 fps, MJPEG requested, no software crop/zoom/mirror/rotation/undistortion",
+      "controls": {
+        "auto_white_balance": 0,
+        "white_balance_temperature": 4600,
+        "exposure": -6
+      },
+      "note": "Dedicated side-camera profile. Windows DirectShow device enumeration identified Innomaker-U20CAM-1080p-S1 and advertised MJPEG 1920x1080 at 30 fps. OpenCV DirectShow decoded a 1920x1080 frame at 30 fps but reported FOURCC YUY2 after MJPG was requested; preserve that warning because backend FOURCC readback is not sufficient proof of USB transport. UVC focus/autofocus controls report unsupported; focus the threaded lens physically, secure it, and require a blur score of at least 50 before capture. Reconfirm the physical lens, sharpness, resolution, field of view, exposure, white balance, and held-out ChArUco error after moving to Ubuntu. Never reuse a C920 intrinsic calibration for this camera."
+    },
+    "stream_requests": {
+      "fourcc": {
+        "requested": "MJPG",
+        "setter_returned_success": true
+      },
+      "width": {
+        "requested": 1920,
+        "setter_returned_success": true
+      },
+      "height": {
+        "requested": 1080,
+        "setter_returned_success": true
+      },
+      "fps": {
+        "requested": 30.0,
+        "setter_returned_success": true
+      }
+    },
+    "control_requests": {
+      "auto_white_balance": {
+        "requested": 0.0,
+        "setter_returned_success": true
+      },
+      "white_balance_temperature": {
+        "requested": 4600.0,
+        "setter_returned_success": true
+      },
+      "exposure": {
+        "requested": -6.0,
+        "setter_returned_success": true
+      }
+    },
+    "reported_controls": {
+      "autofocus": -1.0,
+      "focus": -1.0,
+      "exposure": -6.0,
+      "auto_exposure": -1.0,
+      "auto_white_balance": 0.0,
+      "white_balance_temperature": 4600.0,
+      "zoom": -1.0
+    },
+    "reported_fourcc": "YUY2",
+    "reported_fps": 30.00003000003,
+    "warnings": [
+      "FOURCC readback YUY2 differs from requested MJPG; backend readback can describe the decoded transport, so verify the enumerated device mode"
+    ],
+    "note": "Control readbacks depend on backend; zero may mean unsupported. Network buffering/exposure age cannot be established here. Source URL/credentials are not recorded."
+  },
+  "created_utc": "2026-12-08T06:12:45.894225+00:00",
+  "opencv_version": "5.0.0",
+  "board_definition": {
+    "schema_version": 1,
+    "purpose": "physical_camera_intrinsics_calibration_board",
+    "units": "meters",
+    "dictionary": "DICT_4X4_50",
+    "squares_x": 5,
+    "squares_y": 7,
+    "square_length_m": 0.0282,
+    "marker_length_m": 0.02068,
+    "marker_ids": [
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34
+    ],
+    "border_bits": 1,
+    "legacy_pattern": false,
+    "pattern_size_m": [
+      0.14100000000000001,
+      0.1974
+    ],
+    "white_surround_min_m": 0.01,
+    "raster_pixels_per_mm": 20,
+    "opencv_version": "5.0.0",
+    "board_axes": "Origin at top-left patterned corner; +X right and +Y down on the print. All supplied board points have Z=0; use OpenCV point ordering.",
+    "chessboard_corners_m": [
+      [
+        0.028199999369680883,
+        0.028199999369680883,
+        0.0
+      ],
+      [
+        0.056399998739361766,
+        0.028199999369680883,
+        0.0
+      ],
+      [
+        0.08459999635815621,
+        0.028199999369680883,
+        0.0
+      ],
+      [
+        0.11279999747872353,
+        0.028199999369680883,
+        0.0
+      ],
+      [
+        0.028199999369680883,
+        0.056399998739361766,
+        0.0
+      ],
+      [
+        0.056399998739361766,
+        0.056399998739361766,
+        0.0
+      ],
+      [
+        0.08459999635815621,
+        0.056399998739361766,
+        0.0
+      ],
+      [
+        0.11279999747872353,
+        0.056399998739361766,
+        0.0
+      ],
+      [
+        0.028199999369680883,
+        0.08459999635815621,
+        0.0
+      ],
+      [
+        0.056399998739361766,
+        0.08459999635815621,
+        0.0
+      ],
+      [
+        0.08459999635815621,
+        0.08459999635815621,
+        0.0
+      ],
+      [
+        0.11279999747872353,
+        0.08459999635815621,
+        0.0
+      ],
+      [
+        0.028199999369680883,
+        0.11279999747872353,
+        0.0
+      ],
+      [
+        0.056399998739361766,
+        0.11279999747872353,
+        0.0
+      ],
+      [
+        0.08459999635815621,
+        0.11279999747872353,
+        0.0
+      ],
+      [
+        0.11279999747872353,
+        0.11279999747872353,
+        0.0
+      ],
+      [
+        0.028199999369680883,
+        0.14099999159574508,
+        0.0
+      ],
+      [
+        0.056399998739361766,
+        0.14099999159574508,
+        0.0
+      ],
+      [
+        0.08459999635815621,
+        0.14099999159574508,
+        0.0
+      ],
+      [
+        0.11279999747872353,
+        0.14099999159574508,
+        0.0
+      ],
+      [
+        0.028199999369680883,
+        0.16919999271631242,
+        0.0
+      ],
+      [
+        0.056399998739361766,
+        0.16919999271631242,
+        0.0
+      ],
+      [
+        0.08459999635815621,
+        0.16919999271631242,
+        0.0
+      ],
+      [
+        0.11279999747872353,
+        0.16919999271631242,
+        0.0
+      ]
+    ],
+    "marker_corners_m": [
+      [
+        [
+          0.03195999823510647,
+          0.0037599997408688073,
+          0.0
+        ],
+        [
+          0.05263999812304974,
+          0.0037599997408688073,
+          0.0
+        ],
+        [
+          0.05263999812304974,
+          0.024440000504255297,
+          0.0
+        ],
+        [
+          0.03195999823510647,
+          0.024440000504255297,
+          0.0
+        ]
+      ],
+      [
+        [
+          0.08835999697446824,
+          0.0037599997408688073,
+          0.0
+        ],
+        [
+          0.1090399968624115,
+          0.0037599997408688073,
+          0.0
+        ],
+        [
+          0.1090399968624115,
+          0.024440000504255297,
+          0.0
+        ],
+        [
+          0.08835999697446824,
+          0.024440000504255297,
+          0.0
+        ]
+      ],
+      [
+        [
+          0.0037599997408688073,
+          0.03195999823510647,
+          0.0
+        ],
+        [
+          0.024440000504255297,
+          0.03195999823510647,
+          0.0
+        ],
+        [
+          0.024440000504255297,
+          0.05263999812304974,
+          0.0
+        ],
+        [
+          0.0037599997408688073,
+          0.05263999812304974,
+          0.0
+        ]
+      ],
+      [
+        [
+          0.060159995853900916,
+          0.03195999823510647,
+          0.0
+        ],
+        [
+          0.08083999574184418,
+          0.03195999823510647,
+          0.0
+        ],
+        [
+          0.08083999574184418,
+          0.05263999812304974,
+          0.0
+        ],
+        [
+          0.060159995853900916,
+          0.05263999812304974,
+          0.0
+        ]
+      ],
+      [
+        [
+          0.11655999809503556,
+          0.03195999823510647,
+          0.0
+        ],
+        [
+          0.13723999798297884,
+          0.03195999823510647,
+          0.0
+        ],
+        [
+          0.13723999798297884,
+          0.05263999812304974,
+          0.0
+        ],
+        [
+          0.11655999809503556,
+          0.05263999812304974,
+          0.0
+        ]
+      ],
+      [
+        [
+          0.03195999823510647,
+          0.060159995853900916,
+          0.0
+        ],
+        [
+          0.05263999812304974,
+          0.060159995853900916,
+          0.0
+        ],
+        [
+          0.05263999812304974,
+          0.08083999574184418,
+          0.0
+        ],
+        [
+          0.03195999823510647,
+          0.08083999574184418,
+          0.0
+        ]
+      ],
+      [
+        [
+          0.08835999697446824,
+          0.060159995853900916,
+          0.0
+        ],
+        [
+          0.1090399968624115,
+          0.060159995853900916,
+          0.0
+        ],
+        [
+          0.1090399968624115,
+          0.08083999574184418,
+          0.0
+        ],
+        [
+          0.08835999697446824,
+          0.08083999574184418,
+          0.0
+        ]
+      ],
+      [
+        [
+          0.0037599997408688073,
+          0.08835999697446824,
+          0.0
+        ],
+        [
+          0.024440000504255297,
+          0.08835999697446824,
+          0.0
+        ],
+        [
+          0.024440000504255297,
+          0.1090399968624115,
+          0.0
+        ],
+        [
+          0.0037599997408688073,
+          0.1090399968624115,
+          0.0
+        ]
+      ],
+      [
+        [
+          0.060159995853900916,
+          0.08835999697446824,
+          0.0
+        ],
+        [
+          0.08083999574184418,
+          0.08835999697446824,
+          0.0
+        ],
+        [
+          0.08083999574184418,
+          0.1090399968624115,
+          0.0
+        ],
+        [
+          0.060159995853900916,
+          0.1090399968624115,
+          0.0
+        ]
+      ],
+      [
+        [
+          0.11655999809503556,
+          0.08835999697446824,
+          0.0
+        ],
+        [
+          0.13723999798297884,
+          0.08835999697446824,
+          0.0
+        ],
+        [
+          0.13723999798297884,
+          0.1090399968624115,
+          0.0
+        ],
+        [
+          0.11655999809503556,
+          0.1090399968624115,
+          0.0
+        ]
+      ],
+      [
+        [
+          0.03195999823510647,
+          0.11655999809503556,
+          0.0
+        ],
+        [
+          0.05263999812304974,
+          0.11655999809503556,
+          0.0
+        ],
+        [
+          0.05263999812304974,
+          0.13723999798297884,
+          0.0
+        ],
+        [
+          0.03195999823510647,
+          0.13723999798297884,
+          0.0
+        ]
+      ],
+      [
+        [
+          0.08835999697446824,
+          0.11655999809503556,
+          0.0
+        ],
+        [
+          0.1090399968624115,
+          0.11655999809503556,
+          0.0
+        ],
+        [
+          0.1090399968624115,
+          0.13723999798297884,
+          0.0
+        ],
+        [
+          0.08835999697446824,
+          0.13723999798297884,
+          0.0
+        ]
+      ],
+      [
+        [
+          0.0037599997408688073,
+          0.14475998520851135,
+          0.0
+        ],
+        [
+          0.024440000504255297,
+          0.14475998520851135,
+          0.0
+        ],
+        [
+          0.024440000504255297,
+          0.16543998509645463,
+          0.0
+        ],
+        [
+          0.0037599997408688073,
+          0.16543998509645463,
+          0.0
+        ]
+      ],
+      [
+        [
+          0.060159995853900916,
+          0.14475998520851135,
+          0.0
+        ],
+        [
+          0.08083999574184418,
+          0.14475998520851135,
+          0.0
+        ],
+        [
+          0.08083999574184418,
+          0.16543998509645463,
+          0.0
+        ],
+        [
+          0.060159995853900916,
+          0.16543998509645463,
+          0.0
+        ]
+      ],
+      [
+        [
+          0.11655999809503556,
+          0.14475998520851135,
+          0.0
+        ],
+        [
+          0.13723999798297884,
+          0.14475998520851135,
+          0.0
+        ],
+        [
+          0.13723999798297884,
+          0.16543998509645463,
+          0.0
+        ],
+        [
+          0.11655999809503556,
+          0.16543998509645463,
+          0.0
+        ]
+      ],
+      [
+        [
+          0.03195999823510647,
+          0.1729599863290787,
+          0.0
+        ],
+        [
+          0.05263999812304974,
+          0.1729599863290787,
+          0.0
+        ],
+        [
+          0.05263999812304974,
+          0.19363998621702194,
+          0.0
+        ],
+        [
+          0.03195999823510647,
+          0.19363998621702194,
+          0.0
+        ]
+      ],
+      [
+        [
+          0.08835999697446824,
+          0.1729599863290787,
+          0.0
+        ],
+        [
+          0.1090399968624115,
+          0.1729599863290787,
+          0.0
+        ],
+        [
+          0.1090399968624115,
+          0.19363998621702194,
+          0.0
+        ],
+        [
+          0.08835999697446824,
+          0.19363998621702194,
+          0.0
+        ]
+      ]
+    ],
+    "physical_status": "Unmeasured print: confirm square pitch in X/Y and board flatness before calibration; no camera is calibrated by this file.",
+    "references": [
+      "https://docs.opencv.org/4.x/da/d13/tutorial_aruco_calibration.html",
+      "https://docs.opencv.org/4.x/df/d4a/tutorial_charuco_detection.html"
+    ],
+    "sha256": {
+      "charuco_us_letter.svg": "4ee5cc67718a601999c9c13d91a005c1d8594fa78dfb222445913b10aa41c9cf",
+      "charuco_a4.svg": "46f56a10740f019be6a66e6dd5b874402cac77ea4266e0cef592bb1a9bbe86f6",
+      "charuco_board.png": "aead75930cd3745a7cc3c17b8ce58a82673f6507ebd3da07d2ba13f66a8aade2"
+    },
+    "physical_measurement": {
+      "square_pitch_mm": 28.2,
+      "source": "user-reported measured print; uniform X/Y scale required, not independently verified",
+      "recorded_utc": "2026-12-08T05:47:03.522783+00:00"
+    }
+  },
+  "capture_manifest_sha256": "b8f901877ea7a0c62531e0e00131e397fca436e5f2fd9be815151897c56d112a",
+  "T_base_from_camera": null,
+  "provenance": "ChArUco raw-image training fit, declared measured print pitch; independent held-out pixel review",
+  "review": {
+    "training_reprojection_rms_px": 0.40369996097734123,
+    "heldout_reprojection_rms_px": 0.37939720194104637,
+    "training_view_rmse_px": [
+      0.3931686587890819,
+      0.3312157910789139,
+      0.40931247865731324,
+      0.3957123953941236,
+      0.3854825862487822,
+      0.43090335082568765,
+      0.4251631411710027,
+      0.41361506354128036,
+      0.45120071046455146,
+      0.3668076530516755,
+      0.3861779653964915,
+      0.3753111360076116,
+      0.3969914440048949,
+      0.3673091121616316,
+      0.336475490132402,
+      0.3225369884518628,
+      0.2822009953465352,
+      0.34719172485861227,
+      0.4020668158954527,
+      0.4214151206167308,
+      0.4597649034831441,
+      0.42212518807286975,
+      0.3271888931347004,
+      0.4596464018268869,
+      0.42492159088952913,
+      0.40692776259648195,
+      0.3743636586114126,
+      0.3645727548986931,
+      0.31059952398936425,
+      0.45464028674789453,
+      0.4605720240112562,
+      0.32281694823879187,
+      0.3335441568999368,
+      0.38615742692287736,
+      0.3291774403881288,
+      0.8266613659823348,
+      0.32901948949919807,
+      0.39342327264404753,
+      0.3433553906327921,
+      0.34450312245007586,
+      0.369167898479761,
+      0.35725182730828403,
+      0.5204794150275991
+    ],
+    "validation_view_rmse_px": [
+      0.40332543884484917,
+      0.3694828554770171,
+      0.38384917462357165,
+      0.4245796146501083,
+      0.3570875222928614,
+      0.4000163153156915,
+      0.407932086949334,
+      0.3941109414264741,
+      0.38369398074530575,
+      0.37313047212923817,
+      0.32740242418182897,
+      0.3118876472713489
+    ],
+    "std_intrinsics": [
+      7.114118869762592,
+      7.469626253790474,
+      4.990581229276774,
+      5.368886693265386,
+      0.005706265850901803,
+      0.007936620911631637,
+      0.0009442106145550801,
+      0.0006806917971216987,
+      0.004156642048072186,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_views": 43,
+    "validation_views": 12,
+    "center_span_fraction_xy": [
+      0.616586407025655,
+      0.6587770956533926
+    ],
+    "board_normal_span_xy": [
+      0.7624043403386287,
+      0.6043591200030424
+    ],
+    "max_reprojection_rms_px": 0.5,
+    "passes_pixel_review": true,
+    "metric_accuracy_validated": false,
+    "note": "Held-out poses fit their own extrinsics with fixed K/D. Pixel residuals do not validate metric scale or distance."
+  },
+  "robot_motion_authorized": false,
+  "status": "pixel_review_passed_needs_metric_validation"
+}

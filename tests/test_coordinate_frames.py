@@ -41,15 +41,14 @@ class CoordinateFrameTests(unittest.TestCase):
         back = graph.resolve(to_frame="tube_1", from_frame="base")
         np.testing.assert_allclose((back @ result).matrix, np.eye(4), atol=1e-12)
 
-    def test_missing_physical_calibration_is_unavailable_not_identity(self):
+    def test_partial_physical_calibration_loads_only_measured_transform(self):
         graph = FrameGraph()
         missing = add_physical_calibration(graph)
-        self.assertEqual(set(missing), {"T_base_from_side_camera", "T_flange_from_tcp", "T_flange_from_wrist_camera"})
-        self.assertEqual(graph.to_dict(), {})
+        self.assertEqual(set(missing), {"T_flange_from_tcp", "T_flange_from_wrist_camera"})
+        self.assertIsNotNone(graph.resolve(to_frame="base", from_frame="side_camera"))
         add_rack_openings(graph)
         add_labware_estimates(graph, self.prediction(), camera_frame="side_camera")
-        with self.assertRaises(KeyError):
-            graph.resolve(to_frame="base", from_frame="rack")
+        self.assertIsNotNone(graph.resolve(to_frame="base", from_frame="rack"))
 
     def test_unknown_frame_and_ambiguous_alternate_path_are_rejected(self):
         graph = FrameGraph()

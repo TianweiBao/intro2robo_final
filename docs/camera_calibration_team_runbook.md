@@ -4,7 +4,8 @@ Follow this runbook from the project root. Do not reuse an existing capture, rep
 
 This runbook uses:
 
-- Logitech C920 at 1280 x 720 through Windows DirectShow.
+- InnoMaker U20CAM-1080P-S1 side camera at 1920 x 1080, 30 fps, through Windows DirectShow.
+- Logitech C920 wrist camera at 1280 x 720 through Windows DirectShow.
 - Current physical print batch: both nominal 50 mm scale bars measure 47 mm.
 - Measured ChArUco square pitch: 28.2 mm.
 - Measured rack/dish ArUco black square: 28.2 mm.
@@ -31,12 +32,12 @@ Use a new run number whenever the listed output paths already exist.
 ```powershell
 $BACKEND = "dshow"
 $SIDE_CAMERA_INDEX = 2
-$SIDE_PROFILE = "config/camera_side_c920.json"
+$SIDE_PROFILE = "config/camera_side_innomaker_u20cam.json"
 $CHARUCO_SQUARE_MM = 28.2
-$ARUCO_RUN = "02"
-$ARUCO_CAPTURE = "data/calibration/side_c920_session_94pct_$ARUCO_RUN"
-$SIDE_CALIBRATION = "config/camera_side_c920_physical_94pct_$ARUCO_RUN.json"
-$ARUCO_REPORT = "outputs/calibration_side_c920_94pct_$ARUCO_RUN"
+$ARUCO_RUN = "03"
+$ARUCO_CAPTURE = "data/calibration/side_innomaker_session_94pct_$ARUCO_RUN"
+$SIDE_CALIBRATION = "config/camera_side_innomaker_physical_94pct_$ARUCO_RUN.json"
+$ARUCO_REPORT = "outputs/calibration_side_innomaker_94pct_$ARUCO_RUN"
 ```
 
 Current DirectShow device order on the lab computer:
@@ -45,7 +46,7 @@ Current DirectShow device order on the lab computer:
 |---:|---|
 | 0 | Sharing Camera virtual device |
 | 1 | Integrated computer camera |
-| 2 | Logitech C920 |
+| 2 | Innomaker-U20CAM-1080p-S1 |
 
 Device indices can change after reconnection. Always confirm the physical lens before collecting a new dataset.
 
@@ -69,7 +70,7 @@ Pass condition for the current batch:
 
 Stop if X and Y measurements differ materially. A single scale correction cannot repair nonuniform printing.
 
-## 4. Lock and verify C920 controls
+## 4. Focus, lock, and verify the InnoMaker side camera
 
 Close Microsoft Teams and any application that may use a camera:
 
@@ -77,24 +78,32 @@ Close Microsoft Teams and any application that may use a camera:
 Get-Process ms-teams -ErrorAction SilentlyContinue | Stop-Process -Force
 ```
 
-Open the native C920 controls:
+First run the live focus assistant. It saves no images and creates no dataset:
+
+```powershell
+python scripts/capture_camera_calibration.py --profile $SIDE_PROFILE --source $SIDE_CAMERA_INDEX --backend $BACKEND --focus-assist
+```
+
+Place the rigid ChArUco board motionless at the representative working distance so it fills 50-70% of the frame. Slowly rotate the threaded lens barrel until printed edges are crisp, at least 12 ChArUco corners are detected, and blur is at least 50; prefer a stable value well above 50. The second window is a 2x center detail view. UVC focus values of `-1` mean software focus is unsupported, not that the lens is already focused. If a locking screw or adhesive is present, loosen it correctly and do not force the barrel. Secure the lens after focusing; any later focus change invalidates the calibration.
+
+The first diagnostic frame measured only 12.1 blur and was visibly defocused, so do not start dataset capture until this focus check passes.
+
+Open the native InnoMaker controls after focusing:
 
 ```powershell
 $FFMPEG = python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())"
-& $FFMPEG -hide_banner -f dshow -show_video_device_dialog true -i "video=HD Pro Webcam C920" -t 1 -f null -
+& $FFMPEG -hide_banner -f dshow -show_video_device_dialog true -i "video=Innomaker-U20CAM-1080p-S1" -t 1 -f null -
 ```
 
 Set and record:
 
-| Control | Required setting for the current C920 |
+| Control | Initial InnoMaker setting |
 |---|---:|
-| Focus Auto | Unchecked |
-| Focus | 0 |
+| Focus | Physical threaded lens; software control unsupported |
 | White Balance Auto | Unchecked |
-| White Balance | 2354 |
-| Exposure Auto | Unchecked |
-| Exposure | -7 |
-| Resolution | 1280 x 720 |
+| White Balance | 4600 initially; tune away any green cast, then record the final value in the profile |
+| Exposure | -6 initially; use enough diffuse light to keep the board sharp, then record the final value |
+| Resolution/rate | 1920 x 1080 at 30 fps, MJPG requested |
 
 Click Apply and OK. If FFmpeg keeps running, press `q`, then `Ctrl+C` if needed.
 
@@ -104,7 +113,7 @@ Confirm the side-camera profile contains the same values:
 Get-Content $SIDE_PROFILE
 ```
 
-Probe the expected C920 index:
+Probe the expected InnoMaker index:
 
 ```powershell
 python scripts/capture_camera_calibration.py --profile $SIDE_PROFILE --source $SIDE_CAMERA_INDEX --backend $BACKEND --probe
@@ -113,17 +122,17 @@ python scripts/capture_camera_calibration.py --profile $SIDE_PROFILE --source $S
 Expected output includes:
 
 ```text
-Reported focus controls: {'autofocus': 2.0, 'focus': 0.0, 'zoom': 100.0}
-Decoded BGR frame: [1280, 720] | logitech_c920_temporary_side | DSHOW
+Reported focus controls: {'autofocus': -1.0, 'focus': -1.0, 'zoom': -1.0}
+Decoded BGR frame: [1920, 1080] | innomaker_u20cam_1080p_s1_side | DSHOW
 ```
 
-For DirectShow, autofocus value `2` is manual and value `1` is automatic.
+The current DirectShow backend may warn that FOURCC readback is YUY2 although MJPG was requested. The device enumerates MJPG 1920x1080 at 30 fps and the decoded frame/rate are correct; retain the warning and revalidate the enumerated mode on Ubuntu.
 
 If the camera cannot open:
 
 1. Quit Teams completely.
 2. Close every camera window.
-3. Unplug the C920 for five seconds.
+3. Unplug the InnoMaker for five seconds.
 4. Reconnect it and wait ten seconds.
 5. Retry the required capture command directly; do not run repeated probes.
 
@@ -131,7 +140,9 @@ If the camera cannot open:
 
 ## 5. Capture ChArUco training and check images
 
-Keep the C920 stationary. Move the rigid board by hand.
+Keep the InnoMaker mount and focused lens stationary. Move the rigid board by hand.
+
+The capture window scales the complete 1920 x 1080 stream into a 1280 x 720 desktop window. The yellow border represents the actual four image edges, and saved PNGs remain full resolution. Seeing the entire border confirms the GUI is not clipping the right or bottom of the camera image. The camera's 1280 x 960 mode has slightly more vertical but substantially less horizontal field of view; it is a different 4:3 crop and is not used by this profile.
 
 ```powershell
 python scripts/capture_camera_calibration.py --profile $SIDE_PROFILE --source $SIDE_CAMERA_INDEX --backend $BACKEND --measured-square-mm $CHARUCO_SQUARE_MM --output-dir $ARUCO_CAPTURE
@@ -150,6 +161,8 @@ Collect exactly this minimum-quality set:
 - 25 to 40 training views; 32 is a good target.
 - 8 to 10 check views; 8 is sufficient with 32 training views.
 - Board at the image center, four image corners, and intermediate positions.
+- Deliberately cover all nine cells of the on-screen 3x3 guide. Include several views centered in the rightmost column; a left-only dataset cannot constrain this wide-angle lens.
+- In at least half of the training views, bring the board close enough that its detected-corner span is at least 0.40 in one image dimension; target roughly 40-70% of the frame while keeping the pattern visible.
 - Close, medium, and far distances.
 - Left/right out-of-plane tilt.
 - Forward/backward out-of-plane tilt.
@@ -162,6 +175,7 @@ Before every `C` or `V`, verify the overlay:
 - Blur score is at least 50; prefer several hundred.
 - The view is meaningfully different from earlier views.
 - The board remains flat; tilt the backing, never bend the paper.
+- The backing is genuinely rigid and planar. Do not flex cardboard while holding one corner; wide-angle calibration is sensitive to a warped target.
 
 Do not use adjacent nearly identical frames as separate check views.
 
@@ -199,11 +213,13 @@ Stop if any pass condition fails. Capture a new, more diverse dataset using a ne
 ## 7. Check a live ChArUco board pose
 
 ```powershell
-$BOARD_CHECK = "data/calibration/side_c920_board_check_94pct_$ARUCO_RUN"
+$BOARD_CHECK = "data/calibration/side_innomaker_board_check_94pct_$ARUCO_RUN"
 python scripts/preview_physical_vision.py --profile $SIDE_PROFILE --calibration $SIDE_CALIBRATION --source $SIDE_CAMERA_INDEX --backend $BACKEND --target board --output-dir $BOARD_CHECK
 ```
 
 Hold the board at a representative distance and tilt. Press `S` once, then `Q`.
+
+The pose-preview window scales the complete annotated image to fit within 1280 x 720 while preserving its aspect ratio. A yellow border marks all four actual display edges. Saved raw frames remain the profile's full 1920 x 1080 resolution; the annotation panel may make the displayed composite taller than the raw camera frame.
 
 Open the saved `frame_*.json` file and verify:
 
@@ -233,7 +249,7 @@ Tag 10 is retired and must not be used in new rack data.
 Remove the ChArUco board. Place the rack and dish in view.
 
 ```powershell
-$LABWARE_CHECK = "data/calibration/side_c920_labware_check_$ARUCO_RUN"
+$LABWARE_CHECK = "data/calibration/side_innomaker_labware_check_$ARUCO_RUN"
 python scripts/preview_physical_vision.py --profile $SIDE_PROFILE --calibration $SIDE_CALIBRATION --geometry config/object_frames_physical.json --source $SIDE_CAMERA_INDEX --backend $BACKEND --target labware --output-dir $LABWARE_CHECK
 ```
 
@@ -274,7 +290,7 @@ Edit each case in `measurements.json` with the correct image path, target `board
 Run:
 
 ```powershell
-$METRIC_REPORT = "outputs/side_c920_metric_validation_$ARUCO_RUN"
+$METRIC_REPORT = "outputs/side_innomaker_metric_validation_$ARUCO_RUN"
 python scripts/validate_camera_pose.py "$BOARD_CHECK/measurements.json" --profile $SIDE_PROFILE --calibration $SIDE_CALIBRATION --output-dir $METRIC_REPORT
 ```
 
@@ -510,9 +526,11 @@ Do not overwrite previous runs. Do not mix images from different physical camera
 Stop and correct the setup if any of the following occurs:
 
 - Wrong physical camera appears.
-- Sharing Camera or the integrated webcam appears instead of the C920.
-- Resolution is not 1280 x 720.
-- Autofocus is automatic.
+- The side stream is not the InnoMaker at 1920 x 1080, or the wrist stream is not the C920 at 1280 x 720.
+- Side-camera blur is below 50, fewer than 12 ChArUco corners are detected, or the board covers too little of the image.
+- Saved board centers do not cover all nine guide cells, especially the rightmost column, or the dataset contains no close views with span at least 0.40.
+- The InnoMaker lens barrel or mount moves after calibration.
+- C920 wrist autofocus is automatic.
 - White balance or exposure is automatic during HSV capture.
 - The print measurement does not match the declared 28.2 mm square pitch.
 - Training or held-out intrinsic RMS exceeds 0.5 px.
