@@ -8,7 +8,7 @@ One uncapped 50 mL clear/frosted polypropylene tube filled with water is **rando
 3. **Transfers** it smoothly near the `#FC9A32` 3D-printed destination dish (`models/printable/pour_dish_70mm.stl`), and
 4. **Wrist-rolls (`joint6`)** to pour the water cleanly into the dish (`>= 80%` poured, `<= 10%` spill, while firmly holding the tube).
 
-![PiperX mid-pour](outputs/pour_piperx_wrist_midpour_side.png)
+![PiperX mid-pour](docs/pour_piperx_wrist_midpour_side.png)
 
 ---
 
