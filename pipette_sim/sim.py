@@ -26,6 +26,7 @@ from . import specs as S
 from .ik import ARM_JOINTS
 from .liquid import Container, LiquidVisuals, mix_rgb
 from .specs import GRIPPER_JOINTS
+from .rack_layout import LAYOUT, LAYOUT_ID, DEFAULT_ACTIVE_SLOTS, validate_active_slots, slot_xy
 
 SCENE_XML = Path(__file__).resolve().parent.parent / "models" / "scene.xml"
 ENV, ARM, TOOL, TIP, GRIPPER = 1, 2, 4, 8, 16
@@ -76,7 +77,7 @@ class PipetteSim:
         for name in CONTAINERS:
             g = m.geom(f"{name}_liquid").id
             self.containers[name] = Container(
-                name=name, spec=S.DISH if name == "dish" else S.TUBE_50ML, body_id=m.geom_bodyid[g],
+                name=name, spec=S.DISH if name == "dish" else S.SOURCE_TUBE, body_id=m.geom_bodyid[g],
                 floor_site=m.site(f"{name}_floor").id, liquid_geom=g,
                 cone_geom=mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, f"{name}_liquid_cone"),
                 base_radius=float(m.geom_size[g, 0]))
@@ -87,19 +88,25 @@ class PipetteSim:
             "body_pos", "body_quat", "geom_rgba", "geom_size", "geom_pos", "mat_rgba",
             "light_pos", "light_dir", "light_diffuse", "cam_pos", "cam_quat", "cam_fovy")}
         self._renderers: dict[tuple[int, int], mujoco.Renderer] = {}
+        self.rack_layout = "grid_2x2"
         self.reset()
 
     # ------------------------------------------------------------------------------------------
     # episode setup
     # ------------------------------------------------------------------------------------------
     def reset(self, tube_volumes=None, tube_colors=None, dish_volume: float = 0.0,
-              target_color: str | None = None) -> None:
+              target_color: str | None = None, active_slots=None) -> None:
         """Restore the nominal scene, put the arm in the ready pose and refill the containers.
 
-        tube_volumes: one value for all tubes or one per tube (uL), default 30 mL.
+        tube_volumes: one value for all tubes or one per tube (uL), default from rack_layout.json.
         tube_colors:  colors of tube_1..tube_3, default ("red", "blue", "green").
         target_color: the liquid to transfer; it selects the source tube. Default: tube_1's color.
+        active_slots: three distinct physical slot IDs for logical tube_1..3. Default slots 1,2,3.
         """
+        slots = validate_active_slots(DEFAULT_ACTIVE_SLOTS if active_slots is None else active_slots)
+        vols = np.broadcast_to(np.asarray(S.DEFAULT_TUBE_VOLUME_UL if tube_volumes is None else tube_volumes, float), (len(TUBES),))
+        if not np.isfinite(vols).all() or (vols < 0).any() or (vols > S.SOURCE_TUBE.capacity_ul).any():
+            raise ValueError(f"Tube volumes must be between 0 and modeled capacity {S.SOURCE_TUBE.capacity_ul:.0f} uL")
         m, d = self.model, self.data
         for k, v in self._nominal.items():
             getattr(m, k)[:] = v
@@ -108,15 +115,20 @@ class PipetteSim:
         colors = tuple(tube_colors or S.DEFAULT_TUBE_COLORS)
         assert sorted(colors) == sorted(COLORS), f"tube colors must be a permutation of {COLORS}"
         self.tube_colors = dict(zip(TUBES, colors))
+        self.tube_slots = dict(zip(TUBES, slots))
+        self.empty_slots = tuple(slot for slot in LAYOUT["slots"] if slot not in slots)
+        for tube, slot in self.tube_slots.items():
+            m.body_pos[m.body(f"{tube}_body").id, :2] = slot_xy(slot)
         self.target_color = target_color or colors[0]
         assert self.target_color in COLORS
-        vols = np.broadcast_to(np.asarray(30000.0 if tube_volumes is None else tube_volumes, float), (len(TUBES),))
         for name, c in self.containers.items():
             if name == "dish":
                 c.volume, c.rgb = float(dish_volume), np.array(S.LIQUID_COLORS[self.target_color])
             else:
                 c.volume, c.rgb = float(vols[TUBES.index(name)]), np.array(S.LIQUID_COLORS[self.tube_colors[name]])
             self.visuals.update_container(c)
+            if name in TUBES:
+                self.set_target_ring_color(name, c.rgb)
 
         self.tip_volume = 0.0
         self.tip_rgb = np.zeros(3)
@@ -129,6 +141,21 @@ class PipetteSim:
 
     def tube_with(self, color: str) -> str:
         return next(t for t, c in self.tube_colors.items() if c == color)
+
+    def set_target_ring_color(self, tube: str, rgb) -> None:
+        """Compatibility alias: recolor the full tube, including its wide top lip."""
+        self.set_tube_color(tube, rgb)
+
+    def set_tube_color(self, tube: str, rgb) -> None:
+        """Set opaque RGB on both CAD tube surfaces, independently of collisions."""
+        if tube not in TUBES:
+            raise ValueError(f"Expected one of {TUBES}, got {tube!r}")
+        color = np.asarray(rgb, float)
+        if color.shape != (3,) or not np.isfinite(color).all() or np.any((color < 0) | (color > 1)):
+            raise ValueError("Tube color must be finite RGB in [0,1]")
+        for part in ("wall", "target_ring"):
+            rgba = self.model.geom(f"{tube}_{part}").rgba
+            rgba[:3], rgba[3] = color, 1.0
 
     @property
     def source_tube(self) -> str:
@@ -210,6 +237,15 @@ class PipetteSim:
     def tool_frame(self) -> np.ndarray:
         """Pipette frame rotation: z down the pipette, x from the flange toward the pipette."""
         return self.data.site_xmat[self.tip_end_site].reshape(3, 3).copy()
+
+    def coordinate_frames(self):
+        """Opt-in named robot/camera FK snapshot; labware poses require RGB estimates.
+
+        Virtual mounts are marked simulation-only. No rack/dish/tube runtime poses
+        are read or inserted. Existing scripted-expert behavior is unchanged.
+        """
+        from .simulation_frames import simulation_frame_graph
+        return simulation_frame_graph(self.model, self.data)
 
     def container_frame(self, name: str) -> tuple[np.ndarray, np.ndarray]:
         """World position of the container floor and the container rotation matrix (z up)."""
@@ -323,23 +359,35 @@ class PipetteSim:
             "tip_volume_ul": self.tip_volume,
             "volumes_ul": {k: c.volume for k, c in self.containers.items()},
             "tube_colors": dict(self.tube_colors),
+            "tube_slots": dict(self.tube_slots),
+            "empty_slots": self.empty_slots,
+            "rack_layout": self.rack_layout,
+            "rack_layout_id": LAYOUT_ID,
             "target_color": self.target_color,
             "source_tube": self.source_tube,
         }
 
-    def render(self, camera: str, width: int = 640, height: int = 360, depth: bool = False) -> np.ndarray:
-        """RGB (uint8, HxWx3) or depth in meters (float32, HxW) from a named camera."""
+    def render(self, camera: str, width: int = 640, height: int = 360, depth: bool = False,
+               segmentation: bool = False) -> np.ndarray:
+        """RGB, depth (m), or evaluation-only segmentation [object ID, object type]."""
+        if depth and segmentation:
+            raise ValueError("Choose either depth or segmentation rendering")
         key = (height, width)
         if key not in self._renderers:
             self._renderers[key] = mujoco.Renderer(self.model, height, width)
         r = self._renderers[key]
-        if depth:
-            r.enable_depth_rendering()
-        r.update_scene(self.data, camera=camera)
-        img = r.render()
-        if depth:
-            r.disable_depth_rendering()
-        return img
+        try:
+            if depth:
+                r.enable_depth_rendering()
+            if segmentation:
+                r.enable_segmentation_rendering()
+            r.update_scene(self.data, camera=camera)
+            return r.render().copy()
+        finally:
+            if depth:
+                r.disable_depth_rendering()
+            if segmentation:
+                r.disable_segmentation_rendering()
 
     def close(self) -> None:
         for r in self._renderers.values():

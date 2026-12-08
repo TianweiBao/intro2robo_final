@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "name": "baseline",
+  "min_area_px": 20.0,
+  "kernel_size": 3,
+  "hsv_ranges": {
+    "red": [
+      {"lower": [0, 100, 70], "upper": [10, 255, 255]},
+      {"lower": [170, 100, 70], "upper": [179, 255, 255]}
+    ],
+    "green": [{"lower": [40, 80, 60], "upper": [85, 255, 255]}],
+    "blue": [{"lower": [95, 100, 60], "upper": [135, 255, 255]}]
+  }
+}

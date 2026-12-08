@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "dictionary": "DICT_4X4_50",
+  "ids": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+  ],
+  "marker_length_m": 0.03,
+  "white_margin_each_side_m": 0.005,
+  "tile_size_m": 0.04,
+  "border_bits": 1,
+  "modules_per_side": 6,
+  "module_size_m": 0.005,
+  "png_size_px": [
+    800,
+    800
+  ],
+  "png_marker_size_px": 600,
+  "png_white_margin_px": 100,
+  "png_dpi": 508.0,
+  "pdf": "aruco_tags_10_to_17_print.pdf",
+  "print_page": 2,
+  "paper": "US Letter",
+  "tags": [
+    {
+      "id": 10,
+      "file": "aruco_tag_10.png",
+      "role": "retired_spare",
+      "sha256": "c5efaa3da2040ce90b244864c8d3c85f24c411fd4d8ed46b3ea445f43d25aff9"
+    },
+    {
+      "id": 11,
+      "file": "aruco_tag_11.png",
+      "role": "back",
+      "sha256": "6934b7cfb04cb1459d1a452de52dc6d803fd7852fdc280f183b178b16acd6d69"
+    },
+    {
+      "id": 12,
+      "file": "aruco_tag_12.png",
+      "role": "left",
+      "sha256": "8d7a700576dc1332d54eaa2d0394fa5dec4bb0ae3578ac9b0f562ea780bbd5af"
+    },
+    {
+      "id": 13,
+      "file": "aruco_tag_13.png",
+      "role": "right",
+      "sha256": "79ae36fc64b7d5b2853e72e3b1c0c3603a9a21dfbee616ddc39063cdc8984eac"
+    },
+    {
+      "id": 14,
+      "file": "aruco_tag_14.png",
+      "role": "dish",
+      "sha256": "56dd8ac3d70c2f6881f7e3eca9eb18aefa70d5b7143b069f2acad9c114f7832d"
+    },
+    {
+      "id": 15,
+      "file": "aruco_tag_15.png",
+      "role": "spare",
+      "sha256": "42de026706aff7fdcf2084f16c51eed8b9b817b9b41db7e3ddce3aedf0d77570"
+    },
+    {
+      "id": 16,
+      "file": "aruco_tag_16.png",
+      "role": "spare",
+      "sha256": "163e9eab20b2b75ba816b30f2b290a123967c0143c5871af945178a87b7715f4"
+    },
+    {
+      "id": 17,
+      "file": "aruco_tag_17.png",
+      "role": "front",
+      "sha256": "c0a8d38f432721d714bdd5edf03136acbe40365ccdc586beb16d633d487c6204"
+    }
+  ],
+  "mounting_status": "assigned_ids_nominal_mounts_in_config/aruco_placements.json",
+  "opencv_version": "5.0.0",
+  "rack_ids": [
+    17,
+    11,
+    12,
+    13
+  ],
+  "dish_id": 14,
+  "retired_rack_ids": [
+    10
+  ],
+  "spare_ids": [
+    10,
+    15,
+    16
+  ],
+  "source": "https://docs.opencv.org/4.x/d5/dae/tutorial_aruco_detection.html"
+}

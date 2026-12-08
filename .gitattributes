@@ -1,0 +1,11 @@
+# Geometry provenance stores byte-level SHA-256 hashes of these inputs.
+# Preserve their actual bytes across Windows/Linux checkouts.
+/config/*.json -text
+/pipette_sim/specs.py -text
+/pipette_sim/tube_geometry.py -text
+/pipette_sim/physical_print.py -text
+
+# PDF cross-reference offsets and model/image bytes must never be normalized.
+*.pdf binary
+*.png binary
+*.stl binary

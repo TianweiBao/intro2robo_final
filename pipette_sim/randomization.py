@@ -18,6 +18,7 @@ import numpy as np
 
 from . import specs as S
 from .sim import COLORS, LABWARE_BODIES, TUBES, PipetteSim
+from .rack_layout import LAYOUT, DEFAULT_ACTIVE_SLOTS, sample_active_slots
 
 FOOTPRINT_HALF = {  # (half x, half y) of each labware footprint on the bench
     "tube_rack": S.TUBE_RACK_HALF,
@@ -30,9 +31,10 @@ RANDOMIZED_MATERIALS = ("bench", "floor", "rack_white", "accent_purple", "kinova
 @dataclass
 class RandomizationConfig:
     shuffle_colors: bool = True          # tube positions of red / blue / green
+    shuffle_slots: bool = True           # choose three of four holes and assign logical tubes
     labware_xy: float = 0.02             # +- m per labware item
     labware_yaw_deg: float = 10.0        # +- deg
-    tube_volume_ul: tuple = (20000.0, 45000.0)
+    tube_volume_ul: tuple = tuple(LAYOUT["tube"]["random_volume_ul"])
     color_jitter: float = 0.08           # +- on material RGB
     liquid_color_jitter: float = 0.04    # small, so red / blue / green stay distinguishable
     light_scale: tuple = (0.6, 1.3)
@@ -78,8 +80,12 @@ def randomize(sim: PipetteSim, rng: np.random.Generator, cfg: RandomizationConfi
         "tube_colors": colors,
         "target_color": target_color or str(rng.choice(COLORS)),
         "tube_volumes": rng.uniform(*cfg.tube_volume_ul, len(TUBES)),
+        "active_slots": sample_active_slots(rng) if cfg.shuffle_slots else DEFAULT_ACTIVE_SLOTS,
     }
-    sim.reset(info["tube_volumes"], colors, 0.0, info["target_color"])
+    sim.reset(info["tube_volumes"], colors, 0.0, info["target_color"], active_slots=info["active_slots"])
+    info["tube_slots"] = dict(sim.tube_slots)
+    info["empty_slots"] = sim.empty_slots
+    info["rack_layout"] = sim.rack_layout
 
     # labware poses, resampled until the footprints don't overlap (1 cm margin)
     nominal = {n: (m.body_pos[m.body(n).id].copy(), m.body_quat[m.body(n).id].copy()) for n in LABWARE_BODIES}
@@ -105,6 +111,8 @@ def randomize(sim: PipetteSim, rng: np.random.Generator, cfg: RandomizationConfi
     for c in sim.containers.values():
         c.rgb = np.clip(c.rgb + rng.uniform(-cfg.liquid_color_jitter, cfg.liquid_color_jitter, 3), 0, 1)
         sim.visuals.update_container(c)
+        if c.name in TUBES:
+            sim.set_target_ring_color(c.name, c.rgb)
     for lid in range(m.nlight):
         m.light_diffuse[lid] *= rng.uniform(*cfg.light_scale)
         m.light_pos[lid] += rng.uniform(-cfg.light_pos_jitter, cfg.light_pos_jitter, 3)

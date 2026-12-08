@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "units": "millimeters",
+  "source": "User-reported physical rack marker edges and approximate dish dimensions",
+  "rack_support_tags": {
+    "rack_top_height_mm": 185.0,
+    "support_width_mm": 50.0,
+    "white_tile_side_mm": 37.6,
+    "tile_source": "Current uniformly scaled 94 percent print batch; verify actual cut white edges",
+    "right_edge_convention": "Facing each outward support face, tag upright; right is marker image +X",
+    "12": {"face": "left outer support", "top_white_edge_below_rack_top_mm": 71.0, "right_white_edge_from_support_right_mm": 6.5},
+    "13": {"face": "right outer support", "top_white_edge_below_rack_top_mm": 70.0, "right_white_edge_from_support_right_mm": 5.7},
+    "note": "Only tags 12 and 13 were measured. Tag 11 remains on its original back upper tab. Support width and rack height are from the supplied model. Rotations, other mounts and measurement uncertainties remain unmeasured."
+  },
+  "dish": {
+    "outer_circumference_mm": 431.8,
+    "reported_circumference_inches": 17.0,
+    "overall_height_mm": 14.0,
+    "height_interpretation": "Reported wall height treated as total outside bottom-to-rim height; confirm with hardware",
+    "wall_thickness_mm": 0.5,
+    "floor_thickness_mm": 3.0,
+    "floor_thickness_status": "Retained modeling assumption; NOT physically measured",
+    "tag_14_mount": "Proposed centered on the inside floor, facing upward; not yet physically confirmed",
+    "note": "Dimensions are approximate. Circumference is interpreted as outside circumference of the dish body, excluding any lid."
+  }
+}

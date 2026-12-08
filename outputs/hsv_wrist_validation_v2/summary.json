@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "manifest": "manifest.json",
+  "split": "validation",
+  "target_type": "tube_color_region",
+  "source_filter": "physical",
+  "camera_filter": "wrist",
+  "config_name": "candidate_physical_wrist",
+  "config_id": "03abb79c26ba",
+  "match_iou": 0.25,
+  "opencv_version": "5.1.0",
+  "skipped_pending": 0,
+  "sources": {
+    "physical": {
+      "images": 12,
+      "expected_rings": 15,
+      "matched_rings": 15,
+      "missed_rings": 0,
+      "extra_detections": 0,
+      "ring_recall": 1.0,
+      "ring_precision": 1.0,
+      "center_labeled_rings": 0,
+      "center_samples": 0,
+      "mean_center_error_px": null,
+      "p95_center_error_px": null,
+      "requested_expected": 0,
+      "requested_matched": 0,
+      "mean_requested_center_error_px": null,
+      "p95_requested_center_error_px": null,
+      "visibility_counts": {
+        "visible": 15,
+        "partial": 0,
+        "occluded": 0,
+        "outside": 0,
+        "absent": 21
+      },
+      "search_required_images": 0,
+      "mapping": {
+        "correct": 0,
+        "safe_invalid": 0,
+        "wrong_valid": 0
+      },
+      "pixels": {
+        "red": {
+          "tp": 54237,
+          "fp": 2097,
+          "fn": 6630,
+          "precision": 0.9627755884545744,
+          "recall": 0.8910739809749125,
+          "iou": 0.8613969887554793,
+          "f1": 0.9255381780018942,
+          "background_false_positive_rate": 0.00019066525808956685
+        },
+        "green": {
+          "tp": 48328,
+          "fp": 2927,
+          "fn": 2950,
+          "precision": 0.942893376255975,
+          "recall": 0.9424704551659581,
+          "iou": 0.8915782676874827,
+          "f1": 0.9426818682765549,
+          "background_false_positive_rate": 0.0002658994131680802
+        },
+        "blue": {
+          "tp": 59632,
+          "fp": 4649,
+          "fn": 4357,
+          "precision": 0.927676918529581,
+          "recall": 0.9319101720608229,
+          "iou": 0.8687898831551036,
+          "f1": 0.9297887269041865,
+          "background_false_positive_rate": 0.00042282044428251537
+        }
+      },
+      "expected_regions": 15,
+      "matched_regions": 15,
+      "region_precision": 1.0,
+      "region_recall": 1.0,
+      "negative_images": 6,
+      "negatives_with_false_detections": 0
+    }
+  },
+  "groups": {
+    "physical/wrist/manual/validation": {
+      "images": 12,
+      "expected_rings": 15,
+      "matched_rings": 15,
+      "missed_rings": 0,
+      "extra_detections": 0,
+      "ring_recall": 1.0,
+      "ring_precision": 1.0,
+      "center_labeled_rings": 0,
+      "center_samples": 0,
+      "mean_center_error_px": null,
+      "p95_center_error_px": null,
+      "requested_expected": 0,
+      "requested_matched": 0,
+      "mean_requested_center_error_px": null,
+      "p95_requested_center_error_px": null,
+      "visibility_counts": {
+        "visible": 15,
+        "partial": 0,
+        "occluded": 0,
+        "outside": 0,
+        "absent": 21
+      },
+      "search_required_images": 0,
+      "mapping": {
+        "correct": 0,
+        "safe_invalid": 0,
+        "wrong_valid": 0
+      },
+      "pixels": {
+        "red": {
+          "tp": 54237,
+          "fp": 2097,
+          "fn": 6630,
+          "precision": 0.9627755884545744,
+          "recall": 0.8910739809749125,
+          "iou": 0.8613969887554793,
+          "f1": 0.9255381780018942,
+          "background_false_positive_rate": 0.00019066525808956685
+        },
+        "green": {
+          "tp": 48328,
+          "fp": 2927,
+          "fn": 2950,
+          "precision": 0.942893376255975,
+          "recall": 0.9424704551659581,
+          "iou": 0.8915782676874827,
+          "f1": 0.9426818682765549,
+          "background_false_positive_rate": 0.0002658994131680802
+        },
+        "blue": {
+          "tp": 59632,
+          "fp": 4649,
+          "fn": 4357,
+          "precision": 0.927676918529581,
+          "recall": 0.9319101720608229,
+          "iou": 0.8687898831551036,
+          "f1": 0.9297887269041865,
+          "background_false_positive_rate": 0.00042282044428251537
+        }
+      },
+      "expected_regions": 15,
+      "matched_regions": 15,
+      "region_precision": 1.0,
+      "region_recall": 1.0,
+      "negative_images": 6,
+      "negatives_with_false_detections": 0
+    }
+  },
+  "capture_failures": [],
+  "comparison": {
+    "baseline_name": "baseline",
+    "baseline_id": "8a6a06ed9741",
+    "baseline_sources": {
+      "physical": {
+        "images": 12,
+        "expected_rings": 15,
+        "matched_rings": 15,
+        "missed_rings": 0,
+        "extra_detections": 76,
+        "ring_recall": 1.0,
+        "ring_precision": 0.16483516483516483,
+        "center_labeled_rings": 0,
+        "center_samples": 0,
+        "mean_center_error_px": null,
+        "p95_center_error_px": null,
+        "requested_expected": 0,
+        "requested_matched": 0,
+        "mean_requested_center_error_px": null,
+        "p95_requested_center_error_px": null,
+        "visibility_counts": {
+          "visible": 15,
+          "partial": 0,
+          "occluded": 0,
+          "outside": 0,
+          "absent": 21
+        },
+        "search_required_images": 0,
+        "mapping": {
+          "correct": 0,
+          "safe_invalid": 0,
+          "wrong_valid": 0
+        },
+        "pixels": {
+          "red": {
+            "tp": 60011,
+            "fp": 55286,
+            "fn": 856,
+            "precision": 0.5204905591645923,
+            "recall": 0.9859365501831863,
+            "iou": 0.5166547570876344,
+            "f1": 0.6813083263322813,
+            "background_false_positive_rate": 0.005026761782899281
+          },
+          "green": {
+            "tp": 49265,
+            "fp": 4359,
+            "fn": 2013,
+            "precision": 0.9187117708488737,
+            "recall": 0.9607433987284996,
+            "iou": 0.8854718981972428,
+            "f1": 0.9392575928008999,
+            "background_false_positive_rate": 0.0003959875442431369
+          },
+          "blue": {
+            "tp": 62212,
+            "fp": 44613,
+            "fn": 1777,
+            "precision": 0.5823730400187223,
+            "recall": 0.9722296019628374,
+            "iou": 0.5728439623579676,
+            "f1": 0.7284180453592797,
+            "background_false_positive_rate": 0.004057493757964263
+          }
+        },
+        "expected_regions": 15,
+        "matched_regions": 15,
+        "region_precision": 0.16483516483516483,
+        "region_recall": 1.0,
+        "negative_images": 6,
+        "negatives_with_false_detections": 6
+      }
+    },
+    "note": "Identical held-out images/labels. No automatic selection or physical accuracy certification."
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "name": "tubeholder_2x2",
+  "frame": "Footprint center on bench; +Z up; STL +X maps to +X, STL +Z maps to -Y",
+  "mesh": "models/assets/tubeholderstl.stl",
+  "mesh_scale_to_m": 0.001,
+  "size_m": [0.1, 0.1, 0.185],
+  "top_plate_bottom_m": 0.17,
+  "base_thickness_m": 0.02,
+  "hole_diameter_m": 0.02,
+  "slot_pitch_m": 0.05,
+  "slots": {
+    "slot_1": [-0.025, -0.025],
+    "slot_2": [0.025, -0.025],
+    "slot_3": [-0.025, 0.025],
+    "slot_4": [0.025, 0.025]
+  },
+  "default_active_slots": ["slot_1", "slot_2", "slot_3"],
+  "tube": {
+    "mesh": "models/assets/TubeRoboFinal.stl",
+    "mesh_scale_to_m": 0.001,
+    "mesh_axes": "Native +Y is up; native +X -> body +X, native +Z -> body -Y. Lip underside is the seating plane.",
+    "length_m": 0.140,
+    "lip_diameter_m": 0.035,
+    "bottom_diameter_m": 0.009,
+    "body_diameter_m": 0.019,
+    "inner_diameter_m": 0.017,
+    "bottom_thickness_m": 0.010,
+    "assumed_neck_diameter_m": 0.019,
+    "assumed_wall_thickness_m": 0.001,
+    "assumed_lip_height_m": 0.005,
+    "default_volume_ul": 20000,
+    "random_volume_ul": [18000, 24000],
+    "notes": "Geometry measured from TubeRoboFinal.stl interpreted as millimeters. Legacy assumed_* keys retained for compatibility; wall/lip dimensions now come from the mesh. Full tube body and lip are opaque assigned RGB. Default/random fills assume adequate liquid for the existing 62 mm insertion; they are environment setup, never perception inputs. Cylindrical bore capacity is a simulation geometry approximation, not measured real capacity."
+  },
+  "aruco": {
+    "status": "visual_markers_mounted_pose_estimation_pending",
+    "configuration": "config/aruco_placements.json",
+    "dictionary": "DICT_4X4_50",
+    "marker_length_m": 0.03,
+    "white_margin_each_side_m": 0.005,
+    "rack_ids": [17, 11, 12, 13],
+    "dish_id": 14
+  }
+}

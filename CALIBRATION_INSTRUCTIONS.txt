@@ -1,0 +1,338 @@
+CAMERA GEOMETRY AND COLOR / HSV CALIBRATION
+==========================================
+Run commands from the project root with the existing mujoco Python environment
+active. This workflow has no robot connection or motion commands. Use NEW output
+directories/configuration names when repeating a run; keep previous datasets.
+
+CURRENT MARKER ASSIGNMENTS
+--------------------------
+UPDATED MOUNTS AND DISH: see docs/labware_mounting.txt for measured tag-12/13
+white-edge offsets and step-by-step centered dish-tag-14 placement. The dish is
+approximately 137.45 mm outside diameter, 14 mm total height, 0.5 mm wall;
+floor thickness is still ASSUMED 3 mm. Tag 11 remains on its back upper tab.
+
+Rack: 17 front upper tab, 11 back upper tab, 12 left support, 13 right support.
+Dish: 14 inside-floor center. Tag 17 REPLACES tag 10 at the same front-tab center
+and orientation. Tag 10 is retired from rack evidence; 10, 15 and 16 are unused
+printable spares. Use the existing aruco/aruco_tag_17.png on the front. Historical
+reports/images captured with tag 10 remain historical and must not be pooled with
+new tag-17 evaluations. Current physical sizes below apply equally to tag 17.
+
+CURRENT PHYSICAL PRINT BATCH - CONFIRMED 94% SCALE
+--------------------------------------------------
+Both 50 mm scale bars were reported as 47 mm, and the user confirmed equal
+horizontal/vertical scaling. These prints can be used without reprinting:
+  scale factor                  47 / 50 = 0.94
+  ChArUco square pitch          28.2 mm (nominal 30 mm)
+  ChArUco black marker          20.68 mm (nominal 22 mm)
+  Rack/dish black marker        28.2 mm (nominal 30 mm)
+  Rack/dish tile including white 37.6 mm (nominal 40 mm)
+  White border each side       4.7 mm (nominal 5 mm)
+These sizes are inferred from the ruler ratio, not direct caliper measurements
+of every square. Confirm actual black-square/pitch measurements for best accuracy.
+Paper shrinkage does NOT shrink the actual rack, slot pitch or marker-center mounts.
+
+Recorded inputs: config/physical_print_measurements.json.
+Physical tag geometry: config/object_frames_physical.json. The physical preview
+and physical pose evaluator now load this file by default (28.2 mm tags). It
+retains nominal model tag-center positions/orientations, which still require
+physical mounting checks. Simulation definitions remain at 30 mm.
+
+USE THESE COMMANDS FOR THE CURRENT PRINTS (rather than the quoted 30 mm example):
+python scripts/capture_camera_calibration.py --profile config/camera_side_webcam.json --source 0 --measured-square-mm 28.2 --output-dir data/calibration/side_session_94pct_01
+python scripts/calibrate_camera.py data/calibration/side_session_94pct_01 --output-calibration config/camera_side_physical_94pct.json --output-dir outputs/calibration_side_94pct_01
+python scripts/preview_physical_vision.py --profile config/camera_side_webcam.json --calibration config/camera_side_physical_94pct.json --source 0 --target board --output-dir data/calibration/side_board_check_94pct_01
+
+If you ALREADY captured images declaring 30 mm, the originals can be reused.
+Fit to a NEW calibration/report using the measured-pitch override; the capture
+directory and its hashed original board definition remain unchanged:
+python scripts/calibrate_camera.py data/calibration/side_session_01 --measured-square-mm 28.2 --output-calibration config/camera_side_physical_94pct.json --output-dir outputs/calibration_side_94pct_01
+Choose new versioned destination names if either output already exists. Use the
+resulting calibration path in every subsequent board/labware preview.
+
+For a DIFFERENT print batch, measure again. Change the print-measurement inputs
+and generate a NEW physical geometry file; do not scale an already scaled file:
+python scripts/build_physical_print_geometry.py --measurements config/physical_print_measurements.json --output-geometry config/object_frames_physical_next_batch.json
+Select that new file with --geometry in physical preview/evaluation. Never reuse
+the current 28.2 mm physical geometry for newly printed 30 mm tags. The marker
+center/orientation mounts and real rack dimensions must not be multiplied by 0.94.
+The older estimate_labware_frames.py saved-image tool keeps nominal geometry by
+default; supply --geometry config/object_frames_physical.json for these prints.
+
+PART A - THE CAMERA CALIBRATION WALKTHROUGH
+------------------------------------------
+The original nominal-size walkthrough is retained below. For the current 94%
+prints, use the corrected commands ABOVE; its 30 mm examples are historical.
+
+**The probe succeeded:** your webcam produces **1280 × 720 images**. `--probe` only checks the connection—it does not calibrate anything.
+
+The focus values of `-1` mean the Windows camera backend cannot report those controls. Your webcam may have fixed focus. Continue if the board looks sharp. The network-timestamp message is generic; it is not a camera error.
+
+Use this sequence:
+
+1. **Prepare the board.** Print at 100% scale, confirm the squares measure **30 mm**, and mount it flat on rigid backing.
+
+2. **Start image collection without `--probe`:**
+
+   ```powershell
+   python scripts/capture_camera_calibration.py --profile config/camera_side_webcam.json --source 0 --measured-square-mm 30 --output-dir data/calibration/side_session_01
+   ```
+
+   A camera window should open. Show the board and:
+
+   - Press **C** to save 25–40 training images.
+   - Move it around the image, including edges and corners. Vary distance and tilt it left/right and forward/backward.
+   - Pause before saving so images are sharp.
+   - Press **V** for 8–10 additional validation views at different poses.
+   - Press **Q** when finished.
+
+   The tool rejects views with insufficient visible corners or poor image quality. Use your measured square pitch if it differs from 30 mm.
+
+3. **Calculate the calibration:**
+
+   ```powershell
+   python scripts/calibrate_camera.py data/calibration/side_session_01 --output-calibration config/camera_side_physical.json --output-dir outputs/calibration_side_01
+   ```
+
+   Review `outputs/calibration_side_01/summary.md`. A passing pixel review creates the calibration JSON.
+
+4. **Preview the calibrated board pose and distance:**
+
+   ```powershell
+   python scripts/preview_physical_vision.py --profile config/camera_side_webcam.json --calibration config/camera_side_physical.json --source 0 --target board --output-dir data/calibration/side_board_check_01
+   ```
+
+This estimates camera intrinsics and distortion. **Independent measured-distance checks are still needed to establish accuracy.** Color/HSV tuning is a separate step.
+
+ADDITIONAL CAMERA NOTES
+-----------------------
+The board print sheet is aruco/calibration/charuco_us_letter_print.html (or the
+A4 version alongside it). Open in a browser, print or save as PDF at 100%/Actual
+size, disable headers/footers and Fit to page, then measure the printed scale.
+Keep the 10 mm white surround. See aruco/calibration/README.txt for dimensions.
+Paste only the command text into PowerShell, without the ``` fence lines.
+Camera index 0 is an example: visually verify the lens. The C920 wrist webcam
+may be another index, e.g. 1; it needs its own profile and calibration.
+The complete geometric validation procedure is in docs/physical_camera_guide.txt.
+
+PART B - WHAT TO SET UP FOR COLOR / HSV CALIBRATION
+--------------------------------------------------
+You need:
+1. The actual red, green and blue tubes, or representative samples with the SAME
+   color, material, opacity and surface finish. Plain colored paper is not a
+   reliable substitute for shiny/translucent tubes. No special color chart is
+   required for this initial workflow; the ChArUco board is for geometry only.
+2. The rack, normal background and camera arranged as they will be used. For the
+   computer webcam, position the workspace in view and keep the image sharp.
+3. Stable lighting. Include the normal operating conditions plus expected shadows,
+   glare and reasonable brightness changes in separate capture arrangements.
+4. Consistent camera settings: same device, resolution, processing, focus/zoom,
+   exposure and white balance. Disable automatic framing, mirroring and filters.
+   Lock exposure/white balance where supported, using camera/driver settings or
+   the profile's controls. Wait for automatic settings to settle before locking.
+5. Time to review masks. Start with roughly 40 distinct frames for this camera:
+   about 20 development, 10 validation and 10 final test images. Include empty-rack
+   views and unrelated colored objects in EVERY split. These are a pilot, not a
+   broad reliability certification.
+
+Unsupported camera controls
+---------------------------
+The computer webcam may report focus/autofocus as -1. Do not invent a manual
+focus value: keep the board/tubes sharp and record the unsupported control.
+The capture tool prints and saves exposure, white balance, focus and zoom reports.
+Backend readbacks can be unsupported or ambiguous; they do not prove settings
+are physically locked. Verify through the camera driver/app when possible.
+For example, if the driver supports it, adding "auto_white_balance": 0 to the
+camera profile's "controls" requests fixed white balance. Manual exposure codes
+and focus units are driver-specific; do not copy arbitrary numbers from another
+camera. Save supported control choices in the profile and keep them consistent.
+If a setting cannot be locked, document it and validate its variability. Large
+automatic color shifts may prevent one fixed HSV configuration from working.
+
+Geometry calibration and HSV calibration are independent. HSV capture does not
+need the camera intrinsic JSON, but it must use the same intended camera/mode.
+The final combined rack/dish preview needs both intrinsics and the HSV config.
+
+PART C - CAPTURE RAW COLOR IMAGES
+---------------------------------
+Use the existing webcam demo with the physical camera profile and whole-tube
+label mode. This command uses --camera for the device index (the geometry tools
+use --source). The role side/wrist comes from the profile.
+
+Capture three DIFFERENT sessions/arrangements. Split selection applies to the
+entire session; do not send adjacent views of one recording to different splits.
+Do not relabel the same scene/session with a new ID merely to bypass grouping.
+Vary tube positions/occupied slots, viewing angle and expected lighting. Include
+negative scenes with no target tubes, including colored clutter as background.
+
+DEVELOPMENT (approximately 20 frames):
+python scripts/webcam_basin_demo.py --profile config/camera_side_webcam.json --camera 0 --target-type tube_color_region --split development --session-id side_hsv_dev_01 --scene-id side_hsv_dev_scene_01 --lighting normal_workspace --capture-dir data/calibration/hsv_side_dev_01
+
+VALIDATION (approximately 10 independent frames):
+python scripts/webcam_basin_demo.py --profile config/camera_side_webcam.json --camera 0 --target-type tube_color_region --split validation --session-id side_hsv_val_01 --scene-id side_hsv_val_scene_01 --lighting normal_workspace --capture-dir data/calibration/hsv_side_val_01
+
+FINAL TEST (approximately 10 independent frames; do not tune against these):
+python scripts/webcam_basin_demo.py --profile config/camera_side_webcam.json --camera 0 --target-type tube_color_region --split test --session-id side_hsv_test_01 --scene-id side_hsv_test_scene_01 --lighting normal_workspace --capture-dir data/calibration/hsv_side_test_01
+
+S saves an unannotated raw PNG and metadata. Q/Esc finishes. Move/rearrange the
+scene between selected frames; exact duplicate frames are not saved. A missing
+or wrong current HSV prediction does not prevent saving: labels come next.
+Capture the lighting descriptor accurately; use separate sessions for additional
+lighting conditions. All captures are under data/calibration, outside disposable
+outputs and ignored by git. Close one camera program before opening another.
+
+Combine those sessions into ONE NEW portable dataset:
+python scripts/merge_vision_datasets.py data/calibration/hsv_side_dev_01/manifest.json data/calibration/hsv_side_val_01/manifest.json data/calibration/hsv_side_test_01/manifest.json --output-dir data/calibration/hsv_side_dataset_01
+
+The merger preserves split/session metadata. The loader rejects shared sessions,
+shared scenes, or identical color-image pixels crossing splits. This cannot
+automatically establish independence of near-duplicate photographs: you must
+collect genuinely separate arrangements. Continue labeling the MERGED dataset;
+the original raw captures remain unchanged.
+
+PART D - LABEL VISIBLE TUBE MATERIAL
+-------------------------------------
+python scripts/annotate_vision_dataset.py data/calibration/hsv_side_dataset_01/manifest.json
+
+This automatically selects whole-tube color mode for these captures. Each image
+supports three instance masks, matching this project's three target tubes:
+- 1 / 2 / 3 select a REGION instance. They do not identify robot-frame tubes.
+- K cycles the selected region's true color. Defaults are red, blue, green;
+  CHECK them against the actual image. Two regions may have the same color.
+- G starts a polygon: left-click vertices, right-click removes the last vertex,
+  then Enter fills it into the active mask. Trace the actual visible material.
+- M returns to painting. Left-drag paints; right-drag erases; [ / ] change brush size.
+- X clears the active mask and marks the region outside.
+- V cycles visibility: visible, partial, occluded, outside, absent.
+- I paints/erases shared ignore pixels when their label is genuinely uncertain.
+- S saves the reviewed image and advances; N skips it without saving; Q quits.
+
+Label ALL visible colored tube material: body and wide lip, including visible
+shaded material. Exclude the rack, background, unrelated colored clutter, bore
+holes and visible liquid that is not tube material. Preserve boundaries; erase
+background accidentally filled by polygons. Ignore genuinely ambiguous pixels,
+not ordinary false positives. Overlapping active instance masks must be corrected.
+Do not paint only a few color samples: evaluation needs complete visible masks.
+Do not use the current HSV predictions as ground truth.
+
+For an empty-rack/negative frame, leave all three regions unavailable and press S.
+For an occluded/outside tube, set visibility appropriately rather than guessing
+its hidden material. Check all targets before saving. Pending/skipped images are
+not used to fit or score; complete every intended validation/test annotation.
+Whole-tube color mode never creates tube identities, opening centers or mapping
+truth. Ring-only datasets keep their previous editor behavior and are not mixed
+with these whole-tube masks. To revisit reviewed labels use --include-labeled.
+
+PART E - FIT AND ADJUST HSV VALUES
+----------------------------------
+python scripts/tune_vision_hsv.py data/calibration/hsv_side_dataset_01/manifest.json --source physical --camera side --interactive --output-config config/hsv_side_webcam_candidate_v1.json
+
+The initial fit uses ONLY reviewed development masks. All three colors need usable
+development samples. It excludes very dark/nearly gray pixels whose hue is poorly
+defined, then estimates percentile bounds with margins. Negative images do not
+supply positive pixels; they are essential to evaluation. This is a starting
+candidate, not an automatically optimized classifier.
+
+Two windows open: controls and a 2x2 raw/red/green/blue-mask preview.
+Keys: 1 RED, 2 GREEN, 3 BLUE; N/P next/previous DEVELOPMENT image; S saves the new
+configuration; Q/Esc cancels without saving. Validation/test images never appear
+in this adjustment UI. If no file appears after quitting, you may have cancelled.
+
+Controls:
+- H start / H end select hue, 0..179 in OpenCV's 8-bit HSV representation.
+  Start greater than end means wrap across 179 -> 0, preserving red's two intervals.
+- S min/max select saturation, 0..255. Lower S min admits pale objects but also
+  neutral/reflected clutter. Raising it may remove faded or reflective tube pixels.
+- V min/max select brightness, 0..255. Lower V min may recover shaded material
+  while admitting dark background noise; overly high V min loses shadows.
+- Cleanup radius selects an odd morphological kernel: 0 -> 1 (no cleanup),
+  1 -> 3, 2 -> 5, etc. Large kernels can erase small/distant tube features.
+- Min area filters accepted REGION contours. It does not remove pixels from the
+  raw mask/pixel metrics. Boxes on masks show which regions survive that filter.
+
+Compare missed tube material and admitted background across MANY development
+views, not just one favorable image. Save with S only when the tradeoff is useful.
+Do not widen hue broadly to hide exposure/white-balance or labeling problems.
+Positive glare can become nearly white; HSV alone cannot reliably recover hue
+there. An unrelated object with the same appearance may remain a false positive;
+later geometry/ROI or object recognition is needed to distinguish it.
+
+To keep your existing manually adjusted values while making version 2:
+python scripts/tune_vision_hsv.py data/calibration/hsv_side_dataset_01/manifest.json --source physical --camera side --base-config config/hsv_side_webcam_candidate_v1.json --adjust-only --interactive --output-config config/hsv_side_webcam_candidate_v2.json
+
+Without --adjust-only, ranges are fitted again from development labels. Without
+--interactive, the initial candidate is saved without opening slider windows.
+Existing configuration files are never overwritten by the tuner.
+
+PART F - COMPARE AGAINST THE BASELINE ON VALIDATION IMAGES
+---------------------------------------------------------
+python scripts/evaluate_vision_dataset.py data/calibration/hsv_side_dataset_01/manifest.json --split validation --source physical --camera side --hsv-config config/hsv_side_webcam_candidate_v1.json --compare-config config/hsv_baseline.json --output-dir outputs/hsv_side_validation_v1
+
+Read outputs/hsv_side_validation_v1/summary.md and summary.json. The baseline
+and candidate are evaluated on the EXACT same held-out images. Reports include:
+- Per-color pixel precision, recall, F1 and mask IoU.
+- Per-color non-target-pixel false-positive rate; other colors count as non-target
+  pixels for the selected color. Empty denominators are n/a, never perfect.
+- Matched/missed/extra color regions and negative images with false detections.
+- Saved annotated failures plus results.csv, settings ID and label target type.
+
+Choose a candidate with useful recall AND acceptable background false positives.
+High recall from marking most of the image as colored is not success. Check
+every color, negative frames and failure images, not just one aggregate score.
+There is no universal physical acceptance threshold or automatic activation here.
+Some legacy JSON fields retain names such as matched_rings for compatibility;
+for target_type=tube_color_region these mean color regions, not detected openings.
+Reports use region terminology; opening-center metrics are unavailable for this mode.
+
+If validation is poor, diagnose missed material versus background inclusion,
+adjust on development views and reevaluate using a NEW config/report version.
+If you repeatedly optimize against validation, collect another independent
+validation session before treating its score as evidence of generalization.
+
+Once you select/freeze the candidate, evaluate the final TEST split ONCE:
+python scripts/evaluate_vision_dataset.py data/calibration/hsv_side_dataset_01/manifest.json --split test --source physical --camera side --hsv-config config/hsv_side_webcam_candidate_v1.json --compare-config config/hsv_baseline.json --output-dir outputs/hsv_side_test_v1
+
+If you tune after seeing test results, those images are no longer a final test;
+collect a fresh independent test session. Keep the frozen config and its reports.
+
+PART G - RUN THE COMBINED COLOR + RACK/DISH PREVIEW
+--------------------------------------------------
+Remove the ChArUco board and show the rack/dish with correctly sized/mounted tags.
+After the intrinsic calibration in Part A, load the selected HSV file explicitly:
+
+python scripts/preview_physical_vision.py --profile config/camera_side_webcam.json --calibration config/camera_side_physical_94pct.json --source 0 --hsv-config config/hsv_side_webcam_candidate_v1.json --output-dir data/calibration/side_color_pose_preview_01
+
+S saves raw/annotated frames and JSON; Q/Esc closes. The saved HSV minimum area
+and cleanup are honored; --min-area is only an explicit optional override.
+Colors are 2D regions. Rack/dish 6DOF frames come separately from RGB ArUco and
+fixed measured tag mounts. A color-body centroid is NOT a tube-opening center.
+No tube identity, occupied-slot assignment, robot-base pose or motion is inferred
+from this HSV calibration. Metric distance accuracy still needs measured checks.
+
+Per-camera configs record the development inputs, target type, camera profile
+and known fixed settings. Wrong role/device/model/resolution and known fixed
+control changes reject. Unknown/unsupported readbacks cannot be authenticated;
+manually confirm that the selected physical lens and lighting match the data.
+Unbound old baseline files remain available for comparison and are identified
+as unbound in the physical preview; they are not physical HSV calibration.
+
+PART H - WRIST CAMERA AND FUTURE REPLACEMENTS
+--------------------------------------------
+Repeat Parts B-G independently for the Logitech C920, using:
+  --profile config/camera_wrist_c920.json
+  --camera 1                (capture demo; use its ACTUAL index)
+  --source 1                (geometry/combined preview tools)
+  --camera wrist            (offline HSV fitter/evaluator role selector)
+Use distinct wrist_* sessions/directories and an HSV file such as
+config/hsv_wrist_c920_candidate_v1.json. Do not mix computer-webcam and C920
+samples in one fit, even at the same resolution. A new physical camera needs a
+distinct profile/device_label, fresh intrinsics, new HSV data and validation.
+
+WHAT HAS AND HAS NOT BEEN VERIFIED
+-----------------------------------
+Automated checks use synthetic color pixels, masks and mocked camera/GUI inputs.
+They verify fitting, split separation, red wraparound, UI save/cancel, metadata,
+scoring and camera/profile mismatches. Real lighting, masks, camera controls and
+measured performance must be checked by running the steps above. No real HSV
+calibration or measured physical intrinsic values are supplied in the repository.
+No additional Python package is required beyond the project's existing environment.

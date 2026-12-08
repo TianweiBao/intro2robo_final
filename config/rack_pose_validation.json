@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "max_opening_position_error_m": 0.005,
+  "max_rack_rotation_error_deg": 2.0,
+  "note": "Simulation evaluation acceptance: every physical top-plane opening must meet the position limit and the full rack rotation must meet the angular limit. These are not runtime confidence probabilities or robot-motion authorization."
+}

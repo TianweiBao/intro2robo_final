@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "status": "approved_and_mounted_in_simulation",
+  "dictionary": "DICT_4X4_50",
+  "marker_length_m": 0.03,
+  "white_margin_each_side_m": 0.005,
+  "frame_convention": "Positions and normals in parent body frame; rack front=-Y, back=+Y, left=-X, right=+X, Z up. Vertical tags have image top toward +Z; dish tag image top toward +Y.",
+  "orientation_convention": "rotation_matrix_parent_from_marker maps marker coordinates to the parent frame. Columns are image right (+X), image top (+Y), outward normal (+Z); origin is black-square center. Units: meters.",
+  "surface_offset_m": 0.0002,
+  "calibration_status": "Tags 12/13 centers updated from user-measured 37.6 mm white-tile edges in config/labware_measurements.json. Other mounts/orientations remain nominal. Simulation retains 30 mm black squares; physical geometry uses 28.2 mm.",
+  "markers": [
+    {"id": 17, "label": "front upper tab (replaces retired tag 10)", "body": "tube_rack", "dictionary": "DICT_4X4_50", "marker_length_m": 0.03, "position_m": [0, -0.0502, 0.15], "normal": [0, -1, 0], "rotation_matrix_parent_from_marker": [[1, 0, 0], [0, 0, -1], [0, 1, 0]]},
+    {"id": 11, "label": "back upper tab", "body": "tube_rack", "dictionary": "DICT_4X4_50", "marker_length_m": 0.03, "position_m": [0, 0.0502, 0.15], "normal": [0, 1, 0], "rotation_matrix_parent_from_marker": [[-1, 0, 0], [0, 0, 1], [0, 1, 0]]},
+    {"id": 12, "label": "left outer support; measured white-edge offsets", "body": "tube_rack", "dictionary": "DICT_4X4_50", "marker_length_m": 0.03, "position_m": [-0.0502, 0.0003, 0.0952], "normal": [-1, 0, 0], "rotation_matrix_parent_from_marker": [[0, 0, -1], [-1, 0, 0], [0, 1, 0]]},
+    {"id": 13, "label": "right outer support; measured white-edge offsets", "body": "tube_rack", "dictionary": "DICT_4X4_50", "marker_length_m": 0.03, "position_m": [0.0502, 0.0005, 0.0962], "normal": [1, 0, 0], "rotation_matrix_parent_from_marker": [[0, 0, 1], [1, 0, 0], [0, 1, 0]]},
+    {"id": 14, "label": "inside dish floor center, facing up", "body": "dish", "dictionary": "DICT_4X4_50", "marker_length_m": 0.03, "position_m": [0, 0, 0.0032], "normal": [0, 0, 1], "rotation_matrix_parent_from_marker": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]}
+  ]
+}

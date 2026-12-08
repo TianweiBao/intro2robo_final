@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "units": "meters",
+  "kind": "fixed_geometry",
+  "provenance": "Measured 50 mm rack hole pitch, top-plate center origin; opening plane Z=0. Axes parallel to rack.",
+  "note": "tube_1..tube_4 are physical opening frames, mapped to slot_1..slot_4; they are not the simulator's three logical liquid containers. Occupancy/color are not defined by these frames. The provisional 1.5 mm lip/rim offset is excluded.",
+  "transforms": {
+    "T_rack_from_tube_1": {"to_frame": "rack", "from_frame": "tube_1", "slot": "slot_1", "matrix": [[1,0,0,-0.025],[0,1,0,-0.025],[0,0,1,0],[0,0,0,1]]},
+    "T_rack_from_tube_2": {"to_frame": "rack", "from_frame": "tube_2", "slot": "slot_2", "matrix": [[1,0,0,0.025],[0,1,0,-0.025],[0,0,1,0],[0,0,0,1]]},
+    "T_rack_from_tube_3": {"to_frame": "rack", "from_frame": "tube_3", "slot": "slot_3", "matrix": [[1,0,0,-0.025],[0,1,0,0.025],[0,0,1,0],[0,0,0,1]]},
+    "T_rack_from_tube_4": {"to_frame": "rack", "from_frame": "tube_4", "slot": "slot_4", "matrix": [[1,0,0,0.025],[0,1,0,0.025],[0,0,1,0],[0,0,0,1]]}
+  }
+}

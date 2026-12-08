@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "note": "Copy next to your independently captured check images. REPLACE filenames and null references with actual measurements; this is not measured data. Range alone validates range, not full XYZ position.",
+  "cases": [
+    {
+      "image": "frame_00000_raw.png",
+      "target": "rack",
+      "reference": {"range_m": null, "position_camera_m": null},
+      "reference_notes": "Measure optical-center to rack-top-center 3D range in meters; record method/uncertainty. Optional position_camera_m is XYZ in the camera optical frame.",
+      "expected_colors": ["red", "green", "blue"]
+    },
+    {
+      "image": "frame_00001_raw.png",
+      "target": "dish",
+      "reference": {"range_m": null, "position_camera_m": null},
+      "reference_notes": "Measure optical-center to inside-dish-floor center. Do not use distance to the rim or camera housing."
+    }
+  ]
+}

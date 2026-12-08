@@ -1,0 +1,162 @@
+{
+  "status": "PLACEMENT_REFERENCE_NO_MODEL_EDITS",
+  "dictionary": "DICT_4X4_50",
+  "marker_length_m": 0.03,
+  "white_margin_each_side_m": 0.005,
+  "tile_size_m": 0.04,
+  "rack_frame": "Footprint center; front=-Y; back=+Y; left=-X; right=+X; Z up",
+  "placement_offset_m": 0.0002,
+  "markers": [
+    {
+      "id": 17,
+      "label": "FRONT TAB",
+      "position_m": [
+        0,
+        -0.0502,
+        0.15
+      ],
+      "normal": [
+        0,
+        -1,
+        0
+      ],
+      "surface_mm": [
+        40,
+        40
+      ]
+    },
+    {
+      "id": 11,
+      "label": "BACK TAB",
+      "position_m": [
+        0,
+        0.0502,
+        0.15
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ],
+      "surface_mm": [
+        40,
+        40
+      ]
+    },
+    {
+      "id": 12,
+      "label": "LEFT SUPPORT",
+      "position_m": [
+        -0.0502,
+        0.0003,
+        0.0952
+      ],
+      "normal": [
+        -1,
+        0,
+        0
+      ],
+      "surface_mm": [
+        50,
+        150
+      ]
+    },
+    {
+      "id": 13,
+      "label": "RIGHT SUPPORT",
+      "position_m": [
+        0.0502,
+        0.0005,
+        0.0962
+      ],
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "surface_mm": [
+        50,
+        150
+      ]
+    },
+    {
+      "id": 14,
+      "label": "DISH FLOOR CENTER",
+      "position_m": [
+        0,
+        0,
+        0.0032
+      ],
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "surface_mm": [
+        136.44620885416083,
+        136.44620885416083
+      ]
+    }
+  ],
+  "views": [
+    {
+      "view": "rack_front_right",
+      "expected_ids": [
+        13,
+        17
+      ],
+      "decoded_ids": [
+        13,
+        17
+      ],
+      "annotated_decoded_ids": [
+        13,
+        17
+      ]
+    },
+    {
+      "view": "rack_back_left",
+      "expected_ids": [
+        11,
+        12
+      ],
+      "decoded_ids": [
+        11,
+        12
+      ],
+      "annotated_decoded_ids": [
+        11,
+        12
+      ]
+    },
+    {
+      "view": "dish_floor",
+      "expected_ids": [
+        14
+      ],
+      "decoded_ids": [
+        14
+      ],
+      "annotated_decoded_ids": [
+        14
+      ]
+    }
+  ],
+  "protected_files_unchanged": true,
+  "protected_file_hashes": {
+    "models\\scene.xml": "b5145b85f70df9cf1b1e3f0706384382df1b88b6742e5afd6df3f566e1921994",
+    "models\\assets\\tubeholderstl.stl": "ba29ee5147ce4378453ba798fd4d747e7cc94e0346474737228991d6ce71f71f",
+    "pipette_sim\\scene_builder.py": "64a2417bf8fff2da74473288c7d0ef6381ddd616bdaa70f9a2570ff4fd7604f5",
+    "config\\rack_layout.json": "af456b1d6460cdb3ec7398f2fa218ac07175ab14ee880ab0be851e9091e1e547",
+    "aruco\\tag_manifest.json": "2d81a51ca54aaccf52fb85311ece066bcc0a48003131442fb95515e667f3bb19"
+  },
+  "notes": [
+    "No active model or detection configuration was modified.",
+    "Tabs are exactly the 40 mm tile size; do not crop the white margins.",
+    "Support tags use the outward broad faces, not their 10 mm-thick edges.",
+    "Dish marker sits on the upper face of the bottom, facing up.",
+    "Tag 17 replaces retired tag 10 at the same front mount.",
+    "Tags 12/13 centers use reported physical white-edge offsets; other mounts and all orientations remain nominal.",
+    "See docs/labware_mounting.txt; this preview uses nominal 40 mm tiles, not physical 37.6 mm tiles."
+  ]
+}

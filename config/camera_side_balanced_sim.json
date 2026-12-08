@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "scope": "simulation_only",
+  "camera": "side",
+  "robot_base_frame": "base_link",
+  "image_size_px": [
+    1280,
+    720
+  ],
+  "camera_matrix": [
+    [
+      869.1168824543142,
+      0.0,
+      639.5
+    ],
+    [
+      0.0,
+      869.1168824543142,
+      359.5
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "distortion_coefficients": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "vertical_fov_deg": 45.0,
+  "T_base_from_camera": [
+    [
+      -0.2928440268328122,
+      0.46653557041331345,
+      -0.8346178391859759,
+      0.8100330964481186
+    ],
+    [
+      0.9561602250398953,
+      0.1428862564272397,
+      -0.2556191342131217,
+      0.011323852328071121
+    ],
+    [
+      0.0,
+      -0.8728849175368615,
+      -0.48792614270672835,
+      0.4308761165792433
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "provenance": "Known mounting calibration from declared simulation camera geometry and identity base_link; not estimated from labware/world detections",
+  "note": "OpenCV optical axes. Valid only for this camera mount, resolution, and optics; replace with measured hardware intrinsics/extrinsics. No runtime calibration updates."
+}

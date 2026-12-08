@@ -1,0 +1,43 @@
+{
+  "png_files": 8,
+  "png_rotations_checked": 4,
+  "quiet_zone_px": 100,
+  "png_dpi": 508,
+  "pdf_pages": 2,
+  "pdf_render_dpi": 300,
+  "pdf_renderer": "PDFium (Poppler unavailable)",
+  "pdf_page_checks": [
+    {
+      "page": 1,
+      "decoded_ids": [
+        17
+      ]
+    },
+    {
+      "page": 2,
+      "decoded_ids": [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ]
+    }
+  ],
+  "vector_black_square_mm": 30,
+  "vector_tile_mm": 40,
+  "active_rack_ids": [
+    17,
+    11,
+    12,
+    13
+  ],
+  "dish_id": 14,
+  "retired_rack_ids": [
+    10
+  ],
+  "pdf_sha256": "34ff5073a8189d3f65d85a55de50315caa09168996b254b27902931b825ab747"
+}

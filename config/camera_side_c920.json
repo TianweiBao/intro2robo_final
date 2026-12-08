@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "camera": "side",
+  "device_label": "logitech_c920_temporary_side",
+  "model": "Logitech C920 Pro HD",
+  "image_size_px": [1280, 720],
+  "stream_description": "Raw BGR USB webcam stream, no software crop/zoom/mirror/undistortion",
+  "controls": {
+    "autofocus": 0,
+    "focus": 0,
+    "auto_white_balance": 0,
+    "white_balance_temperature": 2354,
+    "exposure": -7
+  },
+  "note": "Temporary side-camera use of the Logitech C920. DirectShow source 2 was confirmed at 1280x720; focus 0, white balance 2354, and exposure -7 were manually locked in the native driver dialog. Confirm those settings before every session. A different camera, stream mode, or optical setting requires a separate calibration. Serial identity is not verified by OpenCV."
+}
