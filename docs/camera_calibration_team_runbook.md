@@ -1,5 +1,39 @@
 # ArUco and HSV Camera Calibration Team Runbook
 
+## Current setup decision and shorter calibration workflow
+
+Read [the living handover](handoff_2026-12-08_pipetting_proof.md) for the current
+hardware state and unfinished actions. The older WORK procedure below remains
+specific to the unchanged wrist/tool setup; it does not describe a completed
+autonomous insertion. The latest route encountered a J6 limit.
+
+For a new stationary overhead C920 setup, use one command from the project root
+in the `kinova` environment:
+
+```powershell
+python scripts/calibration_workflow.py --setup overhead-c920 --source 2
+```
+
+Press **S** for 24 varied training views, then 8 new check views. Fitting runs
+automatically; the next window captures the clear plate, then opens numbered-hole
+annotation and fits/checks the fixed-camera registration. **K** skips a hidden
+hole; **U** undoes; **S** saves annotation. Both fit/check groups need at least
+four non-collinear visible points. Keep the final camera mounting/focus unchanged.
+
+The same entry point supports `--setup side-innomaker --source 3`,
+`--setup overhead-d435 --source auto` (optional RealSense SDK), and
+`--setup wrist-c920 --source 2 --with-hand-eye`. Add `--plan` to inspect without
+hardware. `--intrinsics <file>` skips intrinsic capture only for matching optics,
+device/profile and mode. Source indices must be checked after USB reconnection.
+
+Outputs are separate candidates. A plate-plane pass still needs an independent
+check at tube-rim height, current tip/TCP alignment and an HSV review. Overhead
+robot control is not integrated yet; do not run the wrist controller with a
+relocated camera. See [the setup decision and offline diagnosis](camera_setup_decision_2026-12-08.txt)
+for the evidence, camera comparison and limits.
+
+## Existing wrist/side setup reference
+
 Follow this runbook from the project root. Do not reuse an existing capture, report, or configuration path. Increment the run number instead.
 
 This runbook uses:
@@ -11,6 +45,93 @@ This runbook uses:
 - Measured rack/dish ArUco black square: 28.2 mm.
 - Side camera for ArUco rack/dish geometry.
 - Wrist camera for final tube-color HSV calibration.
+
+## Current physical WORK handoff (2026-12-08)
+
+The plate was moved, so the side camera was registered again using
+`data/calibration/side_plate_grid_marked_03/plate_grid_clicks.json`.
+The operator confirmed native Kinova Base +X toward row 1..9 and +Y toward
+label 9. These are the negative X and negative Y directions of the saved
+numbered grid: `T_base_from_plate = diag(-1, -1, 1, 1)`.
+
+Active registration is `config/physical_calibration.json`, sourced from
+`outputs/side_plate_grid_extrinsic_04/result.json` and
+`config/physical_plate_frame_02.json`. Held-out plate-plane error is RMS
+1.040 mm, maximum 1.570 mm. This checks the plate plane; it does not establish
+insertion accuracy at the elevated rack.
+
+The saved paired rim photo and robot pose were reprocessed without repeating
+the physical rim teach. Use `config/rack_work_red_01_candidate.json`; its
+source is `outputs/rack_work_teach_recomputed_02/`. It assumes the same pipette
+mount, fixed taught tool orientation, level rack and matching tube seating.
+WORK places the tip nominally 10 mm above the rim plane at the rack center.
+The 20 mm insertion target remains an offline proposal.
+
+Next, return the rack to the side-camera view with at least two tags visible.
+Close other applications holding that camera, then run from the project root:
+
+```powershell
+conda activate kinova
+python scripts/preview_physical_work.py --source 3 --backend dshow
+```
+
+This preview has no robot connection. Check that the yellow `RACK CENTER`
+cross lies at the physical rack center and labels 1..4 mark the openings.
+The cross is on the rack plane, not the elevated tip. Keep the rack still and
+press **S** to save the observation and proposed WORK tool coordinates;
+**Q/Esc** exits. Output is a new `outputs/physical_work_preview_*/` directory.
+Source indices can change after reconnecting USB devices; the current side
+source is 3 and wrist source is 2.
+
+After checking and saving the preview, the supervised physical WORK move is:
+
+```powershell
+python scripts/move_to_physical_work.py --preview outputs/physical_work_preview_20261208T160928297763Z/work_preview.json --source 3 --execute
+```
+
+That path is the checked preview from this session; use the newly saved path if
+repeating the preview. Close other side-camera views first. Keep the rack fixed
+and maintain the taught tool orientation. This command acquires fresh rack
+observations, reads the robot's commanded and measured pose references, and
+prints the route. Review clearance for the complete tool/camera assembly and
+type **WORK** to start. Omitting `--execute` prints the route without motion.
+
+The route lifts 20 mm above the higher of the current height and WORK, moves in
+XY at that height, then lowers vertically to WORK. Each stage uses one finite
+Cartesian action at 5 mm/s and waits up to 15 seconds for a quiet endpoint.
+Targets remain anchored to the initial commanded/measured references; there
+are no velocity pulses or endpoint retries. Settled endpoint tolerances are
+1 mm XY and 0.75 mm Z. The local trial permits at most 150 mm XY and 50 mm
+start-to-WORK height difference, with tool orientation within 1 degree of the
+rim teach. Fresh side-camera checks stop the trial on observed rack movement
+over 3 mm / 1.5 degrees, or loss of usable rack observations for a second.
+Ctrl+C stops execution. The camera checks do not provide obstacle detection.
+
+Multi-tag tracking is preferred. During the WORK move, a single unambiguous
+tag (11 or 13 in the current checked preview) can also track the rack. Its
+pose is compared with that same tag's solution in the saved preview image,
+which anchors relative motion to the checked joint rack pose. This cancels the
+roughly 9 mm single-versus-joint position discrepancy seen in this saved image;
+it does not establish stand-alone single-tag positioning accuracy. When
+starting on one tag, WORK retains the checked multi-tag preview coordinates.
+The rack must remain at the checked location during this trial.
+
+Single-tag tracking still requires an unambiguous valid estimate, reprojection
+RMSE at most 1.5 px, sufficient image size (at least 4 px per cell), and agreement
+with the anchored rack pose within the existing 3 mm / 1.5 degree limits. Tags
+without a usable reference in the saved image are not accepted. Startup allows
+five seconds for camera acquisition; tracking loss during a route still stops
+after one second. Failure reports include the last pose status, rejected tags
+and `last_side_raw.png` when a frame was received. Capturing a new preview or
+rim teach still requires two tags.
+
+After arrival, visually check actual tip clearance from the side. The first
+hardware run must confirm the nominal 10 mm clearance; this command does not
+scan, insert or actuate the pipette. Reports are saved under
+`outputs/physical_work_move_*/report.json`.
+
+If the side camera, robot base or plate moves again, repeat side-to-base
+registration and recompute the rim teach before using this handoff.
 
 ## 1. Open the project environment
 

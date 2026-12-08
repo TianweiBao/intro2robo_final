@@ -20,12 +20,16 @@ import numpy as np
 from pipette_sim.camera_calibration import DEFAULT_BOARD, board_observation, load_board, rescale_board_definition
 from pipette_sim.physical_camera import (PhysicalCamera, load_profile, resolve_source,
                                         source_arguments, utc_now, write_json)
+from pipette_sim.realsense_camera import open_calibration_camera
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--profile', type=Path, required=True)
-    source_arguments(parser)
+    source_arguments(parser, allow_realsense=True)
+    parser.add_argument('--guided', action='store_true', help='S collects train then check views and finishes at the target counts')
+    parser.add_argument('--train-views', type=int, default=24)
+    parser.add_argument('--check-views', type=int, default=8)
     parser.add_argument('--output-dir', type=Path)
     parser.add_argument('--board', type=Path, default=DEFAULT_BOARD)
     parser.add_argument('--measured-square-mm', type=float,
@@ -36,7 +40,11 @@ def main():
     parser.add_argument('--focus-assist', action='store_true',
                         help='live full-frame and center-detail views with ChArUco/blur feedback; saves nothing')
     args = parser.parse_args()
+    if args.guided and (args.train_views < 12 or args.check_views < 5):
+        parser.error('Guided capture needs at least 12 train and 5 independent check views')
     profile = load_profile(args.profile)
+    if args.focus is not None:
+        profile['controls'].update(autofocus=0, focus=args.focus)
     if args.probe and args.focus_assist:
         parser.error('--probe and --focus-assist are mutually exclusive')
     collecting = not args.probe and not args.focus_assist
@@ -50,10 +58,13 @@ def main():
             parser.error('Measured square pitch must be finite and positive')
         definition = rescale_board_definition(definition,args.measured_square_mm)
         definition['physical_measurement']['recorded_utc'] = utc_now()
-    camera = PhysicalCamera(resolve_source(args), profile, backend=args.backend, focus=args.focus)
+    factory = open_calibration_camera if args.backend == 'realsense' else PhysicalCamera
+    camera = factory(resolve_source(args), profile, backend=args.backend, focus=args.focus)
     try:
         bgr, stamp = camera.read()
         metadata = camera.metadata()
+        if metadata.get('serial_number'):
+            print('SDK camera identity:', metadata.get('device_name'), '| serial:', metadata['serial_number'])
         print('Reported focus controls:', {k:metadata['reported_controls'][k] for k in ('autofocus','focus','zoom')})
         for warning in metadata['warnings']:
             print('Camera setting:', warning)
@@ -111,6 +122,8 @@ def main():
         cv2.namedWindow(capture_window, cv2.WINDOW_NORMAL)
         cv2.resizeWindow(capture_window, 1280, 720)
         print('C: training | V: independent validation | Q/Esc: finish. Move/tilt board across image, vary distance.')
+        if args.guided:
+            print(f'Guided: S saves {args.train_views} training views, then {args.check_views} new check poses. Fit runs next in the workflow.')
         print(f'Display is a scaled view of the complete {profile["image_size_px"][0]}x{profile["image_size_px"][1]} frame; saved PNGs remain full resolution.')
         while True:
             observation = board_observation(bgr, board, min_corners=args.min_corners, min_blur=args.min_blur)
@@ -138,11 +151,15 @@ def main():
             else:
                 geometry = f'center/span unavailable | covered grid cells {len(covered_cells)}/9'
             cv2.putText(view, geometry, (12, 51), cv2.FONT_HERSHEY_SIMPLEX, .5, (0, 220, 255), 1)
-            cv2.putText(view, 'C train | V check | Q quit | Fill all 9 grid cells; include span >=0.40 views',
+            hint = (f'S save: {"TRAIN" if counts["train"] < args.train_views else "NEW CHECK POSE"} | Q quit' if args.guided else
+                    'C train | V check | Q quit | Fill all 9 grid cells; include span >=0.40 views')
+            cv2.putText(view, hint,
                         (12, 75), cv2.FONT_HERSHEY_SIMPLEX, .5, (0, 220, 255), 1)
             cv2.rectangle(view, (0, 0), (width-1, height-1), (0, 220, 255), 3)
             cv2.imshow(capture_window, view)
             key = cv2.waitKey(1) & 0xff
+            if args.guided and key in (ord('s'), ord('S')):
+                key = ord('c') if counts['train'] < args.train_views else ord('v')
             if key in (ord('q'), ord('Q'), 27) or cv2.getWindowProperty(capture_window, cv2.WND_PROP_VISIBLE) < 1:
                 break
             if key in (ord('c'), ord('C'), ord('v'), ord('V')):
@@ -163,6 +180,14 @@ def main():
                         manifest['capture_metadata'] = camera.metadata()
                         write_json(args.output_dir/'manifest.json', manifest)
                         print('Saved', relative, manifest['images'][-1]['split'])
+                        if args.guided:
+                            train_count = sum(row['split'] == 'train' for row in manifest['images'])
+                            check_count = sum(row['split'] == 'validation' for row in manifest['images'])
+                            if train_count == args.train_views and check_count == 0:
+                                print('Training complete. Use NEW board poses for the independent check set.')
+                            if train_count >= args.train_views and check_count >= args.check_views:
+                                print('Guided capture complete.')
+                                break
             bgr, stamp = camera.read()
     finally:
         camera.close()

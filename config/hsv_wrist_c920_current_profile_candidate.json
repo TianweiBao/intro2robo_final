@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "name": "candidate_physical_wrist_current_profile",
+  "min_area_px": 20.0,
+  "kernel_size": 3,
+  "hsv_ranges": {
+    "red": [
+      {"lower": [174, 203, 157], "upper": [179, 255, 250]},
+      {"lower": [0, 203, 157], "upper": [6, 255, 250]}
+    ],
+    "green": [
+      {"lower": [57, 94, 59], "upper": [81, 249, 255]}
+    ],
+    "blue": [
+      {"lower": [105, 216, 127], "upper": [118, 255, 255]}
+    ]
+  },
+  "target_type": "tube_color_region",
+  "camera_binding": {
+    "device_profile": {
+      "schema_version": 1,
+      "camera": "wrist",
+      "device_label": "logitech_c920_wrist",
+      "model": "Logitech C920 Pro HD",
+      "image_size_px": [1280, 720],
+      "fourcc": "MJPG",
+      "fps": 30,
+      "stream_description": "1280x720 at 30 fps, MJPEG requested, raw decoded BGR with no software crop/mirror/rotation/undistortion",
+      "controls": {
+        "autofocus": 0,
+        "focus": 0,
+        "exposure": -6,
+        "auto_white_balance": 0,
+        "white_balance_temperature": 2534,
+        "zoom": 100
+      },
+      "note": "Dedicated wrist-camera profile; serial identity is user-declared and must be reconfirmed."
+    },
+    "fixed_controls": {
+      "autofocus": 2.0,
+      "focus": 0.0,
+      "exposure": -6.0,
+      "auto_white_balance": 0.0,
+      "white_balance_temperature": 2534.0,
+      "zoom": 100.0
+    }
+  },
+  "provenance": "HSV ranges copied from tested config 03abb79c26ba; metadata rebound to the final C920 profile. Requires live confirmation under locked white balance before local-alignment use."
+}

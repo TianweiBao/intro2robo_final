@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "scope": "hybrid_centered_wrist_observation_to_tip_xy_candidate",
+  "status": "validated_candidate",
+  "created_utc": "2026-12-08T13:55:01.688549+00:00",
+  "source_manifests": [
+    "data\\calibration\\hybrid_observation_offset_red_02\\manifest.json",
+    "data\\calibration\\hybrid_observation_offset_red_04\\manifest.json"
+  ],
+  "local_xy_calibration": "config\\wrist_local_xy_red_02_candidate.json",
+  "side_calibration": "config\\camera_side_innomaker_physical_94pct_03.json",
+  "hsv_config": "config\\hsv_wrist_c920_current_profile_candidate.json",
+  "hsv_config_id": "79121bd032a5",
+  "requested_color": "red",
+  "reference_pixel_xy": [
+    640.0,
+    360.0
+  ],
+  "centered_observation_to_tip_aligned_base_xy_m": [
+    0.07766153054062684,
+    -0.010261738426265201
+  ],
+  "pair_count": 5,
+  "inlier_count": 5,
+  "required_inlier_count": 4,
+  "offset_residual_mean_mm": 2.3470886758687888,
+  "offset_residual_max_mm": 2.7864419801958604,
+  "max_allowed_offset_residual_mm": 4.0,
+  "pairs": [
+    {
+      "manifest_index": 1,
+      "pair_index": 1,
+      "observed_centroid_px": [
+        629.0,
+        524.0
+      ],
+      "centered_observation_base_xy_m": [
+        0.3028812018458725,
+        -0.059922261501516194
+      ],
+      "aligned_base_xy_m": [
+        0.3825811743736267,
+        -0.0684506744146347
+      ],
+      "centered_observation_to_aligned_base_xy_m": [
+        0.07969997252775418,
+        -0.00852841291311851
+      ],
+      "rack_shift_within_pair_mm": 0.7577331123395069,
+      "rack_rotation_within_pair_deg": 0.1569085471863904,
+      "offset_residual_mm": 2.675754672874346,
+      "inlier": true
+    },
+    {
+      "manifest_index": 1,
+      "pair_index": 2,
+      "observed_centroid_px": [
+        613.0,
+        459.0
+      ],
+      "centered_observation_base_xy_m": [
+        0.2938423346136066,
+        -0.13069836405140617
+      ],
+      "aligned_base_xy_m": [
+        0.3738343417644501,
+        -0.1400659754872322
+      ],
+      "centered_observation_to_aligned_base_xy_m": [
+        0.07999200715084348,
+        -0.00936761143582604
+      ],
+      "rack_shift_within_pair_mm": 0.6542536697805057,
+      "rack_rotation_within_pair_deg": 0.22665778613639356,
+      "offset_residual_mm": 2.496113840712925,
+      "inlier": true
+    },
+    {
+      "manifest_index": 1,
+      "pair_index": 3,
+      "observed_centroid_px": [
+        603.0,
+        502.0
+      ],
+      "centered_observation_base_xy_m": [
+        0.2944061510580028,
+        0.011154205831316577
+      ],
+      "aligned_base_xy_m": [
+        0.3709913194179535,
+        -0.00030225422233343124
+      ],
+      "centered_observation_to_aligned_base_xy_m": [
+        0.07658516835995072,
+        -0.011456460053650008
+      ],
+      "rack_shift_within_pair_mm": 1.3390465206024718,
+      "rack_rotation_within_pair_deg": 0.18294047771711666,
+      "offset_residual_mm": 1.608078142047476,
+      "inlier": true
+    },
+    {
+      "manifest_index": 2,
+      "pair_index": 1,
+      "observed_centroid_px": [
+        618.0,
+        569.0
+      ],
+      "centered_observation_base_xy_m": [
+        0.3188110223913436,
+        -0.03846738202061379
+      ],
+      "aligned_base_xy_m": [
+        0.39510682225227356,
+        -0.051157914102077484
+      ],
+      "centered_observation_to_aligned_base_xy_m": [
+        0.07629579986092994,
+        -0.012690532081463694
+      ],
+      "rack_shift_within_pair_mm": 0.6816816552843231,
+      "rack_rotation_within_pair_deg": 0.08623492600928337,
+      "offset_residual_mm": 2.7864419801958604,
+      "inlier": true
+    },
+    {
+      "manifest_index": 2,
+      "pair_index": 2,
+      "observed_centroid_px": [
+        618.0,
+        532.0
+      ],
+      "centered_observation_base_xy_m": [
+        0.31470997624473734,
+        -0.0070784152763992
+      ],
+      "aligned_base_xy_m": [
+        0.39044468104839325,
+        -0.016344090923666954
+      ],
+      "centered_observation_to_aligned_base_xy_m": [
+        0.0757347048036559,
+        -0.009265675647267754
+      ],
+      "rack_shift_within_pair_mm": 0.12901323389150787,
+      "rack_rotation_within_pair_deg": 0.1383754263790299,
+      "offset_residual_mm": 2.1690547435133367,
+      "inlier": true
+    }
+  ],
+  "robot_motion_authorized": false,
+  "command_sequence": [
+    "Use the local wrist map to place the requested color centroid at reference_pixel_xy.",
+    "After a fresh side-camera rack-stationarity check, translate in base XY by centered_observation_to_tip_aligned_base_xy_m.",
+    "This candidate does not authorize descent or autonomous motion."
+  ],
+  "limitations": [
+    "Valid only at the captured tool Z/orientation, camera settings, rack/tube geometry, and local workspace.",
+    "Side-camera rack consistency is checked within calibration pairs; runtime verification remains required.",
+    "A separate supervised clearance validation is required before any descent."
+  ]
+}

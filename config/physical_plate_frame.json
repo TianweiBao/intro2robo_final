@@ -2,7 +2,7 @@
   "schema_version": 1,
   "scope": "physical_fixture_measurement",
   "units": "meters",
-  "status": "validated_plate_to_base_nominal",
+  "status": "validated_plate_to_base_direction_corrected",
   "robot_motion_authorized": false,
   "robot": {
     "manufacturer": "Kinova",
@@ -11,55 +11,92 @@
     "base_frame_origin": "center of the physical base mounting plane",
     "base_frame_evidence": {
       "official_ros2_description": "Kinovarobotics/ros2_kortex kortex_description/robots/gen3_lite.urdf",
-      "joint_1_origin_from_base_link_m": [0.0, 0.0, 0.12825],
-      "official_base_mesh_z_bounds_m": [0.0, 0.128],
+      "joint_1_origin_from_base_link_m": [
+        0,
+        0,
+        0.12825
+      ],
+      "official_base_mesh_z_bounds_m": [
+        0,
+        0.128
+      ],
       "local_official_mesh": "models/assets/gen3_lite/base_link.stl",
       "local_mesh_sha256": "84025360B601D1AFDEC0B65F1FCFC1E1FF12C91DB9E8952F38D89F20BD54FB6D"
     }
   },
   "plate": {
-    "size_xy_m": [0.30, 0.30],
-    "grid_pitch_xy_m": [0.025, 0.025],
-    "grid_intervals_xy": [12, 12],
+    "size_xy_m": [
+      0.3,
+      0.3
+    ],
+    "grid_pitch_xy_m": [
+      0.025,
+      0.025
+    ],
+    "grid_intervals_xy": [
+      12,
+      12
+    ],
     "origin": "center grid hole directly below the center of the robot base",
-    "x_axis": "toward the front plate edge; red arrow in the 2026-12-07 physical setup photo",
-    "y_axis": "away from the viewing position; green arrow in the 2026-12-07 physical setup photo",
+    "x_axis": "Increasing numbered-grid X: opposite the direction from robot base toward the row labeled 1..9 (that row is grid X=-5).",
+    "y_axis": "Increasing numbered-grid Y: from label 9 toward label 1.",
     "z_axis": "normal to the plate, upward"
   },
   "base_mount": {
     "xy_origin_alignment": "robot base center projected onto the plate center hole",
     "base_bottom_flush_with_plate_top": true,
-    "base_origin_z_from_plate_top_m": 0.0,
+    "base_origin_z_from_plate_top_m": 0,
     "alignment_validation": {
       "result": "passed",
-      "method": "low-speed Cartesian base-frame jog compared with the plate hole-grid axes",
-      "reported_max_absolute_xy_yaw_deg": 1.0,
+      "method": "Earlier reported parallel-axis angular alignment, followed by explicit native Base +X/+Y jog direction checks against numbered holes.",
+      "reported_max_absolute_xy_yaw_deg": 1,
       "reported_bound_is_strict": true,
-      "acceptance_gate_deg": 2.0,
-      "provenance": "User measurement reported 2026-12-08"
+      "acceptance_gate_deg": 2,
+      "provenance": "User confirmed native +X toward row 1..9 (grid X=-5) and native +Y toward label 9 (decreasing grid Y), 2026-12-08. The older angular parallelism bound is retained; direction checking alone does not remeasure its magnitude."
     },
     "observed_base_axis_alignment": {
-      "base_positive_x": "plate positive x / front / red arrow",
-      "base_positive_y": "plate positive y / away / green arrow",
-      "base_positive_z": "up"
+      "base_positive_x": "plate negative X; direction from base toward row 1..9",
+      "base_positive_y": "plate negative Y; parallel to label 1 toward label 9",
+      "base_positive_z": "plate positive Z; upward"
     },
     "T_base_from_plate": {
       "to_frame": "base",
       "from_frame": "plate",
       "matrix": [
-        [1.0, 0.0, 0.0, 0.0],
-        [0.0, 1.0, 0.0, 0.0],
-        [0.0, 0.0, 1.0, 0.0],
-        [0.0, 0.0, 0.0, 1.0]
+        [
+          -1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
       ],
-      "status": "validated_nominal_with_yaw_bound",
-      "rotation_uncertainty_bound_deg": 1.0,
-      "provenance": "Kinova Gen3 lite base_link mounting-plane origin from the official ROS 2 URDF/mesh; robot centered and physical base flush with plate; user-measured Cartesian base-frame XY alignment is less than 1 degree from the plate grid"
+      "status": "validated_direction_checked_nominal_with_yaw_bound",
+      "rotation_uncertainty_bound_deg": 1,
+      "provenance": "User confirmed native +X toward row 1..9 (grid X=-5) and native +Y toward label 9 (decreasing grid Y), 2026-12-08. The older angular parallelism bound is retained; direction checking alone does not remeasure its magnitude."
     }
   },
   "remaining_checks": [
     "Measure the rigid ChArUco bracket transform from locating holes to the patterned-board origin and axes.",
     "Recheck the stationary side-camera transform if the camera, robot base, or plate mounting moves."
   ],
-  "note": "For the Gen3 lite, the official base_link origin is at the center of the mounting plane, so the flush mount supports zero Z translation. The nominal identity transform passed the 2 degree yaw gate with a user-reported strict bound below 1 degree. The bound must still be included in downstream error budgets; this file does not authorize autonomous motion."
+  "note": "Numbered grid coordinates are retained. Native Kinova Base XY axes are reversed relative to those coordinates, requiring a 180 degree rotation about Z, not identity. Base/plate origins coincide under the centered flush mounting assumption. The inherited angular uncertainty still applies. No robot motion is authorized by this file.",
+  "supersedes": "config/physical_plate_frame_before_axis_check_01.json"
 }

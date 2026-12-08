@@ -22,7 +22,7 @@ class CoordinateFrameTests(unittest.TestCase):
                                           contributing_ids=[17], status="ok_single_tag"), dish=dict(valid=False)))
 
     def test_required_frame_names_and_exact_openings(self):
-        self.assertEqual(set(FRAME_NAMES), {"base", "flange", "tcp", "side_camera", "wrist_camera", "rack", "dish",
+        self.assertEqual(set(FRAME_NAMES), {"base", "flange", "tcp", "side_camera", "wrist_camera", "overhead_camera", "rack", "dish",
                                            "tube_1", "tube_2", "tube_3", "tube_4"})
         centers = [[-.025, -.025, 0], [.025, -.025, 0], [-.025, .025, 0], [.025, .025, 0]]
         for index, (entry, expected) in enumerate(zip(rack_opening_transforms().values(), centers), 1):

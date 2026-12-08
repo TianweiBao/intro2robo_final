@@ -24,6 +24,40 @@ from pipette_sim.physical_camera import PhysicalCamera, load_profile, write_json
 from pipette_sim.hsv_calibration import validate_hsv_profile
 
 
+def annotate_centering(view, observations, requested_color):
+    """Draw the reference in raw image pixels; return a printable readout."""
+    height, width = view.shape[:2]
+    center = (width // 2, height // 2)
+    cv2.line(view, (center[0], 0), (center[0], height - 1), (255, 255, 255), 1)
+    cv2.line(view, (0, center[1]), (width - 1, center[1]), (255, 255, 255), 1)
+    cv2.circle(view, center, 5, (255, 255, 255), 2)
+    candidates = [o for o in observations if o.color == requested_color]
+    readout = {"color": requested_color, "reference_pixel_xy": list(center),
+               "candidate_count": len(candidates), "status": "NO TARGET"}
+    label = f"IMAGE CENTER {center} | {requested_color.upper()}: NO TARGET"
+    color = (0, 180, 255)
+    if candidates:
+        selected = max(candidates, key=lambda o: o.area_px)
+        centroid = tuple(int(v) for v in selected.image_center_px)
+        error = (centroid[0] - center[0], centroid[1] - center[1])
+        x, y, w, h = selected.bbox_px
+        clipped = x <= 0 or y <= 0 or x + w >= width or y + h >= height
+        status = ("MULTIPLE TARGETS" if len(candidates) != 1 else
+                  "CLIPPED TARGET" if clipped else
+                  "LOW CONFIDENCE" if selected.confidence < 0.75 else
+                  "CENTERED" if max(abs(v) for v in error) <= 5 else "MOVE ROBOT XY")
+        readout.update(centroid_px=list(centroid), error_px=list(error), status=status)
+        if status == "CENTERED":
+            color = (0, 220, 0)
+        cv2.line(view, center, centroid, color, 2)
+        cv2.circle(view, centroid, 8, color, 2)
+        label = (f"{status} | centroid {centroid} -> CENTER {center} | "
+                 f"pixel error ({error[0]:+d}, {error[1]:+d})")
+    cv2.rectangle(view, (0, 0), (width - 1, 42), (0, 0, 0), -1)
+    cv2.putText(view, label, (10, 28), cv2.FONT_HERSHEY_SIMPLEX, .58, color, 2)
+    return readout
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--camera", type=int, default=0, help="webcam index (default: 0)")
@@ -50,7 +84,7 @@ def main() -> None:
         args.camera_role = profile['camera']
         if args.width or args.height:
             parser.error('With --profile, set native resolution in the profile instead of --width/--height')
-    if args.target_type == 'tube_color_region' and not (profile and args.split):
+    if args.capture_dir and args.target_type == 'tube_color_region' and not (profile and args.split):
         parser.error('Whole-tube HSV capture requires --profile and an explicit session --split')
     config = load_vision_config(args.hsv_config, args.min_area if args.min_area is not None else
                                 (None if args.hsv_config else 500.0))
@@ -70,7 +104,10 @@ def main() -> None:
         write_json(args.capture_dir/'manifest.json', dataset)
 
     window = "RGB basin identifier"
+    cv2.namedWindow(window, cv2.WINDOW_NORMAL | cv2.WINDOW_KEEPRATIO)
+    cv2.resizeWindow(window, 960, 540)
     print("Webcam demo running. Press s to save a raw frame when --capture-dir is set; q/Esc quits.")
+    print("Wrist target centering: put the detected centroid on the white crosshair; S prints the pixel readout.")
     seen_pixels = set()
     try:
         if physical:
@@ -90,10 +127,15 @@ def main() -> None:
                     raise RuntimeError("Could not read a frame from the webcam")
             observations = config.observe(frame, camera=args.camera_role, timestamp_s=time.monotonic())
             view = annotate_observations(frame, observations)
+            centering = None
+            if args.camera_role == 'wrist' and args.requested_color:
+                centering = annotate_centering(view, observations, args.requested_color)
             cv2.putText(view, f'{args.camera_role} | {args.target_type} | split {args.split or grouped_split(session)} | S save raw / Q quit',
                         (10,view.shape[0]-12),cv2.FONT_HERSHEY_SIMPLEX,.5,(0,220,255),1)
             cv2.imshow(window, view)
             key = cv2.waitKey(1) & 0xFF
+            if key == ord("s") and centering is not None:
+                print("Wrist centering:", centering, flush=True)
             if key == ord("s") and args.capture_dir:
                 digest = hashlib.sha256(frame.tobytes()).hexdigest()
                 if digest in seen_pixels:

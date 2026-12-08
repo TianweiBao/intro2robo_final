@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "scope": "hybrid_centered_wrist_observation_to_tip_xy_candidate",
+  "status": "supervised_trial_candidate",
+  "method": "Direct subtraction of camera-centered start XY from manually tip-aligned XY for the same tube, as supplied by the operator in this conversation",
+  "requested_color": "red",
+  "reference_pixel_xy": [640.0, 360.0],
+  "centered_observation_to_tip_aligned_base_xy_m": [
+    0.09332680702209475,
+    -0.03788914531469345
+  ],
+  "reference_tool_pose_kortex": {
+    "x_m": 0.392212837934494,
+    "y_m": -0.05056855082511902,
+    "z_m": 0.3538954257965088,
+    "theta_x_deg": 92.06163787841797,
+    "theta_y_deg": 178.454345703125,
+    "theta_z_deg": 79.82627868652344
+  },
+  "manually_aligned_tool_pose_kortex": {
+    "x_m": 0.48553964495658875,
+    "y_m": -0.08845769613981247,
+    "z_m": 0.35177209973335266,
+    "theta_x_deg": 91.73546600341797,
+    "theta_y_deg": 178.43182373046875,
+    "theta_z_deg": 79.77995300292969
+  },
+  "pair_z_difference_mm": -2.12332606315614,
+  "max_allowed_offset_residual_mm": 4.0,
+  "offset_residual_mean_mm": null,
+  "offset_residual_max_mm": null,
+  "pair_count": 1,
+  "robot_motion_authorized": false,
+  "limitations": [
+    "One manually aligned pair; independent targeting accuracy is unmeasured.",
+    "Assumes the same tube and rack stayed fixed between the two poses and the wrist centroid was at the reference pixel at the recorded start.",
+    "Aligned pose differs in Z by 2.12 mm and theta_x by 0.326 degrees; this can bias the XY estimate.",
+    "Use only near the recorded camera-centered Z and orientation with unchanged camera mounting, tube height, and image settings.",
+    "Validate at hover; this file does not establish insertion clearance."
+  ]
+}

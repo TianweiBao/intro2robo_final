@@ -1,0 +1,134 @@
+{
+    "schema_version":  1,
+    "scope":  "physical_fixed_orientation_rack_work_teach",
+    "status":  "supervised_trial_candidate",
+    "tool_minus_opening_at_rim_base_xyz_m":  [
+                                                 0.02803574597396702,
+                                                 -0.0038648742155569203,
+                                                 0.1638443327960106
+                                             ],
+    "tool_orientation_kortex_deg":  {
+                                        "theta_x_deg":  90.6075668334961,
+                                        "theta_y_deg":  -179.64744567871094,
+                                        "theta_z_deg":  79.74678802490234
+                                    },
+    "taught_tool_pose":  {
+                             "x_m":  0.3929862380027771,
+                             "y_m":  0.01692494936287403,
+                             "z_m":  0.3363608717918396,
+                             "theta_x_deg":  90.6075668334961,
+                             "theta_y_deg":  -179.64744567871094,
+                             "theta_z_deg":  79.74678802490234
+                         },
+    "taught_T_base_from_rack":  [
+                                    [
+                                        0.9910983265132693,
+                                        0.1296929196607277,
+                                        -0.030064160930803652,
+                                        0.33693071087446014
+                                    ],
+                                    [
+                                        -0.12970937285163536,
+                                        0.9915510520374016,
+                                        0.0014106019839709566,
+                                        -0.0007562184012132045
+                                    ],
+                                    [
+                                        0.029993095489340538,
+                                        0.0025015581939552153,
+                                        0.9995469755992309,
+                                        0.1717041726537466
+                                    ],
+                                    [
+                                        0.0,
+                                        0.0,
+                                        0.0,
+                                        1.0
+                                    ]
+                                ],
+    "taught_opening_rack_xyz_m":  [
+                                      0.025,
+                                      0.025,
+                                      0.0
+                                  ],
+    "work_clearance_above_rim_m":  0.01,
+    "insertion_depth_below_rim_m":  0.02,
+    "robot_motion_authorized":  false,
+    "limitations":  [
+                        "Tip centering and alignment with the rim height are operator-observed.",
+                        "Fixed tool orientation and unchanged pipette mounting required.",
+                        "Rack must remain level and tube seating/rim height must match the taught tube.",
+                        "Z offset combines rim protrusion and gripper-to-tip offset; this is not full TCP calibration.",
+                        "Insertion target is an offline proposal, not an executed or clearance-validated motion."
+                    ],
+    "created_utc":  "2026-12-08T15:37:05.289161+00:00",
+    "opening_index":  4,
+    "side_intrinsics":  "C:\\Users\\alecc\\OneDrive - Duke University\\Intro to Robotics\\Final Project\\intro2robo_final\\config\\camera_side_innomaker_physical_94pct_03.json",
+    "side_extrinsics":  "C:\\Users\\alecc\\OneDrive - Duke University\\Intro to Robotics\\Final Project\\intro2robo_final\\config\\physical_calibration.json",
+    "camera_profile":  {
+                           "schema_version":  1,
+                           "camera":  "side",
+                           "device_label":  "innomaker_u20cam_1080p_s1_side",
+                           "model":  "InnoMaker U20CAM-1080P-S1",
+                           "image_size_px":  [
+                                                 1920,
+                                                 1080
+                                             ],
+                           "fourcc":  "MJPG",
+                           "fps":  30,
+                           "stream_description":  "1920x1080 at 30 fps, MJPEG requested, no software crop/zoom/mirror/rotation/undistortion",
+                           "controls":  {
+                                            "auto_white_balance":  0,
+                                            "white_balance_temperature":  4600,
+                                            "exposure":  -6
+                                        },
+                           "note":  "Dedicated side-camera profile. Windows DirectShow device enumeration identified Innomaker-U20CAM-1080p-S1 and advertised MJPEG 1920x1080 at 30 fps. OpenCV DirectShow decoded a 1920x1080 frame at 30 fps but reported FOURCC YUY2 after MJPG was requested; preserve that warning because backend FOURCC readback is not sufficient proof of USB transport. UVC focus/autofocus controls report unsupported; focus the threaded lens physically, secure it, and require a blur score of at least 50 before capture. Reconfirm the physical lens, sharpness, resolution, field of view, exposure, white balance, and held-out ChArUco error after moving to Ubuntu. Never reuse a C920 intrinsic calibration for this camera."
+                       },
+    "contributing_tag_ids":  [
+                                 11,
+                                 13
+                             ],
+    "reprojection_rmse_px":  1.1335193837656634,
+    "timestamp":  {
+                      "frame_number":  944,
+                      "received_utc":  "2026-12-08T15:37:05.226848+00:00",
+                      "received_monotonic_s":  2149264.718,
+                      "blocking_read_s":  0.13999999966472387,
+                      "timestamp_source":  "host_receive_not_sensor_exposure",
+                      "source_freshness_verified":  false
+                  },
+    "robot_position_spread_mm":  0.01175573716686265,
+    "robot_angle_spread_deg":  0.003517806032415885,
+    "recomputed_utc":  "2026-12-08T16:04:19.438123+00:00",
+    "source_teach":  "outputs\\rack_work_teach_20261208T153348844679Z\\rack_work_candidate.json",
+    "source_image":  "outputs\\rack_work_teach_20261208T153348844679Z\\rim_side_raw.png",
+    "source_image_sha256":  "e6ce076177142121a0e77a2012cb43c47bd206062f3b290f9e4ab018af84c614",
+    "side_extrinsics_provenance":  "outputs/side_plate_grid_extrinsic_04/result.json; current plate image data/calibration/side_plate_grid_marked_03/frame_00000_raw.png; native Base +X toward numbered row 1..9 and +Y toward label 9 confirmed by the operator; T_base_from_plate=Rz(180 deg), config/physical_plate_frame_02.json.",
+    "T_side_camera_from_rack":  [
+                                    [
+                                        -0.6496192087344252,
+                                        0.7533914219548505,
+                                        0.1019619976663233,
+                                        -0.06301462016047425
+                                    ],
+                                    [
+                                        0.629995331560637,
+                                        0.6085203469203442,
+                                        -0.48250271459935534,
+                                        -0.12445867454085324
+                                    ],
+                                    [
+                                        -0.4255593564416862,
+                                        -0.24920744914386517,
+                                        -0.8699395849345779,
+                                        0.3894681284706025
+                                    ],
+                                    [
+                                        0.0,
+                                        0.0,
+                                        0.0,
+                                        1.0
+                                    ]
+                                ],
+    "recomputed_artifact":  "outputs/rack_work_teach_recomputed_02/rack_work_candidate.json"
+}

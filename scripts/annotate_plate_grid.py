@@ -1,7 +1,8 @@
 """Click known plate-grid hole centers in a saved full-resolution camera image.
 
 Left click records the prompted hole. Right click or U undoes the last click.
-S saves only after every point is clicked. Q/Esc cancels without an output file.
+K skips an obscured hole. S saves after every point is clicked or skipped,
+provided each split retains four non-collinear points. Q/Esc cancels.
 No robot connection and no motion commands.
 """
 from __future__ import annotations
@@ -50,6 +51,16 @@ def parse_roi(text, width, height):
     return x, y, w, h
 
 
+def validate_click_coverage(spec, clicks):
+    if len(clicks) != len(spec['points']):
+        raise ValueError('Account for every prompted hole first (click or K to skip)')
+    for split in ('fit', 'validation'):
+        selected = np.asarray([p['grid_steps_xy'] for p, click in zip(spec['points'], clicks)
+                               if click is not None and p['split'] == split], float)
+        if len(selected) < 4 or np.linalg.matrix_rank(selected[1:] - selected[0]) < 2:
+            raise ValueError(f'{split} needs at least four visible, non-collinear holes; undo skips with U')
+
+
 def display_size(width, height, max_width=1280, max_height=800):
     scale = min(max_width/width, max_height/height)
     return max(1, round(width*scale)), max(1, round(height*scale))
@@ -88,6 +99,8 @@ def main():
         crop = image[y0:y0+roi_height, x0:x0+roi_width]
         view = cv2.resize(crop, (shown_width, shown_height), interpolation=cv2.INTER_AREA)
         for index, pixel in enumerate(clicks):
+            if pixel is None:
+                continue
             x = round((pixel[0]-x0)/scale_x)
             y = round((pixel[1]-y0)/scale_y)
             label = spec['points'][index]['label']
@@ -95,9 +108,9 @@ def main():
             cv2.putText(view, str(label), (x+9, y-9), cv2.FONT_HERSHEY_SIMPLEX, .7, (0, 255, 0), 2)
         if len(clicks) < len(spec['points']):
             point = spec['points'][len(clicks)]
-            prompt = f'Click HOLE center for label {point["label"]} at grid {point["grid_steps_xy"]}; number is below hole'
+            prompt = f'HOLE {point["label"]}, grid {point["grid_steps_xy"]}: click center | K skip hidden | U undo'
         else:
-            prompt = 'All points clicked: S saves | right-click/U undoes | Q cancels'
+            prompt = 'All holes accounted for: S saves | right-click/U undoes | Q cancels'
         cv2.rectangle(view, (0, 0), (view.shape[1]-1, 44), (0, 0, 0), -1)
         cv2.putText(view, prompt, (12, 30), cv2.FONT_HERSHEY_SIMPLEX, .62, (0, 220, 255), 2)
         cv2.imshow(window, view)
@@ -106,9 +119,19 @@ def main():
             break
         if key in (ord('u'), ord('U')) and clicks:
             clicks.pop()
+        if key in (ord('k'), ord('K')) and len(clicks) < len(spec['points']):
+            print('Skipped hidden hole', spec['points'][len(clicks)]['label'])
+            clicks.append(None)
         if key in (ord('s'), ord('S')) and len(clicks) == len(spec['points']):
+            try:
+                validate_click_coverage(spec, clicks)
+            except ValueError as exc:
+                print(str(exc), flush=True)
+                continue
             rows = []
             for point, pixel in zip(spec['points'], clicks):
+                if pixel is None:
+                    continue
                 rows.append({**point, 'point_plate_m': [point['grid_steps_xy'][0]*spec['grid_pitch_m'],
                                                         point['grid_steps_xy'][1]*spec['grid_pitch_m'], 0.0],
                              'pixel_xy': pixel})
@@ -116,6 +139,7 @@ def main():
                 image=str(args.image), image_sha256=hashlib.sha256(args.image.read_bytes()).hexdigest(),
                 image_size_px=[width, height], annotation_roi_px=[x0, y0, roi_width, roi_height],
                 grid_spec=str(args.points), grid_pitch_m=spec['grid_pitch_m'], points=rows,
+                skipped_labels=[p['label'] for p, click in zip(spec['points'], clicks) if click is None],
                 note='Manual clicks at visible plate-hole centers; no robot motion or camera pose was used as an annotation input.')
             args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(json.dumps(result, indent=2)+'\n', encoding='utf-8')

@@ -48,7 +48,7 @@ def write_json(path, value):
 def load_profile(path):
     profile = json.loads(Path(path).read_text(encoding='utf-8'))
     size = profile.get('image_size_px', [])
-    if (profile.get('schema_version') != 1 or profile.get('camera') not in ('side', 'wrist')
+    if (profile.get('schema_version') != 1 or profile.get('camera') not in ('side', 'wrist', 'overhead')
             or not profile.get('device_label') or not profile.get('model')
             or len(size) != 2 or any(type(n) is not int or n <= 0 for n in size)):
         raise ValueError('Profile requires camera role, device label/model and positive [width,height]')
@@ -66,11 +66,11 @@ def load_profile(path):
     return profile
 
 
-def source_arguments(parser, *, required=True):
+def source_arguments(parser, *, required=True, allow_realsense=False):
     source = parser.add_mutually_exclusive_group(required=required)
     source.add_argument('--source', help='USB index, video file, or confirmed local video URL')
     source.add_argument('--source-env', help='environment variable containing a stream URL (not saved in reports)')
-    parser.add_argument('--backend', choices=BACKENDS, default='auto')
+    parser.add_argument('--backend', choices=list(BACKENDS)+(['realsense'] if allow_realsense else []), default='auto')
     parser.add_argument('--focus', type=float, help='driver-specific manual focus value; requires autofocus off')
 
 
@@ -78,6 +78,8 @@ def resolve_source(args):
     value = os.environ.get(args.source_env) if args.source_env else args.source
     if not value:
         raise ValueError('Source missing or source environment variable is empty')
+    if getattr(args, 'backend', None) == 'realsense':
+        return value  # SDK serials are identifiers, including any leading zeros.
     return int(value) if value.isdecimal() else value
 
 
@@ -96,15 +98,20 @@ class PhysicalCamera:
             self.capture.release()
             raise ValueError('Cannot open source. Check device index or verify local stream playback; no URL is guessed.')
         self.stream_requests = {}
+        width, height = profile['image_size_px']
+        # DirectShow renegotiates the stream after every setter. Request height
+        # before width so a 640x480 default does not transiently become an
+        # unsupported 1280x480 mode; apply the transport format only after the
+        # complete image size is established. Some C920/USB-port combinations
+        # otherwise block indefinitely in the width setter.
+        self.stream_requests['height'] = dict(requested=height,
+            setter_returned_success=bool(self.capture.set(cv2.CAP_PROP_FRAME_HEIGHT, height)))
+        self.stream_requests['width'] = dict(requested=width,
+            setter_returned_success=bool(self.capture.set(cv2.CAP_PROP_FRAME_WIDTH, width)))
         if profile.get('fourcc') is not None:
             value = cv2.VideoWriter_fourcc(*profile['fourcc'])
             self.stream_requests['fourcc'] = dict(requested=profile['fourcc'],
                 setter_returned_success=bool(self.capture.set(cv2.CAP_PROP_FOURCC, value)))
-        width, height = profile['image_size_px']
-        self.stream_requests['width'] = dict(requested=width,
-            setter_returned_success=bool(self.capture.set(cv2.CAP_PROP_FRAME_WIDTH, width)))
-        self.stream_requests['height'] = dict(requested=height,
-            setter_returned_success=bool(self.capture.set(cv2.CAP_PROP_FRAME_HEIGHT, height)))
         if profile.get('fps') is not None:
             self.stream_requests['fps'] = dict(requested=float(profile['fps']),
                 setter_returned_success=bool(self.capture.set(cv2.CAP_PROP_FPS, profile['fps'])))
@@ -181,9 +188,13 @@ def validate_session_match(calibration, profile, camera_metadata=None):
         if saved.get(key) != profile.get(key):
             raise ValueError(f'Calibration/profile mismatch: {key}')
     if any(calibration.get(key) is not None for key in
-           ('T_base_from_camera', 'T_base_from_side_camera', 'T_base_from_wrist_camera')):
+           ('T_base_from_camera', 'T_base_from_side_camera', 'T_base_from_wrist_camera', 'T_base_from_overhead_camera')):
         raise ValueError('Stationary camera-frame validation expects no robot-base calibration')
     if camera_metadata:
+        saved_serial = calibration.get('capture_metadata', {}).get('serial_number')
+        actual_serial = camera_metadata.get('serial_number')
+        if saved_serial and actual_serial and saved_serial != actual_serial:
+            raise ValueError('Camera SDK serial differs from the intrinsic calibration device')
         old = calibration.get('capture_metadata', {}).get('reported_controls', {})
         new = camera_metadata['reported_controls']
         for key in ('autofocus', 'focus', 'zoom'):

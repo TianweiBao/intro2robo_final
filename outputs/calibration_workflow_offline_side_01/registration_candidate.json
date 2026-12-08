@@ -1,0 +1,449 @@
+{
+  "schema_version": 1,
+  "scope": "stationary_camera_plate_registration_candidate",
+  "camera": "side",
+  "passed_plate_plane_review": true,
+  "T_base_from_side_camera": [
+    [
+      -0.5491923793935579,
+      0.7178141385472426,
+      -0.4279376040005396,
+      0.5583298156745062
+    ],
+    [
+      0.8314315849888019,
+      0.5209820715323583,
+      -0.1931300096434037,
+      0.1916948486060684
+    ],
+    [
+      0.08431636791899462,
+      -0.4618663698988405,
+      -0.882932730425946,
+      0.46340821842329993
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "heldout_plate_plane_max_mm": 1.570135825650777,
+  "heldout_reprojection_max_px": 2.24714195181935,
+  "heldout_plane_limit_mm": 2.0,
+  "fit_labels": [
+    1,
+    4,
+    7,
+    9,
+    10,
+    12,
+    14,
+    16
+  ],
+  "check_labels": [
+    2,
+    3,
+    5,
+    6,
+    8,
+    11,
+    13,
+    17
+  ],
+  "plate_base_yaw_uncertainty_bound_deg": 1,
+  "rows": [
+    {
+      "label": 1,
+      "split": "fit",
+      "reference_plate_m": [
+        -0.125,
+        0.1,
+        0.0
+      ],
+      "clicked_pixel_xy": [
+        843.75,
+        133.75
+      ],
+      "projected_pixel_xy": [
+        843.3408215169369,
+        133.81285839280883
+      ],
+      "reprojection_error_px": 0.4139785121818891,
+      "ray_intersection_plate_m": [
+        -0.12481194305541504,
+        0.09984437651459571,
+        0.0
+      ],
+      "plane_position_error_m": 0.00024409851211347093
+    },
+    {
+      "label": 4,
+      "split": "fit",
+      "reference_plate_m": [
+        -0.125,
+        0.025,
+        0.0
+      ],
+      "clicked_pixel_xy": [
+        952.5,
+        186.875
+      ],
+      "projected_pixel_xy": [
+        952.8335345095466,
+        185.84252585232025
+      ],
+      "reprojection_error_px": 1.0850106610930077,
+      "ray_intersection_plate_m": [
+        -0.12585331635331826,
+        0.02467839345626316,
+        0.0
+      ],
+      "plane_position_error_m": 0.0009119098463196485
+    },
+    {
+      "label": 7,
+      "split": "fit",
+      "reference_plate_m": [
+        -0.125,
+        -0.05,
+        0.0
+      ],
+      "clicked_pixel_xy": [
+        1069.375,
+        246.875
+      ],
+      "projected_pixel_xy": [
+        1070.2448671091975,
+        246.0977555838337
+      ],
+      "reprojection_error_px": 1.166523754633925,
+      "ray_intersection_plate_m": [
+        -0.12584234750269413,
+        -0.04991716316099429,
+        0.0
+      ],
+      "plane_position_error_m": 0.0008464108087633897
+    },
+    {
+      "label": 9,
+      "split": "fit",
+      "reference_plate_m": [
+        -0.125,
+        -0.1,
+        0.0
+      ],
+      "clicked_pixel_xy": [
+        1151.875,
+        288.75
+      ],
+      "projected_pixel_xy": [
+        1151.2300903347493,
+        290.3645740439697
+      ],
+      "reprojection_error_px": 1.7386080121161305,
+      "ray_intersection_plate_m": [
+        -0.12369017765355506,
+        -0.09975315232458491,
+        5.551115123125783e-17
+      ],
+      "plane_position_error_m": 0.0013328797222946919
+    },
+    {
+      "label": 10,
+      "split": "fit",
+      "reference_plate_m": [
+        -0.05,
+        0.1,
+        0.0
+      ],
+      "clicked_pixel_xy": [
+        915.625,
+        73.75
+      ],
+      "projected_pixel_xy": [
+        915.2683171709182,
+        75.12103485300383
+      ],
+      "reprojection_error_px": 1.4166718775754166,
+      "ray_intersection_plate_m": [
+        -0.04861457121918766,
+        0.10065811114040146,
+        5.551115123125783e-17
+      ],
+      "plane_position_error_m": 0.001533793721405741
+    },
+    {
+      "label": 12,
+      "split": "fit",
+      "reference_plate_m": [
+        -0.07500000000000001,
+        -0.05,
+        0.0
+      ],
+      "clicked_pixel_xy": [
+        1111.875,
+        199.375
+      ],
+      "projected_pixel_xy": [
+        1111.5666061361726,
+        198.78326772925112
+      ],
+      "reprojection_error_px": 0.6672734488139171,
+      "ray_intersection_plate_m": [
+        -0.07533227388189961,
+        -0.05036954532893598,
+        -5.551115123125783e-17
+      ],
+      "plane_position_error_m": 0.0004969604438293142
+    },
+    {
+      "label": 14,
+      "split": "fit",
+      "reference_plate_m": [
+        -0.07500000000000001,
+        0.1,
+        0.0
+      ],
+      "clicked_pixel_xy": [
+        891.875,
+        93.75
+      ],
+      "projected_pixel_xy": [
+        892.3292855802536,
+        93.5011307201463
+      ],
+      "reprojection_error_px": 0.5179877478099305,
+      "ray_intersection_plate_m": [
+        -0.07538531293793693,
+        0.10006783063816888,
+        0.0
+      ],
+      "plane_position_error_m": 0.0003912378504388065
+    },
+    {
+      "label": 16,
+      "split": "fit",
+      "reference_plate_m": [
+        0.05,
+        -0.05,
+        0.0
+      ],
+      "clicked_pixel_xy": [
+        1196.25,
+        103.75
+      ],
+      "projected_pixel_xy": [
+        1196.303180201254,
+        103.3658273408542
+      ],
+      "reprojection_error_px": 0.38783600379615996,
+      "ray_intersection_plate_m": [
+        0.04955235154901583,
+        -0.05014825596506686,
+        0.0
+      ],
+      "plane_position_error_m": 0.0004715601412825703
+    },
+    {
+      "label": 2,
+      "split": "validation",
+      "reference_plate_m": [
+        -0.125,
+        0.07500000000000001,
+        0.0
+      ],
+      "clicked_pixel_xy": [
+        878.75,
+        151.25
+      ],
+      "projected_pixel_xy": [
+        878.7952308282908,
+        150.21576182752108
+      ],
+      "reprojection_error_px": 1.035226750639882,
+      "ray_intersection_plate_m": [
+        -0.125781534010322,
+        0.07448551653760543,
+        0.0
+      ],
+      "plane_position_error_m": 0.0009356755005703048
+    },
+    {
+      "label": 3,
+      "split": "validation",
+      "reference_plate_m": [
+        -0.125,
+        0.05,
+        0.0
+      ],
+      "clicked_pixel_xy": [
+        916.25,
+        168.125
+      ],
+      "projected_pixel_xy": [
+        915.3198105031844,
+        167.56069682396162
+      ],
+      "reprojection_error_px": 1.0879754475506735,
+      "ray_intersection_plate_m": [
+        -0.12508497602828,
+        0.049315779313968106,
+        0.0
+      ],
+      "plane_position_error_m": 0.0006894772458727003
+    },
+    {
+      "label": 5,
+      "split": "validation",
+      "reference_plate_m": [
+        -0.125,
+        0.0,
+        0.0
+      ],
+      "clicked_pixel_xy": [
+        991.25,
+        205.625
+      ],
+      "projected_pixel_xy": [
+        991.2383334744134,
+        205.0456652084883
+      ],
+      "reprojection_error_px": 0.5794522486583195,
+      "ray_intersection_plate_m": [
+        -0.1254019336059426,
+        -0.00024996085579512273,
+        0.0
+      ],
+      "plane_position_error_m": 0.00047331918724666895
+    },
+    {
+      "label": 6,
+      "split": "validation",
+      "reference_plate_m": [
+        -0.125,
+        -0.025,
+        0.0
+      ],
+      "clicked_pixel_xy": [
+        1031.25,
+        226.875
+      ],
+      "projected_pixel_xy": [
+        1030.4192238028231,
+        225.14346225776546
+      ],
+      "reprojection_error_px": 1.920523897945127,
+      "ray_intersection_plate_m": [
+        -0.1258953528533252,
+        -0.026038362251325692,
+        0.0
+      ],
+      "plane_position_error_m": 0.0013710772760627832
+    },
+    {
+      "label": 8,
+      "split": "validation",
+      "reference_plate_m": [
+        -0.125,
+        -0.07500000000000001,
+        0.0
+      ],
+      "clicked_pixel_xy": [
+        1111.25,
+        270.0
+      ],
+      "projected_pixel_xy": [
+        1110.5686149392286,
+        267.85865431315165
+      ],
+      "reprojection_error_px": 2.24714195181935,
+      "ray_intersection_plate_m": [
+        -0.12618326776759614,
+        -0.07603208715773432,
+        0.0
+      ],
+      "plane_position_error_m": 0.001570135825650777
+    },
+    {
+      "label": 11,
+      "split": "validation",
+      "reference_plate_m": [
+        -0.07500000000000001,
+        0.05,
+        0.0
+      ],
+      "clicked_pixel_xy": [
+        962.5,
+        125.625
+      ],
+      "projected_pixel_xy": [
+        962.3817719543675,
+        125.13391934850085
+      ],
+      "reprojection_error_px": 0.5051119450685144,
+      "ray_intersection_plate_m": [
+        -0.07535986546432621,
+        0.04969301683664942,
+        0.0
+      ],
+      "plane_position_error_m": 0.0004730135463128331
+    },
+    {
+      "label": 13,
+      "split": "validation",
+      "reference_plate_m": [
+        -0.07500000000000001,
+        -0.1,
+        0.0
+      ],
+      "clicked_pixel_xy": [
+        1190.0,
+        241.25
+      ],
+      "projected_pixel_xy": [
+        1188.8884168457841,
+        240.37343077636166
+      ],
+      "reprojection_error_px": 1.4156237892061518,
+      "ray_intersection_plate_m": [
+        -0.07519648655671946,
+        -0.10080455883265671,
+        0.0
+      ],
+      "plane_position_error_m": 0.0008282040099983712
+    },
+    {
+      "label": 17,
+      "split": "validation",
+      "reference_plate_m": [
+        0.05,
+        -0.1,
+        0.0
+      ],
+      "clicked_pixel_xy": [
+        1266.875,
+        140.0
+      ],
+      "projected_pixel_xy": [
+        1264.8839756537948,
+        139.3882871301089
+      ],
+      "reprojection_error_px": 2.0828755561416403,
+      "ray_intersection_plate_m": [
+        0.050467627165966866,
+        -0.1012681339291893,
+        0.0
+      ],
+      "plane_position_error_m": 0.001351606018302409
+    }
+  ],
+  "robot_motion_authorized": false,
+  "working_height_accuracy_validated": false,
+  "remaining_checks": [
+    "Independent target check at tube-rim height; a plate-plane pass is not a 3D accuracy guarantee",
+    "Actual tool/TCP or visual tip alignment after any remount",
+    "Overhead HSV review; wrist color thresholds are not automatically transferable"
+  ]
+}

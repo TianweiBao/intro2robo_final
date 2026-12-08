@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "scope": "hybrid_centered_wrist_observation_to_tip_xy_candidate",
+  "status": "supervised_trial_candidate",
+  "created_utc": "2026-12-08T14:45:36.481101+00:00",
+  "source_report": "C:\\Users\\alecc\\OneDrive - Duke University\\Intro to Robotics\\Final Project\\intro2robo_final\\outputs\\wrist_autocenter_20261208T144409924542Z\\report.json",
+  "method": "Measured aligned hover minus automatically image-centered hover",
+  "reference_tool_pose_kortex": {
+    "x_m": 0.2780001163482666,
+    "y_m": -0.07180711627006531,
+    "z_m": 0.35086336731910706,
+    "theta_x_deg": 91.23841857910156,
+    "theta_y_deg": 178.50387573242188,
+    "theta_z_deg": 79.83245086669922
+  },
+  "manually_aligned_tool_pose_kortex": {
+    "x_m": 0.3544849753379822,
+    "y_m": -0.08145000040531158,
+    "z_m": 0.35240447521209717,
+    "theta_x_deg": 91.41809844970703,
+    "theta_y_deg": 178.37191772460938,
+    "theta_z_deg": 79.7647476196289
+  },
+  "reference_pixel_xy": [
+    640.0,
+    360.0
+  ],
+  "measured_centered_centroid_px": [
+    642.0,
+    363.0
+  ],
+  "centered_observation_to_tip_aligned_base_xy_m": [
+    0.07648485898971558,
+    -0.009642884135246277
+  ],
+  "requested_color": "red",
+  "camera_profile": {
+    "schema_version": 1,
+    "camera": "wrist",
+    "device_label": "logitech_c920_wrist",
+    "model": "Logitech C920 Pro HD",
+    "image_size_px": [
+      1280,
+      720
+    ],
+    "fourcc": "MJPG",
+    "fps": 30,
+    "stream_description": "1280x720 at 30 fps, MJPEG requested, raw decoded BGR with no software crop/mirror/rotation/undistortion",
+    "controls": {
+      "autofocus": 0,
+      "focus": 0,
+      "exposure": -6,
+      "auto_white_balance": 0,
+      "white_balance_temperature": 2534,
+      "zoom": 100
+    },
+    "note": "Dedicated wrist-camera profile. Windows DirectShow probe on source 2 decoded 1280x720 and reported manual focus mode (DirectShow autofocus readback 2), focus 0, exposure -6 and zoom 100. Auto white balance was enabled during the initial probe; this profile disables it and requests the observed 2534 temperature. Re-probe after applying this profile and preserve any setter/readback warnings. Serial identity is not verified by OpenCV. Reconfirm the same full field of view, focus, resolution, and controls after moving to Ubuntu."
+  },
+  "hsv_config_id": "79121bd032a5",
+  "local_xy_calibration": "C:\\Users\\alecc\\OneDrive - Duke University\\Intro to Robotics\\Final Project\\intro2robo_final\\config\\wrist_local_xy_red_02_candidate.json",
+  "max_allowed_offset_residual_mm": 4.0,
+  "offset_residual_max_mm": null,
+  "robot_motion_authorized": false,
+  "limitations": [
+    "One pair; insertion accuracy unverified.",
+    "Rack must remain fixed during the paired capture."
+  ]
+}

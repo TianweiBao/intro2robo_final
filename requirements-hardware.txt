@@ -1,0 +1,2 @@
+# Install with the existing Kinova environment; retain its installed Kortex SDK.
+pyserial==3.5

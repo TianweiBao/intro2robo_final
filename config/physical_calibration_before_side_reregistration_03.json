@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "units": "meters",
+  "scope": "physical_hardware_calibration",
+  "note": "Null means unavailable, never identity. Side-camera transform below is retained for provenance but stale after the reported plate movement. The new camera-to-plate fit is outputs/side_plate_grid_extrinsic_03/result.json; native robot XY direction verification is pending. Wrist hand-eye and TCP calibration remain unavailable.",
+  "transforms": {
+    "T_base_from_side_camera": {
+      "to_frame": "base",
+      "from_frame": "side_camera",
+      "matrix": [
+        [0.5552137353688836, -0.6942928395915353, 0.45792484203158673, -0.5608159383187257],
+        [-0.8274412332804074, -0.5168004471359356, 0.21967772601585137, -0.17868365982814485],
+        [0.08413509092602003, -0.5008739868789548, -0.8614212301440283, 0.4662179412264304],
+        [0.0, 0.0, 0.0, 1.0]
+      ],
+      "status": "stale_pending_base_axis_check",
+      "invalidation_reason": "User reported moving the mounting plate after the earlier fit. Re-registration passes plate-plane checks but native robot/base XY signs remain inconsistent with the declared plate axes; do not use this retained transform for hardware targets.",
+      "plate_base_rotation_uncertainty_bound_deg": 1.0,
+      "heldout_plane_rms_m": 0.001477331825176709,
+      "heldout_plane_max_m": 0.002968713656204555,
+      "heldout_reprojection_rms_px": 1.6746750034826565,
+      "heldout_reprojection_max_px": 2.8763083914981156,
+      "provenance": "outputs/side_plate_grid_extrinsic_02/result.json; InnoMaker U20CAM-1080P intrinsics config/camera_side_innomaker_physical_94pct_03.json; Gen3 lite plate/base alignment config/physical_plate_frame.json; OpenCV optical axes"
+    },
+    "T_flange_from_tcp": {"to_frame": "flange", "from_frame": "tcp", "matrix": null, "status": "uncalibrated", "provenance": "TODO: actual pipette tip/tool mounting and TCP calibration"},
+    "T_flange_from_wrist_camera": {"to_frame": "flange", "from_frame": "wrist_camera", "matrix": null, "status": "uncalibrated", "provenance": "TODO: physical wrist optical-frame hand-eye/mount calibration"}
+  }
+}

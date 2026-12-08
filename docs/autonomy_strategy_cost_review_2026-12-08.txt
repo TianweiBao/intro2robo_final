@@ -1,0 +1,226 @@
+AUTONOMOUS PIPETTING: SIMULATION, HARDWARE INTEGRATION AND RL COST REVIEW
+Date: 2026-12-08
+
+DECISION
+
+Use the existing simulation task logic as the basis of one hardware supervisor.
+Keep learning out of the critical path for the next physical demonstration.
+The deadline is 6-24 hours; autonomous pipetting matters more than using RL.
+A narrow learned correction policy remains a reasonable later experiment.
+
+The recent commissioning work produced useful components, but became a series
+of separate calibration and motion scripts without an integrated task executor.
+Continuing that pattern does not have a defensible completion-time estimate.
+The six hours already spent are sunk cost; they do not justify continuing an
+approach that is failing to converge. Existing useful measurements can be reused.
+
+WHAT IS ACTUALLY IMPLEMENTED
+
+1. Simulation: robot/tool geometry, robot IK, estimated-obstacle collision checks,
+   WORK approach planning, rack-relative scans, wrist color-ring alignment,
+   insertion/aspiration/withdrawal and dish transfer task logic.
+   Files: pipette_sim/work_observation.py, color_alignment.py,
+   sensor_transfer.py, transfer_motion.py and sim.py.
+
+2. Learning infrastructure: the README roadmap proposes a Gymnasium environment,
+   behavior cloning and PPO. The inspected source has no implemented Gymnasium
+   environment/action-observation specification or policy-training entry point.
+   requirements.txt also has no Gymnasium/SB3 training dependency. A simulator
+   wrapper and a Gymnasium learning environment are different deliverables.
+
+3. Physical robot: native Kortex finite actions and read-only feedback exist.
+   One measured +5 mm Z trial achieved +4.91065 mm with 0.04265 mm XY drift.
+   The wrist auto-centering run at outputs/wrist_autocenter_20261208T144409924542Z
+   reported convergence. Neither result establishes a complete autonomous task.
+
+4. Physical transforms: side-to-base registration exists; full flange-to-tip TCP
+   and flange-to-wrist-camera transforms remain null in physical_calibration.json.
+   A fixed-orientation paired rim teach supplies a restricted workaround. It
+   cannot support arbitrary tool rotations using the same constant base offset.
+   A small robot endpoint error does not establish tip-to-opening accuracy.
+
+5. Motor: the saved servo_reader/servo_reader.ino responds to '1' with a complete
+   press/release cycle, rather than independently scheduled pipetting operations.
+   Its nominal travel is 280 increments x 10 ms each way, plus two 500 ms dwells:
+   approximately 6.6 seconds per cycle. servo_sender.py has a 1-second read
+   timeout. The reply can therefore arrive after the caller returns. This is a
+   source-code observation, not confirmation of firmware currently on the Nano.
+   Motor protocol/phase integration must be resolved under every control option.
+
+FRESH SIMULATION CHECKS ON THIS COMPUTER
+
+Commands run, without robot connections:
+
+  python scripts/move_to_work.py --seed 40 --color blue --align-color
+    --output-dir outputs/strategy_review_alignment_01
+
+  python scripts/move_to_work.py --seed 40 --color blue --transfer
+    --output-dir outputs/strategy_review_transfer_01
+
+Results:
+- Color alignment passed: 0.500 mm simulator-truth lateral error, 1.96 seconds
+  wall time and 9.56 seconds simulated time. One case, not a reliability study.
+- Complete transfer did not pass: it stopped when the refined dish observation
+  exceeded its consistency limit. 3.89 seconds wall / 39.40 seconds simulated.
+  Simulated aspiration occurred; no simulated delivery to the dish occurred.
+- Historical six-case successful transfer reports exist, but do not establish
+  that the current complete pipeline passes. Current failures must be fixed or
+  the immediate deliverable scoped explicitly to aspiration and withdrawal.
+
+WHY THE SIMULATION IS STILL VALUABLE
+
+Reuse the task sequence, geometric slot definitions, scan pattern, feasibility
+checks, evaluation machinery and scripted demonstrations. The intended architecture:
+
+  One task supervisor
+    -> observations (cameras, rack/target estimates, robot state)
+    -> task-level goals and bounded plans
+    -> either MuJoCo execution or Kinova finite-action execution
+    -> either simulated plunger or Arduino command/acknowledgment adapter
+
+Reuse must happen at interfaces and task logic, not by blindly replaying simulated
+actuator targets. The simulated pipette and camera mounting are provisional;
+simulation tip coordinates and real Kinova tool coordinates are different frames.
+Joint-based simulated execution and native Cartesian robot actions also have
+different tracking behavior. The first milestone is to verify corresponding
+observations and commands, then use simulation for rehearsal and regression.
+
+RL AS AN ALTERNATIVE
+
+RL can in principle learn visual feedback, local correction and robust search.
+It is not intrinsically dependent on having an exact hand-eye calibration if
+its observable inputs and training problem are designed accordingly. However,
+a simulated learned policy still needs equivalent real observations/actions,
+repeatable hardware motion, useful feedback and evaluation. It cannot remove
+the Arduino integration, incorrect frame semantics or actuator mismatch merely
+by increasing training time.
+
+Current domain randomization includes appearance, cameras and fixture poses.
+It does not explicitly implement a distribution matching the measured Kortex
+command/measurement discrepancy, delays, mounting compliance or contact dynamics.
+Those uncertainties would need characterization and/or randomized modeling for
+a credible transfer claim. Liquid transfer is bookkeeping, not fluid dynamics.
+
+A sensible first learning experiment would be a restricted XY approach policy:
+- input: deployment-available visual features, target visibility/confidence,
+  robot state and short observation/action history;
+- action: bounded Cartesian XY increments at a fixed tool orientation;
+- reward: improving alignment, success dwell and penalties for invalid motion;
+- fixed controller: approach height, insertion limits and motor sequencing;
+- baseline: current deterministic visual feedback on the same held-out cases.
+
+Use simulator truth for rewards/evaluation; do not give the deployed policy
+unavailable true tip-to-target errors or true rack/tube state as observations.
+Behavior cloning from the scripted expert can initialize a policy. A small RL
+residual can then be compared with the existing feedback controller. This is a
+separate experiment with a measurable benefit requirement, not a rescue switch.
+
+COST ESTIMATES FROM THE CURRENT STATE
+
+These are engineering planning judgments, not measured task durations, quotes,
+success probabilities or guarantees. They assume one experienced implementer,
+working hardware, unchanged mounts and operator access. Mechanical changes or
+failed calibration checks can exceed them. Engineering hours are not equivalent
+to autonomous coding runtime. Training machine time is additional.
+
+Option A: continue separate offset patches
+  Completion time: no defensible bound.
+  Cash: little incremental compute cost.
+  Risk: high integration/rework risk; does not fix the missing supervisor.
+  Recommendation: stop using this as the development strategy.
+
+Option B: one shared task sequence + native hardware adapter + visual feedback
+  Immediate scope: one selected color, fixed tool orientation established
+  automatically, movable rack within a tested workspace, find/align/dry insert/
+  aspirate/withdraw. Nominal 10 mm WORK clearance and 20 mm below-rim insertion
+  remain physical validation targets, not proven performance.
+  Engineering: 8-18 hours including initial bench checks, conditional on resolving
+  tool-frame and motor issues. Full dish transfer adds approximately 4-12 hours
+  because current dish localization fails and physical dish targeting is unproven.
+  Learning compute: none required.
+  Recommendation: best fit to the deadline; not a six-hour completion promise.
+
+Option C: restricted XY RL policy plus the same hardware integration
+  Engineering: Option B's 8-18 hours plus approximately 12-30 hours for environment,
+  reward/action design, matched timing/noise, training setup and transfer debugging:
+  20-48 hours total before unbounded surprises. Complete dish transfer is additional.
+  Compute: benchmark first; multiple seeds and candidate policies required.
+  Risk: additional learning and transfer uncertainties without removing shared work.
+  Recommendation: useful follow-on research; poor critical path for this deadline.
+
+Option D: end-to-end visual RL for approach, search, insertion and pipetting
+  Engineering: approximately 60-150+ hours to a credible attempt; success is not
+  guaranteed. Raw-image learning, contact transfer, rewards and task sequencing
+  substantially expand the problem.
+  Compute: potentially many training runs; current application timing is not
+  a benchmark for a future Gymnasium learner or image-policy training pipeline.
+  Recommendation: a longer research project, not the next-day fallback.
+
+Compute arithmetic, explicitly illustrative rather than a training prediction:
+  At 100 environment transitions/s, 1 million transitions take 2.78 hours.
+  At 500 transitions/s, 1 million take 0.56 hours.
+  A 5-million-transition budget multiplies those times by five; independent
+  seeds/candidate configurations multiply them again. Optimization, rendering,
+  resets and evaluation must be included in a measured learner throughput.
+  No claim is made that a given transition budget solves this task.
+
+Money:
+  No new hardware or paid compute is proposed for Option B initially. Existing
+  equipment and any necessary mount repairs are excluded, not assumed perfect.
+  Opportunity cost = engineering hours x the chosen value of an engineering hour.
+  At an illustrative $50/hour (not a quote), Option B's immediate scope is
+  $400-$900 of labor value; Option C is $1,000-$2,400 before training compute.
+  If compute is rented, add measured machine hours x the provider's actual rate.
+  There is no verified GPU training benchmark or cloud-price quote in this review.
+
+PROPOSED EXECUTION PLAN AND STOP RULES
+
+1. 2-4 engineering hours: consolidate observations/actions and the task supervisor.
+   Verify the real pose/tool reference against the simulated representation or
+   explicitly scoped fixed-orientation model. Add automatic initial pose preparation.
+   Acceptance: a plan and real pose trace agree at an elevated target, with no
+   manual fine alignment. Do not expose unverified simulated tool poses as hardware
+   commands. First checkpoint after two hours: if this correspondence is still
+   unexplained, report the blocker and reduce scope rather than repeat offsets.
+
+2. 2-4 hours: connect rack localization and automatic coarse approach to WORK.
+   Keep the rack movable within a declared, reachable test area. Rehearse plans
+   in the simulation with the supported physical geometry; check the physical
+   hover before relying on modeled collision clearance.
+   Acceptance: three autonomous approaches over at least two rack placements.
+
+3. 2-4 hours: connect bounded scan, requested-color selection, centering and final
+   tip alignment in one command. Observe image changes after finite motions.
+   Acceptance: three fresh target alignments; no manually entered correction.
+
+4. 1-3 hours: integrate independently acknowledged motor phases and perform dry
+   insertion/withdrawal. Confirm the rim-relative height and opening clearance
+   physically; do not count robot endpoint error as insertion error.
+   Acceptance: repeated complete empty-tube insertion and withdrawal with a logged
+   motor command sequence. Do not change mounts during these tests.
+
+5. 1-3 hours: one-command water aspiration and withdrawal; then repeat. Include
+   dish transfer only after its current simulation failure and physical pose
+   uncertainty have been addressed. Observe actual fluid movement; volume accuracy
+   needs an independent measurement rather than the simulator's volume ledger.
+
+At each checkpoint, save one report showing the achieved autonomous behavior.
+If time expires, demonstrate the last completed stage and state its scope. Do
+not consume the deadline on new camera calibration unless a specific failed
+measurement proves it necessary. The recommendation is to stop patching the
+current chain, not to skip the shared hardware/control prerequisites.
+
+PRIMARY SOURCES CONSULTED
+
+- Gymnasium environment design and API requirements:
+  https://gymnasium.farama.org/introduction/create_custom_env/
+- Stable-Baselines3 practical guidance on sample efficiency, evaluation, rewards,
+  normalization and timing/history:
+  https://stable-baselines3.readthedocs.io/en/master/guide/rl_tips.html
+- Peng et al., Sim-to-Real Transfer of Robotic Control with Dynamics Randomization:
+  https://arxiv.org/abs/1710.06537
+- Johannink et al., Residual Reinforcement Learning for Robot Control:
+  https://arxiv.org/abs/1812.03201
+
+The papers establish relevant approaches on their reported tasks, not guaranteed
+pipetting performance or the engineering-hour estimates in this review.

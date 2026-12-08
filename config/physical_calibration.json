@@ -2,26 +2,58 @@
   "schema_version": 1,
   "units": "meters",
   "scope": "physical_hardware_calibration",
-  "note": "Null means unavailable, never identity. The stationary side-camera transform is calibrated from the plate grid. Wrist hand-eye and TCP calibration remain unavailable.",
+  "note": "Side camera re-registered after reported plate movement and native XY direction checks. Numbered grid XY signs are opposite native Kinova Base XY. Plate-plane held-out validation passed; workspace targeting still requires a supervised hover trial. Wrist hand-eye and full TCP calibration remain unavailable.",
   "transforms": {
     "T_base_from_side_camera": {
       "to_frame": "base",
       "from_frame": "side_camera",
       "matrix": [
-        [0.5552137353688836, -0.6942928395915353, 0.45792484203158673, -0.5608159383187257],
-        [-0.8274412332804074, -0.5168004471359356, 0.21967772601585137, -0.17868365982814485],
-        [0.08413509092602003, -0.5008739868789548, -0.8614212301440283, 0.4662179412264304],
-        [0.0, 0.0, 0.0, 1.0]
+        [
+          -0.5491923793935579,
+          0.7178141385472426,
+          -0.4279376040005396,
+          0.5583298156745062
+        ],
+        [
+          0.8314315849888019,
+          0.5209820715323583,
+          -0.1931300096434037,
+          0.1916948486060684
+        ],
+        [
+          0.08431636791899462,
+          -0.4618663698988405,
+          -0.882932730425946,
+          0.46340821842329993
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
       ],
       "status": "calibrated",
-      "plate_base_rotation_uncertainty_bound_deg": 1.0,
-      "heldout_plane_rms_m": 0.001477331825176709,
-      "heldout_plane_max_m": 0.002968713656204555,
-      "heldout_reprojection_rms_px": 1.6746750034826565,
-      "heldout_reprojection_max_px": 2.8763083914981156,
-      "provenance": "outputs/side_plate_grid_extrinsic_02/result.json; InnoMaker U20CAM-1080P intrinsics config/camera_side_innomaker_physical_94pct_03.json; Gen3 lite plate/base alignment config/physical_plate_frame.json; OpenCV optical axes"
+      "plate_base_rotation_uncertainty_bound_deg": 1,
+      "heldout_plane_rms_m": 0.0010402271688056562,
+      "heldout_plane_max_m": 0.001570135825650777,
+      "heldout_reprojection_rms_px": 1.4969430631449854,
+      "heldout_reprojection_max_px": 2.24714195181935,
+      "provenance": "outputs/side_plate_grid_extrinsic_04/result.json; current plate image data/calibration/side_plate_grid_marked_03/frame_00000_raw.png; native Base +X toward numbered row 1..9 and +Y toward label 9 confirmed by the operator; T_base_from_plate=Rz(180 deg), config/physical_plate_frame_02.json."
     },
-    "T_flange_from_tcp": {"to_frame": "flange", "from_frame": "tcp", "matrix": null, "status": "uncalibrated", "provenance": "TODO: actual pipette tip/tool mounting and TCP calibration"},
-    "T_flange_from_wrist_camera": {"to_frame": "flange", "from_frame": "wrist_camera", "matrix": null, "status": "uncalibrated", "provenance": "TODO: physical wrist optical-frame hand-eye/mount calibration"}
+    "T_flange_from_tcp": {
+      "to_frame": "flange",
+      "from_frame": "tcp",
+      "matrix": null,
+      "status": "uncalibrated",
+      "provenance": "TODO: actual pipette tip/tool mounting and TCP calibration"
+    },
+    "T_flange_from_wrist_camera": {
+      "to_frame": "flange",
+      "from_frame": "wrist_camera",
+      "matrix": null,
+      "status": "uncalibrated",
+      "provenance": "TODO: physical wrist optical-frame hand-eye/mount calibration"
+    }
   }
 }
