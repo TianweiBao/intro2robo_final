@@ -1,6 +1,9 @@
 # conda env "mujoco" (Python 3.11)
-mujoco==3.17.0
+mujoco>=3.17.0
 numpy>=2.0
+torch>=2.3
+torchvision>=0.18
+gymnasium>=0.29
 imageio>=2.30
 imageio-ffmpeg>=0.5
 pillow>=10.0

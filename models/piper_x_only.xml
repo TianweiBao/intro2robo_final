@@ -1,0 +1,233 @@
+<!--
+  AgileX PiPER-X (6-DoF) + AGX parallel 2F gripper + custom wrist-mounted Orbbec Gemini 305 RGB-D camera.
+  Kinematics & link meshes from official AgileX agx_arm_urdf; wrist bracket from piper_x_gemini305_wrist_mount.stl.
+
+  Collision bit masks (contype / conaffinity):
+    1 ENV      bench, floor, rack, dish   contype=1  conaffinity=26 (ARM|TUBE|GRIPPER)
+    2 ARM      robot arm links            contype=2  conaffinity=25 (ENV|TUBE|GRIPPER)
+    8 TUBE     dynamic 50 mL tube         contype=8  conaffinity=27 (ENV|ARM|TUBE|GRIPPER)
+   16 GRIPPER  AGX gripper & cam mount    contype=16 conaffinity=9  (ENV|TUBE; fingers collide with ENV|ARM|TUBE=11)
+-->
+<mujoco model="piper_x_only">
+  <compiler angle="radian" meshdir="assets/piper_x/meshes" autolimits="true"/>
+  <option integrator="implicitfast" noslip_iterations="3"/>
+
+  <default>
+    <mesh inertia="shell"/>
+    <default class="piper_x">
+      <joint axis="0 0 1" damping="0.3" armature="0.02"/>
+      <default class="px_large_joint">
+        <joint armature="0.03" damping="0.5" frictionloss="0.15"/>
+      </default>
+      <default class="px_small_joint">
+        <joint armature="0.008" damping="0.15" frictionloss="0.08"/>
+      </default>
+      <default class="px_visual">
+        <geom type="mesh" contype="0" conaffinity="0" group="2" density="0"/>
+      </default>
+      <default class="px_arm_col">
+        <geom group="3" contype="2" conaffinity="25" density="0" rgba="0.9 0.45 0.15 0.45" friction="0.5 0.005 0.0001"/>
+      </default>
+      <default class="px_grip_col">
+        <geom group="3" contype="16" conaffinity="9" density="0" rgba="0.2 0.5 0.9 0.35" friction="0.6 0.005 0.0001"/>
+      </default>
+      <default class="px_finger_joint">
+        <joint type="slide" damping="18.0" armature="0.04"/>
+      </default>
+    </default>
+  </default>
+
+  <asset>
+    <material name="px_black" rgba="0.11 0.11 0.115 1" specular="0.35" shininess="0.45"/>
+    <material name="px_dark" rgba="0.05 0.05 0.05 1" specular="0.3" shininess="0.4"/>
+    <material name="px_gray" rgba="0.42 0.42 0.44 1" specular="0.4" shininess="0.5"/>
+    <material name="px_light" rgba="0.75 0.75 0.76 1" specular="0.4" shininess="0.5"/>
+    <material name="px_white" rgba="0.92 0.92 0.92 1" specular="0.2" shininess="0.3"/>
+    <material name="px_red" rgba="0.80 0.13 0.13 1" specular="0.3" shininess="0.4"/>
+    <material name="px_rubber" rgba="0.03 0.03 0.03 1" specular="0.05" shininess="0.1"/>
+    <material name="wrist_mount_mat" rgba="0.18 0.20 0.23 1" specular="0.25" shininess="0.35"/>
+    <material name="gemini_body" rgba="0.90 0.91 0.93 1" specular="0.35" shininess="0.45"/>
+    <material name="gemini_visor" rgba="0.05 0.06 0.08 1" specular="0.85" shininess="0.85"/>
+    <material name="liquid" rgba="1 1 1 1" specular="0.15" shininess="0.2"/>
+
+    <mesh name="base_link_black" file="base_link_black.obj"/>
+    <mesh name="link1_black" file="link1_black.obj"/>
+    <mesh name="link2_black" file="link2_black.obj"/>
+    <mesh name="link2_dark" file="link2_dark.obj"/>
+    <mesh name="link2_gray" file="link2_gray.obj"/>
+    <mesh name="link2_light" file="link2_light.obj"/>
+    <mesh name="link2_red" file="link2_red.obj"/>
+    <mesh name="link2_white" file="link2_white.obj"/>
+    <mesh name="link3_black" file="link3_black.obj"/>
+    <mesh name="link3_dark" file="link3_dark.obj"/>
+    <mesh name="link3_gray" file="link3_gray.obj"/>
+    <mesh name="link3_red" file="link3_red.obj"/>
+    <mesh name="link3_white" file="link3_white.obj"/>
+    <mesh name="link4_black" file="link4_black.obj"/>
+    <mesh name="link5_black" file="link5_black.obj"/>
+    <mesh name="link6_black" file="link6_black.obj"/>
+    <mesh name="flange_link_black" file="flange_link_black.obj"/>
+    <mesh name="gripper_base_black" file="gripper_base_black.obj"/>
+    <mesh name="gripper_base_light" file="gripper_base_light.obj"/>
+    <mesh name="finger_black" file="finger_black.obj"/>
+    <mesh name="finger_rubber" file="finger_rubber.obj"/>
+    <mesh name="finger_white" file="finger_white.obj"/>
+    <mesh name="gemini305_wrist_mount" file="piper_x_gemini305_wrist_mount.stl" scale="0.001 0.001 0.001"/>
+  </asset>
+
+  <worldbody>
+    <body name="base_link" childclass="piper_x">
+      <inertial pos="-0.00473641164 2.56829135e-05 0.041451518" quat="0.476583966 0.473977248 0.525074017 -0.522025449"
+        mass="1.02" diaginertia="0.000879393812 0.00269117179 0.00282612439"/>
+      <geom class="px_visual" mesh="base_link_black" material="px_black"/>
+      <geom name="base_col" class="px_arm_col" type="box" pos="-0.0095 0 0.043" size="0.0465 0.04 0.043"/>
+
+      <body name="link1" pos="0 0 0.123" quat="2.67948966e-08 0 0 1" gravcomp="1">
+        <inertial pos="0.00053 -0.00039 -0.00315" quat="0.486859506 0.51385558 -0.555425824 -0.436374173"
+          mass="0.71" diaginertia="0.000408359763 0.000457519838 0.000501200399"/>
+        <joint name="joint1" class="px_large_joint" range="-2.6179938 2.6179938"/>
+        <geom class="px_visual" mesh="link1_black" material="px_black"/>
+        <geom name="link1_col" class="px_arm_col" type="cylinder" fromto="0 -0.039 -0.0065 0 0.036 -0.0065" size="0.0365"/>
+
+        <body name="link2" pos="0 0 0" quat="0.705477691 0.705477712 -0.0479709387 0.0479709778" gravcomp="1">
+          <inertial pos="0.21856 -0.00859 0.00227" quat="0.590714947 -0.805995109 0.00795974644 0.0369374861"
+            mass="1.16" diaginertia="0.000963714355 0.0121027962 0.0122381476"/>
+          <joint name="joint2" class="px_large_joint" range="0 3.1415926"/>
+          <geom class="px_visual" mesh="link2_black" material="px_black"/>
+          <geom class="px_visual" mesh="link2_dark" material="px_dark"/>
+          <geom class="px_visual" mesh="link2_gray" material="px_gray"/>
+          <geom class="px_visual" mesh="link2_light" material="px_light"/>
+          <geom class="px_visual" mesh="link2_red" material="px_red"/>
+          <geom class="px_visual" mesh="link2_white" material="px_white"/>
+          <geom name="link2_col_j2" class="px_arm_col" type="cylinder" fromto="0 0 -0.047 0 0 0.048" size="0.0315"/>
+          <geom name="link2_col_beam" class="px_arm_col" type="capsule" fromto="0.05 -0.009 0 0.235 -0.045 0" size="0.023"/>
+          <geom name="link2_col_j3" class="px_arm_col" type="cylinder" fromto="0.28503 0 -0.048 0.28503 0 0.048" size="0.032"/>
+
+          <body name="link3" pos="0.28503 0 0" quat="0.151174605 0 0 0.988507076" gravcomp="1">
+            <inertial pos="0.2014 -0.00418 -0.00141" quat="0.746582608 -0.664843266 -0.0191452202 0.0152086048"
+              mass="0.67" diaginertia="0.000307011364 0.00638081197 0.00644130319"/>
+            <joint name="joint3" class="px_large_joint" range="-2.9670597 0"/>
+            <geom class="px_visual" mesh="link3_black" material="px_black"/>
+            <geom class="px_visual" mesh="link3_dark" material="px_dark"/>
+            <geom class="px_visual" mesh="link3_gray" material="px_gray"/>
+            <geom class="px_visual" mesh="link3_red" material="px_red"/>
+            <geom class="px_visual" mesh="link3_white" material="px_white"/>
+            <geom name="link3_col_j3" class="px_arm_col" type="cylinder" fromto="0 0 -0.037 0 0 0.037" size="0.03"/>
+            <geom name="link3_col_beam" class="px_arm_col" type="capsule" fromto="0.045 -0.0155 0 0.215 -0.006 0" size="0.02"/>
+            <geom name="link3_col_j4" class="px_arm_col" type="cylinder" fromto="0.27364 0 -0.025 0.27364 0 0.035" size="0.028"/>
+
+            <body name="link4" pos="0.27364 0 0" quat="0.999187376 0 0 0.0403061785" gravcomp="1">
+              <inertial pos="0.059 -0.05831 0.002" quat="0.873015103 0.172166566 -0.224341965 -0.397333596"
+                mass="0.39" diaginertia="0.000250450677 0.00093831104 0.000959426098"/>
+              <joint name="joint4" class="px_small_joint" range="-1.553343 1.553343"/>
+              <geom class="px_visual" mesh="link4_black" material="px_black"/>
+              <geom name="link4_col_root" class="px_arm_col" type="box" pos="0.0115 0 -0.004" size="0.0335 0.03 0.031"/>
+              <geom name="link4_col_j5" class="px_arm_col" type="box" pos="0.069 -0.0585 0" size="0.039 0.0225 0.031"/>
+
+              <body name="link5" pos="0.07466 0 0" quat="0.500000013 -0.5 0.5 0.499999987" gravcomp="1">
+                <inertial pos="5e-05 -0.01282 -0.00429" quat="0.512929845 0.488675973 -0.511878569 -0.485879714"
+                  mass="0.35" diaginertia="0.000177356518 0.00019429266 0.000226600822"/>
+                <joint name="joint5" class="px_small_joint" range="-1.553343 1.553343"/>
+                <geom class="px_visual" mesh="link5_black" material="px_black"/>
+                <geom name="link5_col" class="px_arm_col" type="box" pos="0.0005 -0.0025 -0.0035" size="0.0285 0.0315 0.0325"/>
+
+                <body name="link6" pos="0 -0.035 0" quat="0.707106791 0.707106772 0 0" gravcomp="1">
+                  <inertial pos="0.00134940815 0 -0.00344975303" quat="0.0266079801 0.706605983 -0.706605983 -0.0266079801"
+                    mass="0.0165540813" diaginertia="1.5172132e-06 1.5172132e-06 2.85296849e-06"/>
+                  <joint name="joint6" class="px_small_joint" range="-2.9670597 2.9670597"/>
+                  <geom class="px_visual" mesh="link6_black" material="px_black"/>
+                  <geom name="link6_col" class="px_arm_col" type="cylinder" fromto="0 0 -0.012 0 0 0" size="0.019"/>
+
+                  <body name="flange_link" pos="0 0 0" quat="1 0 0 0" gravcomp="1">
+                    <inertial pos="0.001151691 0.000782428 0.004798051" quat="1 0 0 0"
+                      mass="0.04" diaginertia="9.935389e-06 1.0508003e-05 1.9652873e-05"/>
+                    <geom class="px_visual" mesh="flange_link_black" material="px_black"/>
+                    <geom name="flange_col" class="px_arm_col" type="cylinder" fromto="0 0 0 0 0 0.011" size="0.028"/>
+                    <site name="flange" pos="0 0 0" size="0.004" group="4"/>
+
+                    <!-- AGX parallel gripper rotated +90 deg about flange Z: fingers open along +-Y_gb, camera mount on -X_gb -->
+                    <body name="gripper_base" pos="0 0 0.0045" quat="0.707106791 0 0 0.707106772" gravcomp="1">
+                      <inertial pos="-0.000183807162 8.05033156e-05 0.032143669" quat="0.5 0.5 0.5 0.5"
+                        mass="0.45" diaginertia="0.000208671755 0.000443517628 0.000466573036"/>
+                      <geom class="px_visual" mesh="gripper_base_black" material="px_black"/>
+                      <geom class="px_visual" mesh="gripper_base_light" material="px_light"/>
+                      <geom name="gripper_base_barrel_col" class="px_grip_col" type="cylinder" fromto="0 0 0.006 0 0 0.046" size="0.0285"/>
+                      <geom name="gripper_base_rail_col" class="px_grip_col" type="box" pos="-0.004 0 0.055" size="0.028 0.080 0.010"/>
+                      <site name="tcp" pos="0 0 0.138" size="0.003" group="4"/>
+                      <!-- Pinch point centered between the two rubber finger pads -->
+                      <site name="grasp_center" pos="0 0 0.121" quat="1 0 0 0" size="0.004" rgba="0 1 0 1" group="4"/>
+
+                      <!-- Parallel fingers (total aperture = 2 * gripper_joint1, 0..100 mm) -->
+                      <body name="gripper_link1" pos="0 0 0.138" quat="0.707106791 0.707106772 0 0" gravcomp="1">
+                        <inertial pos="0.00065123185 -0.0491929869 0.00972258769" quat="0.723994784 -0.0705863884 -0.0643062437 -0.683164564"
+                          mass="0.025" diaginertia="5.07976173e-06 1.08509104e-05 1.45229143e-05"/>
+                        <joint name="gripper_joint1" class="px_finger_joint" axis="0 0 1" range="0 0.05"/>
+                        <geom class="px_visual" mesh="finger_black" material="px_black"/>
+                        <geom class="px_visual" mesh="finger_rubber" material="px_rubber"/>
+                        <geom class="px_visual" mesh="finger_white" material="px_white"/>
+                        <geom name="finger1_pad" type="box" pos="0 -0.017 0.0035" size="0.0125 0.017 0.0035"
+                          contype="16" conaffinity="11" group="3" condim="4" friction="1.8 0.12 0.01"
+                          solref="0.008 1.0" solimp="0.90 0.98 0.002" rgba="0 0.8 0.9 0.45" density="0"/>
+                        <geom name="finger1_col" class="px_grip_col" type="box" pos="0 -0.052 0.012" size="0.020 0.018 0.010"/>
+                        <site name="gripper_left_pad" pos="0 -0.017 0" size="0.002" rgba="1 0.5 0 1" group="4"/>
+                      </body>
+
+                      <body name="gripper_link2" pos="0 0 0.138" quat="1.89468533e-08 1.89468528e-08 -0.707106772 -0.707106791" gravcomp="1">
+                        <inertial pos="0.00065123185 -0.0491929869 0.00972258769" quat="0.723994784 -0.0705863884 -0.0643062437 -0.683164564"
+                          mass="0.025" diaginertia="5.07976173e-06 1.08509104e-05 1.45229143e-05"/>
+                        <joint name="gripper_joint2" class="px_finger_joint" axis="0 0 -1" range="-0.05 0"/>
+                        <geom class="px_visual" mesh="finger_black" material="px_black"/>
+                        <geom class="px_visual" mesh="finger_rubber" material="px_rubber"/>
+                        <geom class="px_visual" mesh="finger_white" material="px_white"/>
+                        <geom name="finger2_pad" type="box" pos="0 -0.017 0.0035" size="0.0125 0.017 0.0035"
+                          contype="16" conaffinity="11" group="3" condim="4" friction="1.8 0.12 0.01"
+                          solref="0.008 1.0" solimp="0.90 0.98 0.002" rgba="0 0.8 0.9 0.45" density="0"/>
+                        <geom name="finger2_col" class="px_grip_col" type="box" pos="0 -0.052 0.012" size="0.020 0.018 0.010"/>
+                        <site name="gripper_right_pad" pos="0 -0.017 0" size="0.002" rgba="1 0.5 0 1" group="4"/>
+                      </body>
+
+                      <!-- Custom 3D-printed Orbbec Gemini 305 wrist mount (saddle R=28.60mm hugging gripper_base -X barrel) -->
+                      <body name="gemini305_mount" pos="-0.053018 0 0" quat="0.7071068 0 0 0.7071068" gravcomp="1">
+                        <inertial pos="0 0.005 0.020" mass="0.045" diaginertia="2.2e-5 2.2e-5 2.2e-5"/>
+                        <geom name="gemini305_mount_vis" class="px_visual" mesh="gemini305_wrist_mount" material="wrist_mount_mat"/>
+                        <geom name="gemini305_mount_col" class="px_grip_col" type="box" pos="0 0.015 0.021" quat="0.9876883 0.1564345 0 0" size="0.024 0.021 0.009"/>
+
+                        <!-- Orbbec Gemini 305 (42 x 42 x 23 mm, 68 g) seated in the 18-deg inward-tilted cradle -->
+                        <body name="gemini305" pos="0 0.014987 0.029931" quat="0.9876883 0.1564345 0 0" gravcomp="1">
+                          <inertial pos="0 0 0" mass="0.068" diaginertia="1.3e-5 1.3e-5 2.0e-5"/>
+                          <geom name="gemini305_body_vis" type="box" size="0.021 0.021 0.0115"
+                            contype="0" conaffinity="0" group="2" density="0" material="gemini_body"/>
+                          <geom name="gemini305_visor_vis" type="box" pos="0 0 0.0116" size="0.018 0.007 0.0005"
+                            contype="0" conaffinity="0" group="2" density="0" material="gemini_visor"/>
+                          <geom name="gemini305_col" class="px_grip_col" type="box" pos="0 0 0" size="0.021 0.021 0.0115"/>
+                          <!-- Wrist RGB-D camera: fovy=68 deg @ 16:10 -> 94.4 deg H x 68.0 deg V (Orbbec Gemini 305 RGB spec) -->
+                          <camera name="wrist" pos="0 0 0.012" quat="0 0 1 0" fovy="68" resolution="640 400"/>
+                          <!-- OpenCV optical frame (+X right, +Y down, +Z forward along viewing ray) -->
+                          <site name="wrist_optical" pos="0 0 0.012" quat="0 0 0 1" size="0.003" rgba="1 0.2 0.2 1" group="4"/>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <equality>
+    <joint name="gripper_coupling" joint1="gripper_joint2" joint2="gripper_joint1" polycoef="0 -1 0 0 0" solref="0.004 1"/>
+  </equality>
+
+  <actuator>
+    <position name="joint1" joint="joint1" kp="300" kv="15" ctrlrange="-2.6179938 2.6179938" forcerange="-30 30"/>
+    <position name="joint2" joint="joint2" kp="600" kv="28" ctrlrange="0 3.1415926" forcerange="-40 40"/>
+    <position name="joint3" joint="joint3" kp="550" kv="26" ctrlrange="-2.9670597 0" forcerange="-30 30"/>
+    <position name="joint4" joint="joint4" kp="120" kv="7"  ctrlrange="-1.553343 1.553343" forcerange="-10 10"/>
+    <position name="joint5" joint="joint5" kp="80"  kv="5"  ctrlrange="-1.553343 1.553343" forcerange="-10 10"/>
+    <position name="joint6" joint="joint6" kp="60"  kv="4"  ctrlrange="-2.9670597 2.9670597" forcerange="-10 10"/>
+    <position name="gripper" joint="gripper_joint1" kp="1000" kv="30" ctrlrange="0.0 0.05" forcerange="-16 16"/>
+  </actuator>
+</mujoco>

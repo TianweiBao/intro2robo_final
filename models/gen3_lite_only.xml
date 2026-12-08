@@ -1,0 +1,122 @@
+<!--
+  Kinova Gen3 lite (6-DoF) with the stock Gen3 lite 2F gripper (no custom pipette).
+  Reuses official Kinova arm meshes/kinematics and ros2_kortex stock 2F gripper subtree.
+
+  Collision bit masks (contype / conaffinity):
+    1 ENV      bench, floor, rack, dish   contype=1  conaffinity=26 (ARM|TUBE|GRIPPER)
+    2 ARM      robot links                contype=2  conaffinity=25 (ENV|TUBE|GRIPPER)
+    8 TUBE     dynamic 50 mL tubes        contype=8  conaffinity=27 (ENV|ARM|TUBE|GRIPPER)
+   16 GRIPPER  stock 2F gripper           contype=16 conaffinity=15 (ENV|ARM|TOOL|TUBE; from gen3_lite_gripper.xml)
+-->
+<mujoco model="gen3_lite_only">
+  <compiler angle="radian" meshdir="assets/gen3_lite" autolimits="true"/>
+  <option integrator="implicitfast" noslip_iterations="3"/>
+
+  <default>
+    <default class="gen3_lite">
+      <joint axis="0 0 1" damping="0.5"/>
+      <default class="large_joint">
+        <joint armature="0.08"/>
+      </default>
+      <default class="small_joint">
+        <joint armature="0.04"/>
+      </default>
+      <default class="visual">
+        <geom type="mesh" contype="0" conaffinity="0" group="2" material="kinova_white"/>
+      </default>
+      <default class="collision">
+        <geom type="capsule" group="3" contype="2" conaffinity="25" rgba="0.9 0.4 0.4 0.5"/>
+      </default>
+      <default class="large_actuator">
+        <position kp="300" kv="30"/>
+      </default>
+      <default class="small_actuator">
+        <position kp="120" kv="8"/>
+      </default>
+    </default>
+  </default>
+
+  <asset>
+    <include file="assets/gen3_lite_2f/assets.xml"/>
+    <material name="kinova_white" rgba="0.80 0.82 0.82 1" specular="0.4" shininess="0.4"/>
+    <material name="liquid" rgba="1 1 1 1" specular="0.15" shininess="0.2"/>
+
+    <mesh name="base_link" file="base_link.stl"/>
+    <mesh name="shoulder_link" file="shoulder_link.stl"/>
+    <mesh name="arm_link" file="arm_link.stl"/>
+    <mesh name="forearm_link" file="forearm_link.stl"/>
+    <mesh name="lower_wrist_link" file="lower_wrist_link.stl"/>
+    <mesh name="upper_wrist_link" file="upper_wrist_link.stl"/>
+  </asset>
+
+  <worldbody>
+    <body name="base_link" childclass="gen3_lite">
+      <inertial pos="0.00244324 0.00015573 0.0861674" quat="0.999765 0.000276222 -0.0211881 0.00451385"
+        mass="1.14608" diaginertia="0.0033632 0.003311 0.000766919"/>
+      <geom class="visual" mesh="base_link"/>
+      <geom class="collision" type="cylinder" size="0.040 0.058" pos="0 0 0.064"/>
+
+      <body name="shoulder_link" pos="0 0 0.12825" gravcomp="1">
+        <inertial pos="0 -0.00038 0.07003" quat="0.70737 0.01486 -0.01488 0.70653" mass="0.95974"
+          diaginertia="0.00210587 0.00202653 0.000654033"/>
+        <joint name="joint_1" class="large_joint" range="-2.68 2.68"/>
+        <geom class="visual" mesh="shoulder_link"/>
+        <geom class="collision" size="0.0395" fromto="0 0 0.02 0 0 0.115"/>
+
+        <body name="arm_link" pos="0 -0.03 0.115" quat="0.7071068 0.7071068 0 0" gravcomp="1">
+          <inertial pos="0 0.14007 0.03015" quat="0.49997 0.50003 -0.50005 0.49995" mass="1.17756"
+            diaginertia="0.0138148 0.0135809 0.000638926"/>
+          <joint name="joint_2" class="large_joint" range="-2.61 2.61"/>
+          <geom class="visual" mesh="arm_link"/>
+          <geom class="collision" size="0.0395" fromto="0 0 0.028 0 0.28 0.028"/>
+
+          <body name="forearm_link" pos="0 0.28 0" quat="0 1 0 0" gravcomp="1">
+            <inertial pos="0 -0.05351 0.02415" quat="0.49427 0.50555 -0.5057 0.49435" mass="0.59768"
+              diaginertia="0.00171177 0.00163368 0.000327741"/>
+            <joint name="joint_3" class="large_joint" range="-2.61 2.61"/>
+            <geom class="visual" mesh="forearm_link"/>
+            <geom class="collision" size="0.040" fromto="0 0 0.021 0 -0.105 0.020"/>
+
+            <body name="lower_wrist_link" pos="0 -0.14 0.02" quat="0.7071068 0.7071068 0 0" gravcomp="1">
+              <inertial pos="0.00015 0 0.06469" quat="0.99939 -0.00003 0.03488 -0.00059" mass="0.52693"
+                diaginertia="0.000920185 0.000895754 0.000247993"/>
+              <joint name="joint_4" class="small_joint" range="-2.6 2.6"/>
+              <geom class="visual" mesh="lower_wrist_link"/>
+              <geom class="collision" size="0.0327" fromto="0 0 0.0 0 0 0.105"/>
+
+              <body name="upper_wrist_link" pos="0.0285 0 0.105" quat="0.7071068 0 0.7071068 0" gravcomp="1">
+                <inertial pos="-0.04688 0 0.02836" quat="0.00048 0.72494 0.00042 0.68881" mass="0.58097"
+                  diaginertia="0.00121579 0.0011924 0.000275516"/>
+                <joint name="joint_5" class="small_joint" range="-2.53 2.53"/>
+                <geom class="visual" mesh="upper_wrist_link"/>
+                <geom class="collision" size="0.0327" fromto="0 0 0.0285 -0.105 0 0.0285"/>
+
+                <!-- Tool flange; everything below rotates with joint_6. -->
+                <body name="end_effector_link" pos="-0.105 0 0.0285" quat="0.7071068 0 -0.7071068 0" gravcomp="1">
+                  <joint name="joint_6" class="small_joint" range="-2.6 2.6"/>
+                  <site name="flange" pos="0 0 0" size="0.004" group="4"/>
+                  <!-- Center between the distal finger pads at tube-grasp closure (~29 mm aperture). -->
+                  <site name="grasp_center" pos="0 0 0.144" quat="1 0 0 0" size="0.004" rgba="0 1 0 1" group="4"/>
+                  <include file="gen3_lite_gripper_pour.xml"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <equality>
+    <include file="assets/gen3_lite_2f/equality.xml"/>
+  </equality>
+  <actuator>
+    <position name="joint_1" class="large_actuator" joint="joint_1" ctrlrange="-2.68 2.68" forcerange="-10 10"/>
+    <position name="joint_2" class="large_actuator" joint="joint_2" ctrlrange="-2.61 2.61" forcerange="-14 14"/>
+    <position name="joint_3" class="large_actuator" joint="joint_3" ctrlrange="-2.61 2.61" forcerange="-10 10"/>
+    <position name="joint_4" class="small_actuator" joint="joint_4" ctrlrange="-2.6 2.6" forcerange="-7 7"/>
+    <position name="joint_5" class="small_actuator" joint="joint_5" ctrlrange="-2.53 2.53" forcerange="-7 7"/>
+    <position name="joint_6" class="small_actuator" joint="joint_6" ctrlrange="-2.6 2.6" forcerange="-7 7"/>
+    <include file="assets/gen3_lite_2f/actuator.xml"/>
+  </actuator>
+</mujoco>
