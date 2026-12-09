@@ -43,7 +43,7 @@ def signed_radians(degrees: float) -> float:
     return (math.radians(degrees) + math.pi) % (2.0 * math.pi) - math.pi
 
 
-def read_controller_state(base, cyclic):
+def read_controller_state(base, cyclic, control_config=None):
     """Read robot-side holding state; no mode changes, fault clears or motion."""
     state = {}
     for method, field, label in (
@@ -53,7 +53,10 @@ def read_controller_state(base, cyclic):
         ("GetOperatingMode", "operating_mode", "operating_mode"),
     ):
         try:
-            state[label] = enum_name(getattr(base, method)(), field)
+            service = control_config if method == "GetControlMode" and control_config is not None else base
+            if method == "GetControlMode" and control_config is not None:
+                field = "control_mode"
+            state[label] = enum_name(getattr(service, method)(), field)
         except Exception as exc:
             state[label + "_read_error"] = str(exc)
     samples = []
@@ -71,6 +74,10 @@ def read_controller_state(base, cyclic):
                 "reported_tool_velocity_m_s": [getattr(current, "tool_twist_linear_" + axis) for axis in ("x", "y", "z")],
                 "joint_velocity_deg_s": [joint.velocity for joint in feedback.actuators],
                 "joint_motor_current_a": [joint.current_motor for joint in feedback.actuators],
+                "joint_motor_temperature_c": [joint.temperature_motor for joint in feedback.actuators],
+                "joint_core_temperature_c": [joint.temperature_core for joint in feedback.actuators],
+                "base_cpu_temperature_c": current.temperature_cpu,
+                "base_ambient_temperature_c": current.temperature_ambient,
                 "fault_bank_a": current.fault_bank_a,
                 "fault_bank_b": current.fault_bank_b,
                 "warning_bank_a": current.warning_bank_a,
@@ -95,6 +102,11 @@ def read_controller_state(base, cyclic):
                                           for i in range(len(samples[0]["joint_velocity_deg_s"]))],
             last_fault_registers={k: samples[-1][k] for k in
                                   ("fault_bank_a", "fault_bank_b", "warning_bank_a", "warning_bank_b")},
+            last_joint_fault_registers={k: samples[-1][k] for k in
+                                       ("joint_fault_bank_a", "joint_fault_bank_b")},
+            last_temperatures={k: samples[-1][k] for k in
+                               ("joint_motor_temperature_c", "joint_core_temperature_c",
+                                "base_cpu_temperature_c", "base_ambient_temperature_c")},
             note="Reported telemetry; commanded/measured pose agreement is not independent tip accuracy."
         )
     return state, samples
@@ -175,7 +187,8 @@ def main() -> int:
         }
         if args.controller_state:
             from kortex_api.autogen.client_stubs.BaseCyclicClientRpc import BaseCyclicClient
-            summary, samples = read_controller_state(base, BaseCyclicClient(router))
+            from kortex_api.autogen.client_stubs.ControlConfigClientRpc import ControlConfigClient
+            summary, samples = read_controller_state(base, BaseCyclicClient(router), ControlConfigClient(router))
             report["controller_state"] = summary
             path = Path(__file__).resolve().parent.parent / "outputs" / (
                 "kinova_hold_diagnostic_" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ") + ".json")

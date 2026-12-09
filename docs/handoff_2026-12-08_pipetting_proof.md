@@ -3,12 +3,242 @@
 Updated 2026-12-08 (America/New_York). Maintain current state, evidence and next
 actions; distinguish offline work from physical validation.
 
+## Current-client validation and remaining blockers
+
+LATEST: user-run remaining approach with4px/2.5mm camera tolerance STOPPED on
+GLOBAL HEIGHT, not camera. Source:
+`outputs/overhead_continuous_hover_20261209T050335294318Z/report.json`.
+After~66.6s/445 moving samples, measured Z235.0373mm crossed original235.7898mm
+anchor's lower bound235.0398mm: -0.75248mm, only0.00248mm past the0.75mm limit.
+Exactly one recorded sample exceeded the limit; do not call it a harmless false
+positive or increase limits automatically. No correction, return or insertion.
+
+Post-stop read-only telemetry:
+`outputs/arm_bringup/post_continuous_height_stop_telemetry.json`, nominal tool
+XYZ=(390.854,-13.902,235.507)mm; base/joint fault and base warning registers zero.
+Tool Z is quiet (~0.0049mm range over3s) and recovered within the original height
+band. Selected target X468.273mm is still77.42mm away. Target NOT reached.
+Offline summary: `outputs/arm_bringup/continuous_hover_height_stop_review.json`.
+No new agent motion or retries. The camera-stop resume command no longer applies:
+current pose changed and latest stop is a motion guard, which resume rejects.
+Next review: characterize transient tracking and consider a freshly planned
+slower approach while retaining guard limits and original height reference;
+do not reset height anchors or replay the old report to force completion.
+
+User explicitly requested a less sensitive hover camera threshold and a new
+command to continue. Added OPTIONAL `--max-rack-shift-px 4` (default remains2),
+hard-capped at4px/axis AND2.5mm equivalent target-plane drift; correlation>=.95
+and1s freshness unchanged. Using saved distortion-aware mapping at rim Z=.180m,
+observed(+1,-3)px corresponds to1.827mm;5px vertical would be2.896mm and still
+rejects. No camera/base transform or calibration datasets were modified. This is
+an explicit hover-only tolerance choice, NOT new calibration or insertion approval;
+~4.17mm existing calibration error is still not a worst-case bound.
+
+Added `--resume-report FILE`: accepts only this continuous controller's camera-stop
+report, two completed stages, same calibration/selected target, live pose within
+2mm/.5deg of last stopped reading, and the remaining final-approach corridor.
+It recomputes live full-route IK and holds CURRENT Z/orientation; no replay of
+completed stages. Robot fault/tool/corridor/endpoint checks remain unchanged.
+Nine continuous-route/camera/resume tests pass. New read-only preflight passed:
+`outputs/overhead_continuous_hover_20261209T050244807174Z/report.json`, start
+(257.807,-14.385,235.789)mm -> (468.273,-14.095,235.789)mm, model margin39.09deg.
+No motion sent with the updated tolerance/resume code. User terminal command:
+`python -u scripts/run_overhead_hover_route.py --max-rack-shift-px 4 --resume-report outputs/overhead_continuous_hover_20261209T045655187674Z/report.json --execute`.
+One continuous remaining action at2mm/s (~105s); stops without retry on failure.
+
+Latest actual continuous trial STOPPED on camera image shift, not an endpoint
+or motion-corridor guard. User executed `scripts/run_overhead_hover_route.py
+--execute` locally. Stage1 reached X200mm; stage2 reached Y-14.095mm; both passed
+settled endpoint checks. Stage3 stopped early. No correction/return/descent was
+sent. Selected tube has NOT been reached.
+Evidence: `outputs/overhead_continuous_hover_20261209T045655187674Z/report.json`
+and `latest_scene.png`. Post-stop read-only telemetry:
+`outputs/arm_bringup/post_continuous_camera_stop_telemetry.json`, tool
+XYZ=(257.803,-14.386,235.787)mm, Rx/Ry/Rz=(10.753,177.921,82.795)deg. Base/joint
+faults and base warnings all zero. Current start differs from the old reviewed
+start; do NOT rerun/replay the old approach or manually change its start guard.
+
+Offline image review: rack is clearly visible, not occluded. Saved final frame
+matches rack at shift(+1,-3)px, score.988, exceeding the unchanged2px axis limit.
+Paper and tabletop references also move roughly(+1,-2)/(0,-2)px. This suggests
+camera/view movement; does not prove rack remained fixed or resolve calibration
+validity. Evidence `outputs/arm_bringup/continuous_hover_camera_stop_review.json`.
+For metric accuracy/insertion: stabilize camera/support/cable and verify camera-base
+registration against fixed references. If its pose changed, re-register it; merely
+reselecting the tube does not repair the transform. For this user-approved hover
+at~56mm nominal clearance, use the bounded tolerance/resume preflight above; do
+not disable the guard or retry automatically after another failure.
+
+Code improvement after this trial: camera rejection now records/prints exact
+match score, shift and failed snapshot; same.95 score/2px thresholds. Seven
+continuous-route/camera guard tests pass; no new hardware motion with this change.
+`scripts/run_overhead_hover_route.py` remains a three-stage continuous finite
+Cartesian controller at2mm/s, not5mm jogs. Fixed nominal tool Z/orientation,
+0.75mm global Z/.5deg orientation,1.5mm stage corridor,1mm XY/.75mm Z endpoint,
+active tool/payload checks, fresh rack imagery and fault monitoring retained.
+Empty-gripper nominal tool reference only, no pipette-tip or insertion validation.
+Old <=10mm diagnostic caps and old saved readiness flags were not changed.
+
+Earlier read-only preflight passed with full-route IK margin28.83deg:
+`outputs/overhead_continuous_hover_20261209T045450508000Z/report.json`. It is now
+superseded by the actual stopped trial and must not be cited as current readiness.
+Earlier instrumented5mm local test:
+`outputs/arm_bringup/finite_xy_20261209T044953889978Z.json`, +4.741mm reported;
+18moving samples, maxZ excursion.508mm. Earlier10mm corridor stop cause remains
+unknown; the new full trial did not repeat that stop before the camera rejection.
+
+Original saved-data package remains preserved, with its original false readiness
+and blockers: `outputs/overhead_hover_test_20261209T044308164792Z/test_plan.json`.
+It is historical preparation, not a flag to edit or a current pose source.
+Updated terminal instructions: [current hover test](overhead_hover_test_current.txt).
+Active calibration and hardware configuration were not changed. Overhead camera
+remains a hover candidate with~4.17mm independent error, not insertion-qualified.
+
+Independent camera follow-up after user's physical-motion concern: saved
+`outputs/arm_bringup/target_hover_readiness_scene.png` visually shows gripper
+shift relative to `pre_approach_scene.png`; rack template score .994 with zero
+pixel shift. Arm-patch matching estimates (-72,+2)px but low score .64, so do
+not use that patch result as metric motion evidence. Visual change supports
+some physical arm movement; it does not validate controller displacement accuracy.
+
+User disputes visible physical movement: reports arm did not move at all during
+the automatic trial. Prior movement amounts below are ROBOT-REPORTED encoder/FK
+telemetry, not independently observed displacement. Do not present them as verified
+physical motion. User requests direct local-terminal execution. Added explicit
+sending/target/ACTION_END console output to the bounded finite XY diagnostic;
+no new diagnostic motion sent by agent after this report. Next: run one local
+5 mm test with operator observation and compare Web App/terminal readings; do not
+restart the long approach or relax the prior corridor guard.
+User subsequently ran two +5 mm X tests directly in the local terminal; both
+printed Sending/commanded target/ACTION_END and passed the existing checks.
+`outputs/arm_bringup/finite_xy_20261209T043752359516Z.json`: reported +5.019 mm,
+endpoint errors X=.019/Y=-.003/Z=-.128 mm.
+`outputs/arm_bringup/finite_xy_20261209T043904871317Z.json`: reported +5.371 mm,
+errors X=.371/Y=.030/Z=.286 mm. Second settled tool position from supplied output
+approximately (176.544,-68.496,235.993) mm. These supersede the old stopped pose
+below; operator has not yet explicitly confirmed observing physical movement.
+Do not infer the earlier corridor violation is resolved from these two passes,
+and do not automatically resume the long route. No additional agent motion sent.
+
+Latest controller-reported state: automatic approach STOPPED before first waypoint;
+selected tube was NOT reached. Current measured nominal tool XYZ approximately
+(166.121,-68.523,235.805) mm, Rx/Ry/Rz=(10.730,177.861,82.739) deg. Base/joint
+fault registers and base warnings zero; joint cores ~49–61 C. Post-stop feedback
+is quiet and commanded/measured position gap ~1.029 mm. Evidence:
+`outputs/arm_bringup/post_stopped_automatic_approach_telemetry.json`.
+
+User explicitly requested automatic movement. Initial finite +5 mm X trial at
+2 mm/s passed: measured +5.253 mm, errors X=.253/Y=.078/Z=.158 mm, held Z/orientation.
+Evidence `outputs/arm_bringup/finite_xy_20261209T043019755621Z.json`.
+Automatic approval review initially rejected the long route without specific
+approval. User then explicitly approved exact waypoints (200,-68), (200,-14),
+(440,-14), (468,-14) mm at fixed Z~236 mm, 2 mm/s, <=10 mm steps, and confirmed
+full sweep clearance/emergency-stop attendance. Approved retry ran three +10 mm
+finite steps successfully, then the fourth step violated its measured-pose
+corridor and stopped after only partial progress. No corrective retry, return,
+descent or insertion followed. Robot-reported net +X since raised start ~36.6 mm;
+user did not observe physical movement.
+
+Approach evidence:
+`outputs/arm_bringup/automatic_empty_gripper_approach_20261209T043250047347Z.json`;
+failed finite step `outputs/arm_bringup/finite_xy_20261209T043332149528Z.json`.
+Rack appearance checks before/during approach: match scores ~.992–.994, zero
+estimated image shift; not obstacle detection. Triggering axis/sample was not
+recorded by the initial guard implementation; do not infer it from post-stop pose.
+Logging now saves last guard pose and exact axis/bounds without changing limits;
+no hardware retry with that logging change. Three planner safety tests pass.
+
+New `scripts/check_finite_xy_move.py`: one <=10 mm finite XY action, 2 mm/s,
+requires measured Z>=230 mm, checks faults, model local joint margin, live pose
+corridor, settled endpoint, stop in cleanup; no corrections/retries. Preview is
+default. `scripts/run_approved_empty_gripper_approach.py` is limited to this exact
+approved selection and initial start region; current stopped pose is outside
+that start region, so it is NOT a resume command. Do not weaken/bypass its checks.
+Physical collision safety remains operator-reviewed; fingertip/TCP accuracy is
+not independently validated, and overhead calibration remains hover-only.
+Next: diagnose commanded/measured tracking and corridor violation while stationary;
+retain thresholds and disabled pulse jogging. Any subsequent motion needs a fresh
+valid start/route review, not an automatic retry of the failed step.
+
+Earlier offline fixed-height approach from raised start passed sampled IK with
+minimum joint margin 24.09 deg; evidence
+`outputs/arm_bringup/raised_fixed_height_approach_01.json`. Offline reachability
+was not a guarantee of physical tracking, as this actual failed trial demonstrates.
+
+Local checkout fast-forwarded to `08f06dd`; overhead calibration package and
+manual hover tools are now present. Local SDK/telemetry changes were preserved.
+Repository-local `.venv-kinova` contains Kortex 2.6.0.post3, protobuf 3.20.0,
+NumPy, OpenCV and MuJoCo 3.3.7 (offline kinematics only; repository dynamics
+environment is separate). Factory login authorized and successful at 192.168.1.10.
+Read-only telemetry now uses ControlConfig.GetControlMode and includes joint
+faults/temperatures. Latest zero-pose read: no base/joint faults; motors ~31–37 C,
+cores ~47–58 C. Earlier pre-move temperatures were lower; no threshold claim made.
+
+One actual empty-gripper +3 mm base-Z trial at 5 mm/s measured +2.069 mm,
+0.151 mm XY drift, failing the existing 0.75 mm Z tolerance. No correction/return
+was sent. Post-move commanded/measured gap ~0.916 mm; no fault registers set.
+Evidence: `outputs/finite_z_check_20261209T033347815486Z.json`,
+`outputs/arm_bringup/post_first_motion_telemetry.json`. User then set arm to zero;
+the earlier motion-trial poses are stale. Diagnose tracking before larger moves;
+pulse jogging remains disabled after earlier reported shaking.
+
+User says overhead RGB detection works. Host access now exposes C920 video6/7
+and RealSense video0..5; indices 2 and 4 return 640x480 RealSense images. Camera
+visibility requires approved host access outside the sandbox. C920 preview below
+uses video6, not RealSense source2.
+User reports tube rim 180 mm above robot base plate; confirm that datum matches
+this calibration's plate/native-base Z before using `--rim-height-mm 180`.
+Gripper last reported empty; no new tool/TCP teach has been performed here.
+Bundle is a supervised manual hover candidate, with ~4.173 mm independent error;
+not insertion-qualified and no automatic overhead motion supported. Use
+`scripts/overhead_hover_trial.py status` and read-only preview first.
+The user-requested live preview at source 2 (`--backend auto --rim-height-mm 180
+--clearance-mm 30`) was attempted with host access and rejected before opening
+the preview: autofocus saved 2.0 versus current -1.0. Do not bypass profile
+validation; identify/reconnect the calibrated C920 instead of applying its
+registration to the RealSense. No motion was sent by this attempt.
+Follow-up host enumeration now identifies C920 at `/dev/video6` (video7 companion)
+and RealSense at video0..5. Retried preview with `--source 6 --backend auto
+--rim-height-mm 180 --clearance-mm 30`; user selected pixel (466,367) and saved
+`outputs/overhead_hover_preview_20261209T041251654157Z/preview.json` successfully.
+Estimated rim Base XYZ=(468.273,-14.095,180) mm; estimated TIP hover Z=210 mm.
+These are not tool-origin commands: tool target remains null, registration not
+hardware-accepted, fresh tip/tool relation and current route review remain pending.
+Actual alignment/accuracy has not been independently checked. C920 stream is
+1280x720 MJPG 30 fps, focus 0/autofocus 0; exposure setter failed on Linux
+(requested -6, readback 166, auto_exposure 3). Preserve the warning; RGB settings
+are not fully matched to the saved Windows profile. No robot command was sent.
+
+Autonomous preparation after user requested continuation: read fresh zero-pose
+telemetry and active tool configuration, without motion. Current nominal tool
+XYZ=(57.063,-10.126,1003.246) mm, joints approximately zero; active tool offset
+is flange Z=130 mm/Rz=90 deg, payload/tool mass settings zero. Saved in
+`outputs/arm_bringup/current_hover_preparation_telemetry.json` and
+`current_tool_configuration.json`. The model agrees with measured tool position
+within 0.0029 mm (shared encoder/model reference, not independent physical accuracy).
+Zero is near singular (Jacobian smallest singular value ~8.3e-7); selected hover
+is 411 mm lateral and 793 mm lower, outside manual local-hover limits.
+
+New offline `scripts/assess_overhead_hover_start.py` produces
+`outputs/arm_bringup/hover_start_assessment_01.json`: no valid IK found from tested
+seeds at current orientation; downward orientation has endpoint IK solutions.
+Staged nominal-tool route candidate, offline only:
+(300,-14.095,300) -> (400,-14.095,250) -> (468.273,-14.095,240) ->
+(468.273,-14.095,210) mm, Rx/Ry/Rz=(180,0,90) deg. Route IK tracks with minimum
+joint margin 36.50 deg; evidence `outputs/arm_bringup/staged_hover_route_assessment_01.json`.
+Full-arm transition from zero and physical collision clearance are NOT validated;
+no new motion sent. Gripper-frame origin must not be represented as independently
+taught fingertip/pipette tip. Next required physical work is operator-controlled
+transition to a nearby clear hover and independent reference/clearance check;
+then apply the existing <=30 mm local XY hover workflow. Do not execute the
+offline candidate joint values as an unchecked Home/stored joint action.
+
 ## Current objective and physical state
 
 User wants a supervised hover trial before deciding on dry insertion. Ultimate
 proof: locate movable rack, select color, align tip, insert20mm, aspirate and
 withdraw. Dish dispensing is outside scope. No autonomous hardware insertion
-has succeeded, and no robot motion was sent during this session.
+has succeeded, and the imported calibration work did not send robot motion. See current-client validation above.
 
 **Pipette mount changed and is NOT installed yet**, per latest user report.
 Secure the final assembly before teaching; old fixed-orientation rim/TCP teach
@@ -17,7 +247,8 @@ is invalid for it. User was instructed to connect via Kortex Web App (last known
 the downward tip beside the rack ~50mm above rims. Installation, connection and
 new teach are pending; do not mark proposed mounts installed.
 
-Overhead C920 is physically in use, source0/DirectShow on this PC; confirm lens
+Overhead C920 is physically in use, source6/V4L2 on this client (imported Windows
+notes used source0/DirectShow); confirm lens
 identity after reconnecting. Keep camera/focus/zoom, metal plate and robot base
 fixed. Execution controller remains WRIST-specific; do not run its old routes
 with relocated camera/remounted tool. Automatic overhead hover integration,

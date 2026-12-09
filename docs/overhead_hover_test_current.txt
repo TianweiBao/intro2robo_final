@@ -1,0 +1,122 @@
+LATEST HEIGHT STOP — PREVIOUS RESUME COMMAND IS STALE
+======================================================
+The user-run4px resume stopped on Z drift0.75248mm against0.75mm limit. Current
+tool XYZ about390.854,-13.902,235.507mm; target remains77.42mm farther in X.
+No faults; stopped Z quiet. Do not replay the old camera-stop resume report.
+Next action requires a fresh motion/route review; retain existing guard limits.
+
+UPDATED HOVER-ONLY RESUME — USER-REQUESTED TOLERANCE
+====================================================
+Read-only preflight passed from current stopped pose. Default remains2px; this
+explicit command allows up to4px/axis with an additional2.5mm equivalent
+rim-plane drift cap. Other camera/robot checks are unchanged. No recalibration
+or camera-motion compensation is claimed. No descent/insertion.
+
+python -u scripts/run_overhead_hover_route.py --max-rack-shift-px 4 --resume-report outputs/overhead_continuous_hover_20261209T045655187674Z/report.json --execute
+
+Completes only the remaining continuous approach, about105seconds at2mm/s.
+Requires same empty gripper, rack and stopped posture, clear physical sweep,
+and operator beside emergency stop. Ctrl+C stops. Any check failure stops
+without retry. Old report/limits below are retained as historical context.
+
+CURRENT STOP — DO NOT REPLAY THE ROUTE
+======================================
+The continuous trial passed stages1/2 but stopped during stage3 at tool XYZ about
+257.8,-14.4,235.8mm. Camera guard found rack image shift(+1,-3)px; threshold2px.
+Rack is visible. Paper/table references also shifted, suggesting camera/view drift.
+No faults; no descent/insertion. Stabilize camera/support/cables and verify fixed
+references and camera-to-base registration. Re-register if camera pose moved.
+Then capture a new target and review a route from the stopped pose. The following
+old command is documentation, NOT a resume instruction. Do not relax the guard.
+
+CURRENT ONE-COMMAND CONTINUOUS ATTEMPT
+=======================================
+Supersedes the5mm-loop procedure below. Existing saved plan files remain unchanged.
+Empty stock gripper only; keep rack/camera/base fixed and the reviewed full sweep
+clear, with an operator beside the emergency stop.
+
+Read-only live preflight (no motion):
+python -u scripts/run_overhead_hover_route.py
+
+Execute the complete route with three continuous finite Cartesian stages:
+python -u scripts/run_overhead_hover_route.py --execute
+
+Enter the robot password once. Approximately3minutes at2mm/s. Holds current
+Z~236mm and orientation, ends at estimated tool-origin X468.273/Y-14.095mm.
+No descent/insertion. Ctrl+C requests Stop. Any failed check stops without retry.
+Logs: outputs/overhead_continuous_hover_*/report.json and latest_scene.png.
+Read-only hardware preflight passed; the continuous controller has not yet moved
+hardware. A preflight pass permits a guarded attempt, not a clearance/accuracy claim.
+Prior corridor failure cause remains unknown; unchanged live guards still apply.
+
+OLDER SAVED-DATA PACKAGE DETAILS (NOT THE CURRENT EXECUTION COMMAND)
+===================================================================
+
+CURRENT OVERHEAD HOVER TEST — EMPTY GRIPPER
+=========================================
+
+Prepared test:
+outputs/overhead_hover_test_20261209T044308164792Z/test_plan.json
+
+Saved opening: red tube, pixel (466,367), C920 at source6.
+Reference: nominal configured robot tool origin. No pipette-tip/finger teach is
+claimed. Keep the gripper empty and the camera/base/rack fixed.
+
+Recorded start Base XYZ (mm): 176.501, -68.505, 235.953.
+Estimated final tool-origin XYZ (mm): 468.273, -14.095, 235.953.
+Hold orientation and Z; approximately56mm nominal clearance above the180mm rim.
+Offline candidate waypoints (mm):
+  200,-68.505,235.953
+  200,-14.095,235.953
+  440,-14.095,235.953
+  468.273,-14.095,235.953
+These are planning values, not a stored action to execute blindly.
+
+TERMINAL SETUP (BASH)
+---------------------
+cd /home/labuser/workspaces/cellculture/intro2robo_final
+source .venv-kinova/bin/activate
+
+CHECK THE CALIBRATION BUNDLE (NO ROBOT CONNECTION)
+-------------------------------------------------
+python scripts/overhead_hover_trial.py status
+
+INSPECT THE PREPARED TEST (NO ROBOT CONNECTION)
+---------------------------------------------
+python -m json.tool outputs/overhead_hover_test_20261209T044308164792Z/test_plan.json
+
+READ FRESH ROBOT STATE (NO MOTION)
+--------------------------------
+python scripts/check_kinova_telemetry.py --controller-state
+
+GENERATE A NEW SAVED-DATA PACKAGE (NO MOTION)
+-------------------------------------------
+python scripts/prepare_overhead_hover_test.py
+
+This uses the last recorded setup telemetry, NOT a fresh robot connection.
+Use --telemetry FILE and --preview FILE to prepare from new matching evidence.
+Every invocation writes a new output directory; it preserves prior artifacts.
+
+OPTIONAL NEW CAMERA SELECTION (NO ROBOT CONNECTION)
+--------------------------------------------------
+python scripts/preview_overhead_hover.py --source 6 --backend auto --rim-height-mm 180 --clearance-mm 30
+
+S freezes; click opening CENTER; S saves. Camera prediction remains a TIP
+estimate, not a taught tool-origin command. Preparing a new empty-gripper test
+explicitly uses the same XY and HOLDS the recorded tool Z instead of descending.
+
+PHYSICAL EXECUTION STATUS
+-------------------------
+The earlier automatic route stopped on measured-pose corridor violation.
+The exact original triggering sample was not saved; its cause is unresolved.
+Two subsequent local5mm tests passed, but do not qualify the full route.
+The finite-move logger now records exact axis/bounds if a guard triggers.
+No tolerances were relaxed and no automatic retry/resume is configured here.
+The old run_approved_empty_gripper_approach.py has a different fixed start region;
+it is NOT the execution command for this newly prepared test.
+
+Before a further physical approach: resolve/characterize the guard failure,
+review fresh measured/commanded state and the complete physical sweep, and
+independently check lowest-finger clearance. Keep operator at emergency stop.
+Calibration has ~4.17mm independent error and is not insertion-qualified.
+No descent, insertion, aspiration or water operation is part of this test.
