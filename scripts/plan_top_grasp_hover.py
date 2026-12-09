@@ -307,6 +307,8 @@ def main():
     parser.add_argument("--operator-verified-alignment", action="store_true",
                         help="ASPIRATE gate verifies actual XY centering; retains depth/payload/clearance checks")
     parser.add_argument("--output-dir", type=Path)
+    parser.add_argument("--skip-after-hover-capture", action="store_true",
+                        help="skip the second overhead photo after the hover (it hangs with dshow on Windows)")
     args = parser.parse_args()
     if args.execute and not (args.live_robot and args.confirm_route_clear and args.tip_calibration):
         parser.error("--execute requires --live-robot, --confirm-route-clear and --tip-calibration")
@@ -497,7 +499,10 @@ def main():
         report["motion_command_sent"] = execution.get("motion_command_sent", False)
         report["status"] = execution["status"]
         print("Result:", execution["status"], execution.get("final_tip_error_mm"), flush=True)
+        save()  # record the final hover status before the optional after-hover photo
         try:
+            if args.skip_after_hover_capture:
+                raise RuntimeError("skipped (--skip-after-hover-capture)")
             after, _ = capture(overhead["source"] if args.overhead_source is None else args.overhead_source, intrinsics,
                                args.overhead_backend or overhead["backend"])
             cv2.imwrite(str(output/"overhead_after_hover.png"),

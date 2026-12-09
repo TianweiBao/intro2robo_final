@@ -126,6 +126,41 @@ class TipCalibrationTests(unittest.TestCase):
         self.assertTrue(hover["accepted"], hover["checks"])
         self.assertLessEqual(SETTINGS["tip_calibration_gates_hover_only"]["max_lateral_offset_mm"], 50)
 
+    def nut_and_flat(self, tip, seat_z=.170, flat_z=.1723):
+        """Rack-top procedure: tip seated in a glued nut (height unknown) at 3 yaws, plus flat touches."""
+        rows = [dict(touch(tip, [.30, .05, seat_z], yaw, "nut"), reference_z_m=None) for yaw in (0, 90, 180)]
+        rows += [touch(tip, [.32, .08, flat_z], yaw, "rack_top_flat") for yaw in (0, 90, 180)]
+        return rows
+
+    def test_nut_lateral_only_plus_flat_touches_recover_side_mounted_tip(self):
+        tip = np.array([.0011, -.0298, .1901])
+        result = tg.solve_tip_calibration(self.nut_and_flat(tip), gates=SETTINGS["tip_calibration_gates"])
+        np.testing.assert_allclose(result["tip_in_tool_m"], tip, atol=1e-9)
+        self.assertTrue(result["accepted"], result["checks"])
+        self.assertIsNone(result["residuals_mm"][0][2])
+        json.dumps(result, allow_nan=False)  # report stays valid JSON
+
+    def test_nut_only_cannot_give_tip_length(self):
+        rows = [r for r in self.nut_and_flat(self.TIP) if r["group"] == "nut"]
+        result = tg.solve_tip_calibration(rows, gates=SETTINGS["tip_calibration_gates"])
+        self.assertEqual(len(rows), 3)
+        self.assertFalse(result["checks"]["tip_length_referenced"])
+        self.assertFalse(result["accepted"])
+
+    def test_wrong_flat_height_shifts_length_but_not_lateral(self):
+        tip = np.array([.0011, -.0298, .1901])
+        rows = self.nut_and_flat(tip)
+        for r in rows[3:]:
+            r["reference_z_m"] -= .010  # the earlier 171.45-vs-181.61 style mistake
+        result = tg.solve_tip_calibration(rows, gates=SETTINGS["tip_calibration_gates"])
+        np.testing.assert_allclose(result["tip_in_tool_m"][:2], tip[:2], atol=1e-9)
+        self.assertAlmostEqual(result["tip_in_tool_m"][2]-tip[2], .010, places=9)
+
+    def test_verify_skips_height_for_lateral_only_rows(self):
+        result = tg.solve_tip_calibration(self.observations(), gates=SETTINGS["tip_calibration_gates"])
+        check = [dict(touch(self.TIP, [.38, 0., .05], 30, "nut", known_xy=True), reference_z_m=None)]
+        self.assertIsNone(tg.verify_tip_calibration(result, check)[0]["z_error_mm"])
+
     def test_execution_requires_accepted_calibration(self):
         result = tg.solve_tip_calibration([touch(self.TIP, [.40, -.02, 0.], 0, "p")], gates=SETTINGS["tip_calibration_gates"])
         with self.assertRaises(ValueError):

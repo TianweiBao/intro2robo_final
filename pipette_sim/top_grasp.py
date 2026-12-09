@@ -128,6 +128,9 @@ def solve_tip_calibration(observations, *, gates=None):
     Model: p_i + R_i t = r_g, with t = tip_in_tool_m and r_g one point per group.
     Unknown group XY is solved jointly; it is only separable from the lateral
     tip offset when the group contains clearly different yaws.
+    "reference_z_m": None marks a lateral-only observation (e.g. the tip seated in
+    a self-centering nut whose seat height is unknown): it constrains XY only, so
+    the tip length must come from other observations with a known surface Z.
     """
     gates = dict(dict(min_observations=4, min_yaw_spread_deg=90., max_residual_rms_mm=.5,
                       max_residual_mm=1., max_residual_z_mm=1., max_tilt_deg=2.), **(gates or {}))
@@ -146,8 +149,10 @@ def solve_tip_calibration(observations, *, gates=None):
     for o in observations:
         rotation, position = pose_rotation(o["tool_pose"]), pose_xyz(o["tool_pose"])
         xy = group_xy[o["group"]]
-        known = np.asarray([0, 0, o["reference_z_m"]] if xy is None else [xy[0], xy[1], o["reference_z_m"]], float)
-        for axis in range(3):
+        z_known = o.get("reference_z_m") is not None
+        z = o["reference_z_m"] if z_known else 0.
+        known = np.asarray([0, 0, z] if xy is None else [xy[0], xy[1], z], float)
+        for axis in range(3 if z_known else 2):
             row = np.zeros(columns)
             row[:3] = rotation[axis]
             if axis < 2 and o["group"] in unknown_xy:
@@ -160,8 +165,17 @@ def solve_tip_calibration(observations, *, gates=None):
     singular = np.linalg.svd(a, compute_uv=False)
     rank = int(np.sum(singular > 1e-6*singular[0]))
     solution, *_ = np.linalg.lstsq(a, b, rcond=None)
-    residual = (a @ solution-b).reshape(-1, 3)*1000
     tip = solution[:3]
+    # Per-observation residual (mm); Z is NaN for lateral-only observations.
+    residual = []
+    for o in observations:
+        predicted = pose_xyz(o["tool_pose"])+pose_rotation(o["tool_pose"]) @ tip
+        g = o["group"]
+        xy = group_xy[g] if group_xy[g] is not None else solution[3+2*unknown_xy.index(g):5+2*unknown_xy.index(g)]
+        z = o["reference_z_m"] if o.get("reference_z_m") is not None else np.nan
+        residual.append((predicted-np.r_[xy[0], xy[1], z])*1000)
+    residual = np.asarray(residual)
+    z_residuals = residual[np.isfinite(residual[:, 2]), 2]
     tilts = [tilt_from_vertical_deg(o["tool_pose"]) for o in observations]
     spreads = {}
     for g in groups:
@@ -172,9 +186,10 @@ def solve_tip_calibration(observations, *, gates=None):
     # more height scatter than lateral scatter.
     rms = float(np.sqrt(np.mean(np.sum(residual[:, :2]**2, axis=1))))
     worst = float(np.max(np.linalg.norm(residual[:, :2], axis=1)))
-    worst_z = float(np.max(np.abs(residual[:, 2])))
+    worst_z = float(np.max(np.abs(z_residuals))) if z_residuals.size else np.inf
     checks = {
         "enough_observations": len(observations) >= gates["min_observations"],
+        "tip_length_referenced": bool(z_residuals.size),
         "full_rank": rank == columns,
         "lateral_offset_observable": bool(lateral_observable),
         "near_vertical_poses": max(tilts) <= gates["max_tilt_deg"],
@@ -188,7 +203,8 @@ def solve_tip_calibration(observations, *, gates=None):
                 tip_in_tool_m=tip.tolist(), tip_length_along_tool_z_mm=float(tip[2]*1000),
                 lateral_offset_mm=float(np.linalg.norm(tip[:2])*1000),
                 group_reference_xy_m={g: solution[3+2*i:5+2*i].tolist() for i, g in enumerate(unknown_xy)},
-                residuals_mm=residual.tolist(), residual_rms_mm=rms, residual_max_mm=worst,
+                residuals_mm=[[None if not np.isfinite(v) else float(v) for v in r] for r in residual],
+                residual_rms_mm=rms, residual_max_mm=worst,
                 residual_max_z_mm=worst_z, residual_definition="rms/max are lateral XY; Z gated separately",
                 rank=rank, unknowns=columns, yaw_spread_deg=spreads, max_tilt_deg=max(tilts),
                 gates=gates, checks=checks, accepted=all(checks.values()))
@@ -201,7 +217,7 @@ def verify_tip_calibration(calibration, observations):
     for o in observations:
         predicted = tip_position(o["tool_pose"], tip)
         row = dict(group=o["group"], predicted_tip_m=predicted.tolist(),
-                   z_error_mm=float((predicted[2]-o["reference_z_m"])*1000))
+                   z_error_mm=None if o.get("reference_z_m") is None else float((predicted[2]-o["reference_z_m"])*1000))
         if o.get("reference_xy_m") is not None:
             row["xy_error_mm"] = float(np.linalg.norm(predicted[:2]-np.asarray(o["reference_xy_m"]))*1000)
         rows.append(row)

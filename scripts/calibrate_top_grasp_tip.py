@@ -116,8 +116,12 @@ def main():
     record = sub.add_parser("record")
     record.add_argument("--session", type=Path, required=True)
     record.add_argument("--group", required=True, help="name of the touched point; same name = same physical point")
-    record.add_argument("--height-above-plate-mm", type=float, required=True,
+    height = record.add_mutually_exclusive_group(required=True)
+    height.add_argument("--height-above-plate-mm", type=float,
                         help="measured height of the touched surface above the plate top (0 = plate, -12.70 = table)")
+    height.add_argument("--height-unknown", action="store_true",
+                        help="tip seated in a self-centering hole (e.g. a glued nut): constrains lateral XY only; "
+                             "tip length must come from other touches with a known height")
     where = record.add_mutually_exclusive_group()
     where.add_argument("--reference-hole", type=int, help="touched point is centred on this numbered plate hole")
     where.add_argument("--reference-xy-mm", type=float, nargs=2, help="known base XY of the touched point")
@@ -149,7 +153,8 @@ def main():
 
     if args.operation == "record":
         session = inside_repo(args.session)
-        if not np.isfinite(args.height_above_plate_mm) or not -50 <= args.height_above_plate_mm <= 300:
+        if not args.height_unknown and (not np.isfinite(args.height_above_plate_mm)
+                                        or not -50 <= args.height_above_plate_mm <= 300):
             raise ValueError("Reference height above plate must be -50..300 mm (table top = -12.70)")
         if args.live:
             pose, joints, tool = read_live(args.ip, args.username)
@@ -162,7 +167,8 @@ def main():
                         None if args.reference_xy_mm is None else (np.asarray(args.reference_xy_mm)/1000).tolist())
         observation = dict(group=args.group, tool_pose=pose, joints_deg=joints, kortex_tool_transform=tool,
                            pose_source="live_read_only" if args.live else "typed_web_app",
-                           reference_z_m=settings["plate_top_base_z_m"]+args.height_above_plate_mm/1000,
+                           reference_z_m=None if args.height_unknown else
+                           settings["plate_top_base_z_m"]+args.height_above_plate_mm/1000,
                            height_above_plate_mm=args.height_above_plate_mm, reference_hole=args.reference_hole,
                            reference_xy_m=reference_xy, tilt_from_vertical_deg=tilt,
                            yaw_deg=heading_yaw_deg(pose_rotation(pose)), note=args.note,
@@ -211,7 +217,8 @@ def main():
     calibration = read_json(args.calibration)
     if args.operation == "verify":
         rows = verify_tip_calibration(calibration, load_observations(inside_repo(args.session)))
-        passed = all(abs(r["z_error_mm"]) <= args.max_z_error_mm and r.get("xy_error_mm", 0) <= args.max_xy_error_mm
+        passed = all((r["z_error_mm"] is None or abs(r["z_error_mm"]) <= args.max_z_error_mm)
+                     and r.get("xy_error_mm", 0) <= args.max_xy_error_mm
                      for r in rows) and bool(rows)
         print(json.dumps(dict(rows=rows, passed=passed, max_z_error_mm=args.max_z_error_mm,
                               max_xy_error_mm=args.max_xy_error_mm), indent=2))

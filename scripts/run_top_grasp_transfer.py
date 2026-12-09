@@ -80,6 +80,9 @@ def main():
     parser.add_argument("--dry-actuator", action="store_true",
                         help="move for real, but DISPENSE/RESET are timed waits; no serial port opened")
     parser.add_argument("--motor-port", help="Nano serial port (POC firmware); opened only above the dish")
+    parser.add_argument("--overhead-source", type=int, help="live C920 index (default from the hover config)")
+    parser.add_argument("--overhead-backend", choices=["dshow", "msmf", "auto"],
+                        help="capture backend (default from the hover config)")
     parser.add_argument("--ip", default="192.168.1.10")
     parser.add_argument("--username", default="admin")
     parser.add_argument("--output-dir", type=Path)
@@ -120,7 +123,8 @@ def main():
     save()
     robot = None
     try:
-        frame, metadata = capture(overhead["source"], intrinsics, overhead["backend"])
+        frame, metadata = capture(overhead["source"] if args.overhead_source is None else args.overhead_source,
+                                  intrinsics, args.overhead_backend or overhead["backend"])
         cv2.imwrite(str(output/"overhead_raw.png"), frame)
         rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
         tags = detect_tags(rgb, options["dish_tag_dictionary"], min_cell_px=options["dish_tag_min_cell_px"])

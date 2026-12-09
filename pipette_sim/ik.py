@@ -18,9 +18,13 @@ import mujoco
 ARM_JOINTS = tuple(f"joint_{i}" for i in range(1, 7))
 HEADING_OFFSET = -np.pi / 2
 
-# Elbow-up posture, pipette vertical, tip end at (0.30, 0, 0.25), default heading. Default IK seed.
-READY_Q = np.array([0.7741591559, -0.5376890975, 0.6830446224,
-                    -0.3235491683, 2.2872503526, -0.4721091127])
+# Pipette vertical, tip end at (0.30, 0, 0.25), default heading. Default IK seed.
+# Recomputed 2026-12-09 for the top-grasp side-mounted pipette (tip 320 mm below the flange);
+# only ~6 deg joint-limit margin here because the long tool puts this tip height near the
+# top of the vertical-tool workspace. Old provisional-tool value:
+# [0.7741591559, -0.5376890975, 0.6830446224, -0.3235491683, 2.2872503526, -0.4721091127]
+READY_Q = np.array([0.3231592912, -0.5014701122, 0.2064163903,
+                    -1.5720037151, -2.4313880721, 0.3208132663])
 
 
 def default_heading(target: np.ndarray) -> float:

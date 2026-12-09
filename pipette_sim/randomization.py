@@ -5,7 +5,7 @@ randomize(sim, rng) resets the simulation and then perturbs:
 - tube volumes
 - rack and dish poses (no overlaps)
 - material colors, lighting and liquid colors (hues stay recognizable)
-- poses and field of view of the wrist and side cameras
+- poses and field of view of the overhead and side cameras
 
 sim.reset() restores every nominal value.
 """
@@ -41,8 +41,8 @@ class RandomizationConfig:
     light_pos_jitter: float = 0.3
     side_cam_pos: float = 0.02           # m
     side_cam_rot_deg: float = 2.0
-    wrist_cam_pos: float = 0.002         # mounting error of the D405 bracket
-    wrist_cam_rot_deg: float = 1.0
+    overhead_cam_pos: float = 0.005      # placement error of the fixed overhead C920
+    overhead_cam_rot_deg: float = 1.0
     fovy_jitter_deg: float = 1.5
 
 
@@ -117,9 +117,9 @@ def randomize(sim: PipetteSim, rng: np.random.Generator, cfg: RandomizationConfi
         m.light_diffuse[lid] *= rng.uniform(*cfg.light_scale)
         m.light_pos[lid] += rng.uniform(-cfg.light_pos_jitter, cfg.light_pos_jitter, 3)
 
-    # cameras: side camera placement and wrist-camera mounting errors
+    # cameras: side and overhead camera placement errors
     for cam, dpos, drot in (("side", cfg.side_cam_pos, cfg.side_cam_rot_deg),
-                            ("wrist", cfg.wrist_cam_pos, cfg.wrist_cam_rot_deg)):
+                            ("overhead", cfg.overhead_cam_pos, cfg.overhead_cam_rot_deg)):
         cid = m.cam(cam).id
         m.cam_pos[cid] += rng.uniform(-dpos, dpos, 3)
         q = np.zeros(4)

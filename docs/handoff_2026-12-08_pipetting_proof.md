@@ -161,20 +161,37 @@ State (hardware):
   pre-checked ring whole/cable clear/inside fitted area): `outputs/dry_insert_blue_hover_tip04/`,
   `outputs/dry_insert_blue_cycle/`, endpoints <=0.35mm, drift <=1.0mm. Wet/actuated cycle still blocked by /dev/ttyUSB0 permission (needs labadmin to
   add labuser to dialout) and unconfirmed Nano firmware.
-- CURRENT tip calibration: tip_04 `outputs/top_grasp_tip_04/tip_calibration_20261209T112458276435Z.json`
-  (after the 0.68->0.4 kg end-effector change the pipette had shifted ~4.6mm laterally in the
-  grip; red hover missed ~8mm -X/5mm -Y). Operator centred the tip over the red and blue
-  openings (rim height or ~10mm above) at 2 headings each (90deg apart): tip_in_tool
-  (1.1,-29.8,190.1)mm, rms 1.6/max 1.7mm, ACCEPTED hover_only (hover yaw-spread gate now 85deg;
-  standard keeps 90). Red opening from tip_04 agrees with camera+affine target within ~1.5mm, so
-  the camera correction was not the cause. Aspiration `operator_verified_path` is still bound to
-  tip_03b's SHA and will refuse until re-confirmed for tip_04.
-- Previous tip calibration: tip_03b `outputs/top_grasp_tip_03b/tip_calibration_20261209T093043073628Z.json`
-  (post-regrip rack-top dot touches, headings -90/+90/180, touches 2,4 excluded). tip_in_tool
-  ~(1.4,-36.4,189.5)mm, XY rms 1.5/max 2.2mm, ACCEPTED hover_only. Touched surface taken as
-  181.61mm above plate: tip_03 (same touches at documented rack top 171.45) hovered 20mm instead
-  of 10mm at rack C; 03b length then equals pre-regrip tip_02. Documented rack-top height is
-  wrong/unclear -- measure before relying on it. tip_03 superseded.
+- CURRENT tip calibration (2026-12-09, laptop, after end-effector re-mount + threadlocked horn):
+  tip_08 `outputs/top_grasp_tip_08/tip_calibration_20261209T153950766114Z.json`, rim-level
+  centring (181.61) red/blue, headings ~35/90/145; obs 1 (extra red at 75deg) excluded as 7.7mm
+  outlier. tip_in_tool (-16.5,-37.6,187.1)mm, XY rms 1.49/max 1.79mm, ACCEPTED hover_only. Note
+  ~12mm lateral shift vs tip_07 (-3.0,-26.5,189.2) -- pipette re-seated. HARDWARE hover red
+  `outputs/top_grasp_hover_tip08_red/` reached; operator: slightly off centre but over the
+  opening. Aspiration operator_verified_path RE-BOUND to tip_08 (user-confirmed); tip_07/04
+  superseded.
+- HARDWARE-VALIDATED full wet transfer (2026-12-09, laptop, operator-observed):
+  `outputs/pipetting_run_20261209T160045Z/` via run_pipetting_sequence (blue tube, COM5, tip_08).
+  Hover tip err <=1.0mm; 20mm insert/withdraw <=0.34mm; Nano acked PREPARE 2200 / ASPIRATE 800 /
+  DISPENSE 2200 / RESET 800; dish descent <=0.5mm, tilt 0.2deg. Operator: liquid drawn into the
+  tip, landed in the dish, threadlocked horn stayed tight. Volume NOT measured. Dry run before it
+  `outputs/pipetting_run_20261209T154619Z/` (transfer2) also succeeded after the dish was moved
+  from X 415mm (no valid dish plan; offline: dish reachable X 300-390mm, fails >=400mm) to X ~310mm.
+  Keep the dish within X <=390mm of the base.
+- LAPTOP PORTS (changed 2026-12-09): overhead C920 = camera index 0 (dshow; index 1 is now a
+  virtual "sharing camera", 2 black). Nano = COM5 (CH340), firmware servo_reader_poc, PRESS_US
+  2200. Pass `--overhead-source 0` and `--motor-port COM5`.
+- ONE COMMAND (hardware-validated once, see above):
+  `scripts/run_pipetting_sequence.py --color red --tip-calibration <tip_08 json>
+  --overhead-source 0 --dry` then `--motor-port COM5` instead of `--dry`. Chains hover ->
+  aspiration -> transfer/dispense into outputs/pipetting_run_<utc>/, keeping each typed approval;
+  refuses before motion if operator_verified_path is not bound to that tip.
+- REPO CLEANUP (local, uncommitted): unused code/configs/tests `git rm`-staged (restorable from
+  HEAD); sim code kept as FYI (~20 old sim tests expect the removed wrist camera; robot-path tests
+  93/93 pass). object_frames(.json/_physical.json) source hashes refreshed for the specs.py change
+  (geometry unchanged). Old outputs archived to `outputs/archived_outputs_2026-12-09.zip`
+  (2214 files); media, tip calibrations, today's runs and claim folders kept loose.
+- SIM (offline only): top-grasp proxy mount, fixed overhead C920; check_scene 6/9 (tube_1/2
+  travel poses unreachable at TRAVEL_Z); video outputs/sim_top_grasp_scene1.mp4.
 - Rim dataset 8 points (racks A,B,C) `outputs/rim_target_points/points.json`. ACTIVE overhead
   correction is now AFFINE (`overhead.rim_xy_correction.model=affine`,
   `outputs/rim_target_points/affine_fit_20261209T093933258354Z.json`; 7 points, red_rackB excluded

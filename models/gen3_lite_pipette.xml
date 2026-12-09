@@ -1,6 +1,6 @@
 <!--
-  Kinova Gen3 lite (6-DoF) with the stock Gen3 lite 2F gripper. The existing manual 1000 uL
-  pipette/actuator/clamp/D405 assembly is a PROVISIONAL held tool while Connar's CAD is pending.
+  Kinova Gen3 lite (6-DoF) with the stock Gen3 lite 2F gripper holding the top-grasp,
+  side-mounted pipette (geometric proxy; the new mount STL is not in the repository).
   The gripper is articulated; the held assembly has a fixed, no-slip grasp transform.
 
   Arm kinematics, joint limits and torque limits: Kinova ros_kortex
@@ -16,18 +16,19 @@
     8 TIP   the pipette tip            contype=8  conaffinity=3  (ENV|ARM)
    16 GRIPPER stock gripper            contype=16 conaffinity=15 (ENV|ARM|TOOL|TIP)
 
-  Provisional tool layout. The stock fingers hold the old assembly at the upper clamp, with the
-  pipette axis perpendicular to the flange axis. Body "pipette" has its origin on the pipette
-  axis level with the flange center, +z pointing down the pipette toward the tip and +x pointing
-  away from the flange (the side the camera is on):
-    z = -0.170 .. -0.070   linear actuator; its rod pushes the plunger button
-    z = -0.052             plunger button top at rest; first stop +10 mm, blow-out +13 mm
-    z = -0.017 ..  0.103   pipette handle, held by clamps at z = 0 and z = 0.070
-    z =  0.103 ..  0.188   lower shaft
-    z =  0.203             nozzle end (site "nozzle")
-    z =  0.191 ..  0.267   1000 uL tip, permanently attached; site "tip_end" at its end
-  Sites "nozzle" and "tip_end" use this frame: the controller keeps their z axis pointing straight
-  down and their x axis pointing in the commanded heading.
+  Tool layout (2026-12-09): TOP GRASP. The stock fingers hold a printed mount; the pipette sits
+  beside the fingers, parallel to the flange axis, 29.8 mm off it (from hardware tip calibration
+  tip_04). Body "pipette" has its origin on the pipette axis level with the flange, +z pointing
+  down the pipette toward the tip and +x pointing away from the flange axis. Pipette frame:
+    z =  0.025 ..  0.065   servo actuator beside the plunger
+    z =  0.048             plunger button top at rest; first stop +10 mm, blow-out +13 mm
+    z =  0.060 ..  0.160   pipette handle; printed mount between it and the fingers
+    z =  0.156 ..  0.241   lower shaft (body "pipette_lower", offset 0.0531)
+    z =  0.256             nozzle end (site "nozzle")
+    z =  0.244 ..  0.320   tip, permanently attached; site "tip_end" at 0.3201
+  Sites "nozzle" and "tip_end" have the pipette orientation: the controller keeps their z axis
+  pointing straight down and their x axis pointing in the commanded heading. Old provisional
+  tool (pipette perpendicular to the flange, wrist D405) is in git history.
 -->
 <mujoco model="gen3_lite_pipette">
   <compiler angle="radian" meshdir="assets/gen3_lite" autolimits="true"/>
@@ -167,69 +168,58 @@
                   <site name="flange" pos="0 0 0" size="0.004" group="4"/>
                   <include file="gen3_lite_gripper.xml"/>
 
-                  <!-- Fixed grasp proxy, not Connar's missing mesh or a frictional grasp simulation. -->
-                  <body name="pipette" pos="0 0 0.149" xyaxes="0 0 1 0 -1 0" gravcomp="1">
-                    <!-- mounting plate, actuator and clamps -->
-                    <geom name="mount_plate" class="tool" type="box" size="0.003 0.025 0.145" pos="-0.029 0 -0.025"
-                      material="aluminum" mass="0.05"/>
-                    <geom name="actuator" class="tool" type="box" size="0.012 0.012 0.05" pos="0 0 -0.12"
-                      material="actuator_gray" mass="0.06"/>
-                    <geom name="actuator_bracket" class="tool" type="box" size="0.007 0.014 0.008" pos="-0.019 0 -0.10"
-                      material="clamp_black" mass="0.005"/>
-                    <geom name="clamp_upper" class="tool" type="box" size="0.0225 0.021 0.007" pos="-0.0035 0 0"
-                      material="clamp_black" mass="0.01"/>
-                    <geom name="clamp_lower" class="tool" type="box" size="0.0225 0.021 0.007" pos="-0.0035 0 0.07"
-                      material="clamp_black" mass="0.01"/>
-                    <!-- manual pipette -->
-                    <geom name="pipette_handle" class="tool" type="cylinder" size="0.015 0.06" pos="0 0 0.043"
+                  <!-- TOP-GRASP SIDE-MOUNTED PIPETTE (2026-12-09). Geometric proxy: the new mount STL
+                       referenced by Connor's pipette.xacro was not committed, so shapes are boxes/cylinders.
+                       Placement is from the hardware tip calibration tip_04: tip_in_Kortex_tool =
+                       (1.1, -29.8, 190.1) mm; Kortex tool = flange + 130 mm, Rz 90 deg, so the tip is at
+                       flange (29.8, 1.1, 320.1) mm and the pipette axis is parallel to the flange axis.
+                       Pipette frame: origin on the pipette axis level with the flange, +z down the pipette,
+                       +x from the flange axis toward the pipette. Assembly mass ~0.38 kg (operator-reported
+                       0.4 kg added payload; Connor's mount inertial 0.209 kg). No wrist camera: the camera is
+                       the fixed overhead C920 in the scene. -->
+                  <body name="pipette" pos="0.0298 0.0011 0" gravcomp="1">
+                    <!-- printed mount gripped between the stock fingers, carrying the pipette beside them -->
+                    <geom name="mount_bracket" class="tool" type="box" size="0.015 0.018 0.04" pos="-0.015 0 0.10"
+                      material="clamp_black" mass="0.209"/>
+                    <!-- servo that presses the plunger -->
+                    <geom name="actuator" class="tool" type="box" size="0.010 0.012 0.020" pos="0.026 0 0.045"
+                      material="actuator_gray" mass="0.04"/>
+                    <geom name="pipette_handle" class="tool" type="cylinder" size="0.015 0.05" pos="0 0 0.11"
                       material="pipette_white" mass="0.09"/>
-                    <geom name="ejector_button" class="tool_visual" type="box" size="0.004 0.005 0.007"
-                      pos="0.006 0.012 -0.024" material="pipette_gray"/>
-                    <geom name="pipette_shaft" class="tool" type="mesh" mesh="pipette_shaft" material="pipette_gray"
-                      mass="0.025"/>
-                    <geom name="ejector_sleeve" class="tool_visual" type="cylinder" size="0.0066 0.009"
-                      pos="0 0 0.179" material="pipette_white"/>
-                    <geom name="nozzle" class="tool" type="mesh" mesh="nozzle_cone" material="pipette_gray" mass="0.005"/>
-                    <site name="nozzle" pos="0 0 0.203" size="0.0015" rgba="0 1 0 1" group="4"/>
-                    <site name="tip_end" pos="0 0 0.267" size="0.0015" rgba="1 0 0 1" group="4"/>
 
                     <!-- plunger + actuator rod: 0 = rest, 10 mm = first stop (1000 uL), 13 mm = blow-out -->
                     <body name="plunger" gravcomp="1">
                       <joint name="plunger" class="plunger_slide" range="0 0.013"/>
                       <geom name="actuator_rod" class="tool_visual" type="cylinder" size="0.0025 0.015"
-                        pos="0 0 -0.070" material="aluminum"/>
+                        pos="0 0 0.030" material="aluminum"/>
                       <geom name="actuator_pad" class="tool_visual" type="cylinder" size="0.007 0.0015"
-                        pos="0 0 -0.0535" material="actuator_gray"/>
+                        pos="0 0 0.0465" material="actuator_gray"/>
                       <geom name="plunger_button" class="tool_visual" type="cylinder" size="0.007 0.005"
-                        pos="0 0 -0.047" material="plunger_blue"/>
+                        pos="0 0 0.053" material="plunger_blue"/>
                       <geom name="plunger_stem" class="tool_visual" type="cylinder" size="0.0035 0.0125"
-                        pos="0 0 -0.0295" material="pipette_white" mass="0.01" density="1000"/>
+                        pos="0 0 0.0705" material="pipette_white" mass="0.01" density="1000"/>
                     </body>
 
-                    <!-- 1000 uL tip, permanently on the nozzle -->
-                    <body name="tip" pos="0 0 0.191">
-                      <geom name="tip_collar" class="tip" type="cylinder" size="0.0042 0.005" pos="0 0 0.005" mass="0.0007"/>
-                      <geom name="tip_body" class="tip" type="mesh" mesh="tip_body" mass="0.0005"/>
-                      <geom name="tip_liquid0" class="tip_liquid" size="0.0006 0.006" pos="0 0 0.070" rgba="1 1 1 0"/>
-                      <geom name="tip_liquid1" class="tip_liquid" size="0.0015 0.006" pos="0 0 0.058" rgba="1 1 1 0"/>
-                      <geom name="tip_liquid2" class="tip_liquid" size="0.0024 0.0055" pos="0 0 0.0465" rgba="1 1 1 0"/>
-                      <geom name="tip_liquid3" class="tip_liquid" size="0.0029 0.0145" pos="0 0 0.0265" rgba="1 1 1 0"/>
-                    </body>
+                    <!-- Lower shaft, nozzle and tip keep their original dimensions, shifted 53.1 mm so the
+                         tip end lands on the calibrated 320.1 mm below the flange. -->
+                    <body name="pipette_lower" pos="0 0 0.0531">
+                      <geom name="pipette_shaft" class="tool" type="mesh" mesh="pipette_shaft" material="pipette_gray"
+                        mass="0.025"/>
+                      <geom name="ejector_sleeve" class="tool_visual" type="cylinder" size="0.0066 0.009"
+                        pos="0 0 0.179" material="pipette_white"/>
+                      <geom name="nozzle" class="tool" type="mesh" mesh="nozzle_cone" material="pipette_gray" mass="0.005"/>
+                      <site name="nozzle" pos="0 0 0.203" size="0.0015" rgba="0 1 0 1" group="4"/>
+                      <site name="tip_end" pos="0 0 0.267" size="0.0015" rgba="1 0 0 1" group="4"/>
 
-                    <!-- Intel RealSense D405 (42 x 42 x 23 mm, ~60 g) on the lower clamp, on the far side of
-                         the pipette from the robot. Tilted 10 deg toward the pipette so the tip end sits just
-                         below the image center; image "up" points away from the pipette. -->
-                    <geom name="camera_bracket" class="tool" type="box" size="0.006 0.010 0.004" pos="0.024 0 0.081"
-                      material="clamp_black" mass="0.005"/>
-                    <body name="d405" pos="0.050 0 0.095" euler="0 -0.17453 0">
-                      <geom name="d405_body" class="tool" type="box" size="0.021 0.021 0.0115" material="camera_black"
-                        mass="0.06"/>
-                      <geom name="d405_lens_left" class="tool_visual" type="cylinder" size="0.0045 0.0006"
-                        pos="0 0.009 0.0116" material="lens_glass"/>
-                      <geom name="d405_lens_right" class="tool_visual" type="cylinder" size="0.0045 0.0006"
-                        pos="0 -0.009 0.0116" material="lens_glass"/>
-                      <!-- D405 color/depth FOV ~87 x 58 deg; 1280x720 with fovy=58 gives ~89 deg horizontal. -->
-                      <camera name="wrist" pos="0 0.009 0.0125" xyaxes="0 1 0 1 0 0" fovy="58" resolution="1280 720"/>
+                      <!-- 1000 uL tip, permanently on the nozzle -->
+                      <body name="tip" pos="0 0 0.191">
+                        <geom name="tip_collar" class="tip" type="cylinder" size="0.0042 0.005" pos="0 0 0.005" mass="0.0007"/>
+                        <geom name="tip_body" class="tip" type="mesh" mesh="tip_body" mass="0.0005"/>
+                        <geom name="tip_liquid0" class="tip_liquid" size="0.0006 0.006" pos="0 0 0.070" rgba="1 1 1 0"/>
+                        <geom name="tip_liquid1" class="tip_liquid" size="0.0015 0.006" pos="0 0 0.058" rgba="1 1 1 0"/>
+                        <geom name="tip_liquid2" class="tip_liquid" size="0.0024 0.0055" pos="0 0 0.0465" rgba="1 1 1 0"/>
+                        <geom name="tip_liquid3" class="tip_liquid" size="0.0029 0.0145" pos="0 0 0.0265" rgba="1 1 1 0"/>
+                      </body>
                     </body>
                   </body>
                 </body>
@@ -247,6 +237,9 @@
     <exclude body1="pipette" body2="gripper_right_finger_dist_link"/>
     <exclude body1="pipette" body2="gripper_left_finger_prox_link"/>
     <exclude body1="pipette" body2="gripper_left_finger_dist_link"/>
+    <exclude body1="pipette" body2="gripper_base_link"/>
+    <exclude body1="pipette_lower" body2="gripper_right_finger_dist_link"/>
+    <exclude body1="pipette_lower" body2="gripper_left_finger_dist_link"/>
   </contact>
   <equality>
     <include file="assets/gen3_lite_2f/equality.xml"/>

@@ -33,12 +33,13 @@ def gripper_joint_positions(angle: float) -> tuple[float, float, float, float]:
 # ----------------------------------------------------------------------------------------------
 # Pipette: standard manual 1000 uL pipette, plunger pressed by a linear actuator, tip always on
 # ----------------------------------------------------------------------------------------------
-NOZZLE_Z = 0.203                   # nozzle end, measured down the pipette from the flange level
+# Top grasp (2026-12-09): pipette axis parallel to the flange axis, tip end from tip_04.
+NOZZLE_Z = 0.2561                  # nozzle end, measured down the pipette from the flange level
 TIP_SEAT_DEPTH = 0.012             # the nozzle end sits this far inside the tip
 TIP_LENGTH = 0.076
-TIP_TOP_Z = NOZZLE_Z - TIP_SEAT_DEPTH          # 0.191
-TIP_END_Z = TIP_TOP_Z + TIP_LENGTH             # 0.267
-PIPETTE_AXIS_OFFSET = 0.149        # provisional pipette axis at stock finger pads, ahead of flange
+TIP_TOP_Z = NOZZLE_Z - TIP_SEAT_DEPTH          # 0.2441
+TIP_END_Z = TIP_TOP_Z + TIP_LENGTH             # 0.3201 (= Kortex tool 0.130 + calibrated 0.1901)
+PIPETTE_AXIS_OFFSET = 0.0298       # lateral offset of the pipette axis from the flange axis
 
 PLUNGER_FIRST_STOP = 0.010         # plunger travel (m) that displaces the nominal 1000 uL
 PLUNGER_BLOWOUT = 0.013            # second stop

@@ -8,7 +8,8 @@ Names used at runtime:
               a site "<name>_floor" at its lowest inner point and a liquid geom "<name>_liquid"
   target rings "<name>_target_ring" retain the uploaded tube's wide colored lip
   bodies      tube_rack, dish
-  cameras     wrist (on the robot), side (fixed, for the policy), overview and top (documentation)
+  cameras     overhead (fixed C920, replaces the old wrist D405), side (fixed, for the policy),
+              overview and top (documentation)
 """
 from __future__ import annotations
 
@@ -27,6 +28,9 @@ from .tube_geometry import load_tube_geometry, mesh_xml, bottom_collision_vertic
 
 MODELS_DIR = Path(__file__).resolve().parent.parent / "models"
 ENV, ARM, TOOL, TIP, GRIPPER = 1, 2, 4, 8, 16
+# Overhead C920, base frame (bench top = robot base plane = plate top, z = 0).
+OVERHEAD_POS = (0.4196, -0.0043, 0.6827)
+OVERHEAD_XYAXES = (-0.9913, 0.0799, 0.1049, -0.0792, -0.9968, 0.0113)
 
 
 @dataclass
@@ -275,6 +279,10 @@ def build_scene_xml(cfg: SceneConfig | None = None) -> str:
         f'  <camera name="side" pos="{_f(*side_pos)}" xyaxes="{side_cam}" fovy="45" resolution="1280 720"/>',
         f'  <camera name="overview" pos="{_f(*overview_pos)}" xyaxes="{overview_cam}" fovy="45" resolution="1280 720"/>',
         f'  <camera name="top" pos="{_f(*top_pos)}" xyaxes="{top_cam}" fovy="50" resolution="1280 720"/>',
+        # Fixed overhead Logitech C920 (replaces the wrist D405). Pose = hardware registration
+        # outputs/overhead_c920_hover_trial_2026-12-08/registration.json (OpenCV x right, y down ->
+        # MuJoCo xyaxes = (x_cv, -y_cv)); fovy from its 1280x720 intrinsics (fy 853.7 px).
+        f'  <camera name="overhead" pos="{_f(*OVERHEAD_POS)}" xyaxes="{_f(*OVERHEAD_XYAXES)}" fovy="45.7" resolution="1280 720"/>',
         *[f'  {line}' for line in _tube_rack(cfg)],
         *[f'  {line}' for line in _dish(cfg)],
         '</worldbody>',

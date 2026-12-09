@@ -12,9 +12,9 @@
     "config/rack_layout.json": "af456b1d6460cdb3ec7398f2fa218ac07175ab14ee880ab0be851e9091e1e547",
     "config/aruco_placements.json": "065ebc6b80a64cd32333b48a895756519b3619c6484a210c867611eb4da32879",
     "config/labware_measurements.json": "2af57164accba90c3e8a28d38791a4b75c3477a9a639a5885820d3ed2d5a0564",
-    "pipette_sim/specs.py": "b49f9dd88b97848dc153aa5917070daa2dd20a5b7edb594707765f6c70e172ca",
+    "pipette_sim/specs.py": "aca1474ed450fc6fa405d824274ac6107c9ad05d9d01a1f7e398aefcdc41abef",
     "config/physical_print_measurements.json": "bb0b89128d3ea96448e08aea010eea12c041096226a45c317ba68c483991ecdf",
-    "config/object_frames.json": "ce9b855e523a00b5e3d406d94d7216b8a5fccd6d1823fa00966de41b67a0de04",
+    "config/object_frames.json": "e68ee72db24088b99d6ddc9eac583e654c3c1cb142ea2af1f353ebbad61ad431",
     "pipette_sim/physical_print.py": "1f3d463030fa7222ab4f8bf3b2689e1e0e7306e94011152ec87bcd1781431830"
   },
   "notes": "All four slots are model candidates, not detected occupied tubes. Rim height uses the uploaded tube lip geometry. Confirm physical tube dimensions and measure real mounts before hardware use. Physical print scaling changes tag sizes/corners only. Verify the current print batch and actual marker mounts.",

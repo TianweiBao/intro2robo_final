@@ -83,8 +83,8 @@ def label(img: np.ndarray, text: str) -> np.ndarray:
 def frame_grid(sim: PipetteSim, phase: str, task: str, w: int = 640, h: int = 360) -> np.ndarray:
     tiles = [label(sim.render("overview", w, h), "overview (documentation)"),
              label(sim.render("side", w, h), "side camera (policy input)"),
-             label(sim.render("wrist", w, h), "wrist D405 RGB (policy input)"),
-             label(depth_to_rgb(sim.render("wrist", w, h, depth=True)), "wrist D405 depth")]
+             label(sim.render("overhead", w, h), "overhead C920 RGB"),
+             label(sim.render("top", w, h), "top (documentation)")]
     grid = Image.fromarray(np.vstack([np.hstack(tiles[:2]), np.hstack(tiles[2:])]))
     dr = ImageDraw.Draw(grid)
     banner = f"{task}    {phase}" if phase else task
@@ -112,9 +112,9 @@ def check_model(sim: PipetteSim, rep: Report) -> None:
     rep.add(f"- timestep {m.opt.timestep * 1e3:.1f} ms, control step {sim.control_dt * 1e3:.0f} ms "
             f"({sim.n_substeps} substeps), integrator implicitfast")
     rep.add(f"- robot mass {robot_mass:.3f} kg; stock gripper {gripper_mass:.3f} kg; "
-            f"external proxy assembly {tool_mass:.3f} kg (plate, clamps, actuator, manual pipette, tip, D405)")
-    rep.check("provisional external tool within the Gen3 lite payload (0.5 kg)", tool_mass < 0.5,
-              f"{tool_mass:.3f} kg; Connar's assembly mass is still unverified")
+            f"top-grasp pipette assembly {tool_mass:.3f} kg (printed mount, servo, pipette, tip; geometric proxy)")
+    rep.check("top-grasp pipette assembly within the Gen3 lite payload (0.5 kg)", tool_mass < 0.5,
+              f"{tool_mass:.3f} kg; operator-reported added payload 0.4 kg")
     rep.add(f"- logical tube colors: {sim.tube_colors}; physical slots: {sim.tube_slots}; destination: dish")
 
 
@@ -236,7 +236,7 @@ def check_randomization(rep: Report, n_scenes: int = 20, n_tasks: int = 6) -> No
             z = sim.surface_z(c) - 0.003 if c != "dish" else f[2] + scripted.DISPENSE_HEIGHT
             unreachable += not ik.solve_robust(np.array([f[0], f[1], z]))[1]
         if k < 4:
-            gallery.append(np.hstack([sim.render("side", 480, 270), sim.render("wrist", 480, 270)]))
+            gallery.append(np.hstack([sim.render("side", 480, 270), sim.render("overhead", 480, 270)]))
         if k < n_tasks:
             r = scripted.run_task(MotionPrimitives(sim))
             ev = sim.events
@@ -252,7 +252,7 @@ def check_randomization(rep: Report, n_scenes: int = 20, n_tasks: int = 6) -> No
     rep.check("scripted task succeeds with shuffled colors and moved labware", task_failures == 0,
               f"{n_tasks - task_failures}/{n_tasks}")
     iio.imwrite(OUT / "randomization_examples.png", np.vstack(gallery))
-    rep.add("- examples (side | wrist): outputs/randomization_examples.png")
+    rep.add("- examples (side | overhead): outputs/randomization_examples.png")
     sim.close()
 
 
@@ -270,21 +270,21 @@ def check_speed(rep: Report) -> None:
     phys = n / (time.time() - t0)
     rep.add(f"- physics + liquid bookkeeping: {phys:.0f} control steps/s ({phys * sim.control_dt:.0f}x real time)")
     for w, h in ((128, 72), (224, 126)):
-        sim.render("wrist", w, h)
+        sim.render("overhead", w, h)
         t0 = time.time()
         for _ in range(100):
             sim.step()
-            sim.render("wrist", w, h)
+            sim.render("overhead", w, h)
             sim.render("side", w, h)
-        rep.add(f"- physics + wrist & side RGB at {w}x{h}: {100 / (time.time() - t0):.0f} control steps/s")
+        rep.add(f"- physics + overhead & side RGB at {w}x{h}: {100 / (time.time() - t0):.0f} control steps/s")
     sim.close()
 
 
 def render_stills(sim: PipetteSim) -> None:
     sim.reset()
-    for cam in ("overview", "side", "top", "wrist"):
+    for cam in ("overview", "side", "top", "overhead"):
         iio.imwrite(OUT / f"view_{cam}.png", sim.render(cam, 1280, 720))
-    iio.imwrite(OUT / "view_wrist_depth.png", depth_to_rgb(sim.render("wrist", 1280, 720, depth=True)))
+    iio.imwrite(OUT / "view_overhead_depth.png", depth_to_rgb(sim.render("overhead", 1280, 720, depth=True), near=0.3, far=0.8))
 
 
 def main() -> int:
