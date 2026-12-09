@@ -3,7 +3,86 @@
 Updated 2026-12-09 (America/New_York). Maintain current state, evidence and next
 actions; distinguish offline work from physical validation.
 
-## Current-client validation and remaining blockers
+## CURRENT: top-grasp vertical pipette hover (2026-12-09)
+
+Grasp: gripper holds the pipette FROM THE TOP; pipette axis = Kortex tool +Z down
+(theta_x=180, theta_y=0, yaw free; Web App theta_z range 0..180, 0==180 for
+the gripper). Level-gripper workflows below are superseded (code kept). Design and
+commands: [top-grasp hover planning](top_grasp_hover_planning.md).
+
+Code: `pipette_sim/top_grasp.py` (planner, fusion, tip solver),
+`pipette_sim/top_grasp_execution.py` (guarded executor), `scripts/plan_top_grasp_hover.py`
+(overhead colour/pixel/click select, optional side ArUco, plan, `--execute
+--confirm-route-clear` with typed HOVER), `scripts/calibrate_top_grasp_tip.py`
+(touch-off record/solve/verify/predict, read-only), `config/top_grasp_hover.json`,
+`tests/test_top_grasp.py` (33 pass), `tests/test_rim_target_points.py` (2). Route: vertical lift -> joint move to vertical
+pre-hover (least joint travel; margin>=10deg, sigma>=.02, |J5|>=15deg) -> vertical
+descent. Hover clearance now 10mm tip-above-rim (min 10mm); final descent uses a
+5mm rim keep-out margin. Kortex IK returns joint_identifier=0 -> list order used.
+
+State (hardware):
+- Overhead C920 moved once, user re-registered: plate-only
+  `outputs/calibration_overhead-c920_20261209T072704421317Z/registration_candidate.json`
+  ACTIVE in the top-grasp config (held-out 1.57mm; rim-height accuracy unchecked).
+- Side camera: not connected/registered; `accepted_for_targeting:false`; rim Z
+  uses measured fallback 181.61mm above plate.
+- Reach: vertical tool Z max shrinks with X; with ~190mm tip, tubes need
+  X <~0.33-0.36m.
+- NEW side-mounted pipette installed (tip beside the fingers, ~29mm lateral by
+  design). Tip calibration `outputs/top_grasp_tip_02/tip_calibration_20261209T080110426086Z.json`
+  (4 table touches): tip_in_tool ~(-6.4,-28.8,189.5)mm, accepted under
+  `hover_test` gate profile only (XY residual max ~9mm). Expect real XY aim error
+  up to ~5-9mm. tip_01 (old pipette) is obsolete.
+- Hardware hovers executed (user-requested, supervised):
+  `outputs/top_grasp_hover_exec_01_blue/` (old pipette, 30mm; operator saw ~5mm
+  -X offset, height correct) and `outputs/top_grasp_hover_exec_02_green_10mm/`
+  (new pipette, green rim (300.6,54.4,181.6)mm, tip goal 10mm above; all stages
+  settled, tilt 0.12deg, robot-reported tip error <0.2mm = telemetry + tip model,
+  NOT independent). Overhead after-hover image cannot verify (tube occluded);
+  operator visual check of exec_02 offset/height pending.
+- Target bias (`outputs/top_grasp_rackmove_check/notes.json`): operator-centred tip vs
+  overhead opening, true-minus-camera mm: green(310,63) +6.8,-0.8 (headings -90 and
+  +105 agree -> tip_02 lateral model OK); red(285,22) +5.9,-1.0; blue(324,-3) +6.2,-6.0.
+  X bias constant; Y position-dependent. ACTIVE constant correction
+  `overhead.rim_xy_correction` (+6.4,-0.9)mm (sha/rim-height guarded) fixed X on blue
+  (`outputs/top_grasp_hover_exec_05_blue_corrected/`) but left ~5mm Y.
+- Rim-target dataset `outputs/rim_target_points/points.json` (4 points, rack placement A;
+  green twice) via `scripts/record_rim_target_point.py record --live --from-plan
+  <hover plan.json> --tube <label> --confirm-centred` (read-only) and `summary`
+  (constant + affine fits, leave-one-out). Constant LOO up to 5.4mm (blue). Need
+  >=6 points over >=3 rack placements before replacing the constant correction.
+- End effector slightly REGRIPPED after rim point 4 (new grey housing visible overhead):
+  tip_02 no longer valid; point 5 (red_rackB) flagged for recompute. Operator reports
+  shaky vertical descent with this end effector (Kortex payload/tool mass still 0;
+  added end effector weighs 0.68 kg (> 0.5 kg Gen3 lite rating, operator-accepted).
+  `scripts/set_kortex_payload.py` (dry-run default) SetPayloadInformation is refused for ANY mass (tried 0.68/0.5/0.49/0.1 kg)
+  REJECTED by the controller ("Control: Not permitted"); payload still 0, tool
+  transform unchanged). New touch-off set (tip_03) needed before further hovers.
+- Web App shows the down-pointing tool as (0,180,tz) == planner yaw tz+180.
+- Grey bracket near the robot base and orange fixture are not in the collision model.
+
+Next: collect centred points at more rack placements, fit, wire an affine correction into the planner only if held-out <=~2mm; better lateral tip calibration (fixed crosshair
+target, >=3 yaws, firm grip) to standard gates before any insertion; side camera
+registration then set accepted flag; descent/insertion planning not implemented.
+
+## Previous level-gripper overhead workflow (superseded by top grasp)
+
+Next requested workflow after pull: new `scripts/execute_overhead_hover.py`
+differs from the continuous runner. Requires fresh physically level tool/reference
+teach, actual reference clearance>=20mm, XY within30mm of target, and a NEW live
+preview from updated code within5minutes. Executes <=5mm local finite segments
+from one command; it is not the previous continuous controller. No fresh
+`manual_fixed_orientation_overhead_tip_teach` JSON exists in config/outputs.
+Last stop remains~77mm from target, so this local executor cannot run directly
+there. Need physical reference/level teach and nearby setup first; never invent
+pose/offset or readiness. Last reported tool is empty gripper, not mounted pipette.
+Linux camera options: `--source 6 --camera-backend auto` (defaults0/dshow).
+Incoming executor's2mm dynamic Z/1mm settled Z and2.5px feature guard differ from
+the continuous runner; do not transfer its4px override silently. No new motion.
+User reports running `preview_overhead_hover.py --source 6 --backend auto
+--rim-height-mm 180 --clearance-mm 30`; this is read-only, and its output path
+was not provided for validation. It does not resolve the missing teach or
+nearby-start requirements.
 
 Repository sync: local bring-up/continuous-hover changes committed as `a348d0d`
 under `connor <csn22@duke.edu>`, then merged upstream through `3424223` without
@@ -250,8 +329,8 @@ proof: locate movable rack, select color, align tip, insert20mm, aspirate and
 withdraw. Dish dispensing is outside scope. No autonomous hardware insertion
 has succeeded, and the imported calibration work did not send robot motion. See current-client validation above.
 
-**Pipette mount changed; completed installation/new teach are not confirmed in
-this checkout.** Last explicit mounting report was not installed; user now
+**Pipette now grasped from the top (vertical); tip calibration for it is
+pending (see CURRENT section).** Earlier mount notes: Last explicit mounting report was not installed; user now
 reports a0.75mm Z-related stop from another controller/computer, but no report
 or current command was supplied. Secure/confirm final assembly before teaching;
 old fixed-orientation rim/TCP teach is invalid for it. User was instructed to connect via Kortex Web App (last known
