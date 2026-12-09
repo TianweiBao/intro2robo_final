@@ -74,7 +74,7 @@ Only hardware-verified claims can change the route below.
 ```powershell
 conda activate kinova
 cd ..\intro2robo_review
-python -m unittest discover -s tests -t .    # record pass/fail counts here AND on Alec_RGBTest
+python -m unittest discover -s tests         # record pass/fail counts here AND on Alec_RGBTest
 python scripts/preflight.py --only config cameras
 python scripts/run_pipetting_proof.py --backend sim --stop-after cycle
 ```
@@ -101,6 +101,19 @@ uncommitted work.
 
 **Pass:** the intake note exists, every red flag is resolved or explicitly parked,
 and the route below has been updated or deliberately left unchanged.
+
+### Bringing in Connor's later commits (repeat until he is done)
+Work happens on `PROJECTJESUS`; Connor keeps committing to `Alec_RGBTest`.
+Commits up to `3424223` are already merged. For each new batch:
+```powershell
+git switch PROJECTJESUS; git status                  # must be clean
+git fetch origin
+git log --oneline PROJECTJESUS..origin/Alec_RGBTest  # only the NEW commits
+git merge origin/Alec_RGBTest                        # resolve conflicts keeping both sides
+python -m unittest discover -s tests                 # compare counts with before the merge
+```
+Review only the new commits with points 2–6 above, and add one line to the intake
+note. The plan isn't executed on hardware until Connor's final batch has passed this.
 
 ## Step 0: Freeze and clean up (30 min)
 

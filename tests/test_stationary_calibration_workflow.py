@@ -106,6 +106,22 @@ class StationaryCalibrationTests(unittest.TestCase):
                     self.assertEqual(workflow.main(), 0)
                 self.assertFalse(output.exists())
 
+    def test_plan_forwards_capture_coverage_and_measured_grid(self):
+        with tempfile.TemporaryDirectory(dir=workflow.ROOT/'tmp') as folder:
+            grid_path = Path(folder)/'grid.json'
+            grid = json.loads((workflow.ROOT/'config/plate_grid_points_01.json').read_text())
+            grid['grid_pitch_m'] = .0254
+            grid_path.write_text(json.dumps(grid))
+            stdout = io.StringIO()
+            with patch('sys.argv', ['workflow','--setup','overhead-c920','--plan',
+                       '--grid-spec',str(grid_path),'--train-views','36','--check-views','12',
+                       '--coverage-roi','860','160','1150','530']), contextlib.redirect_stdout(stdout):
+                self.assertEqual(workflow.main(),0)
+            command = json.loads(stdout.getvalue())['commands'][0]
+            self.assertEqual(command[command.index('--train-views')+1],'36')
+            self.assertEqual(command[command.index('--check-views')+1],'12')
+            self.assertEqual(command[command.index('--coverage-roi')+1:],['860','160','1150','530'])
+
     def test_diagnostic_optimizer_and_pixel_noise_uncertainty(self):
         design = np.array([[1., 0.], [0., 1.], [1., 1.], [2., -1.]])
         truth = np.array([.3, -.2])

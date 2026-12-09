@@ -1,0 +1,31 @@
+{
+  "scope": "independent_elevated_cross_check",
+  "hole": 1,
+  "height_above_plate_mm": 181.61,
+  "expected_base_mm": [
+    125.0,
+    -100.0,
+    181.61
+  ],
+  "intrinsics": "C:\\Users\\conno\\Downloads\\robotics_final\\intro2robo_final\\outputs\\calibration_overhead-c920_20261208T231423831151Z\\intrinsics_candidate.json",
+  "registration": "C:\\Users\\conno\\Downloads\\robotics_final\\intro2robo_final\\outputs\\calibration_overhead-c920_20261208T233442049305Z\\registration_candidate.json",
+  "reference": "Operator mechanically aligned cross vertically above known hole",
+  "reference_uncertainty_quantified": false,
+  "robot_motion_authorized": false,
+  "working_height_validated": false,
+  "pixel_xy": [
+    1017,
+    177
+  ],
+  "observed_base_mm": [
+    114.2947428661073,
+    -106.51190247500568,
+    181.61000000000004
+  ],
+  "error_xy_mm": [
+    -10.705257133892697,
+    -6.511902475005674
+  ],
+  "error_xy_norm_mm": 12.530259540278704,
+  "note": "One point only; height is assumed from ruler measurement, not measured by camera. Reference uncertainty and multiple positions remain to be checked."
+}

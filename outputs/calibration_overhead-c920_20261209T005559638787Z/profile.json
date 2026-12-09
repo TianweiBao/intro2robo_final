@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "camera": "overhead",
+  "device_label": "logitech_c920_overhead",
+  "model": "Logitech C920 Pro HD",
+  "image_size_px": [
+    1280,
+    720
+  ],
+  "fourcc": "MJPG",
+  "fps": 30,
+  "stream_description": "1280x720 at 30 fps, MJPEG requested, raw decoded BGR with no software crop/mirror/rotation/undistortion",
+  "controls": {
+    "autofocus": 0,
+    "focus": 0,
+    "exposure": -6,
+    "auto_white_balance": 0,
+    "white_balance_temperature": 2534,
+    "zoom": 100
+  },
+  "note": "Stationary overhead C920 option. Same raw 1280x720 mode; confirm focus at new working distance. A changed focus/zoom requires new intrinsics. New mount/base registration and HSV review are required. This profile is not a measured calibration."
+}

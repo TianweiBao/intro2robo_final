@@ -1,0 +1,11 @@
+{
+  "scope": "partial_measured_backing_reference_review",
+  "measured_along_difference_mm": 85,
+  "measured_inward_difference_mm": 143,
+  "measured_anchor_separation_mm": 166.35504200354134,
+  "expected_print_anchor_separation_mm": 164.43283675653157,
+  "separation_difference_mm": 1.9222052470097708,
+  "physical_confirmations_pending": true,
+  "active_calibration_changed": false,
+  "fit_performed": false
+}

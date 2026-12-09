@@ -1,0 +1,35 @@
+{
+  "scope": "physical_camera_reopen_check",
+  "device": "HD Pro Webcam C920",
+  "source": 0,
+  "backend": "DSHOW",
+  "environment": "mujoco / OpenCV 5.1.0",
+  "method": "Three sequential separate-process capture_camera_calibration.py --probe invocations, subprocess timeout 35 seconds each",
+  "observed_result": "3/3 processes opened, decoded one frame, released and exited successfully without operator USB reconnection during the sequence",
+  "decoded_size_px": [
+    1280,
+    720
+  ],
+  "reported_fps": 30.00003000003,
+  "reported_controls": {
+    "autofocus": 2.0,
+    "focus": 0.0,
+    "zoom": 100.0,
+    "exposure": -6.0,
+    "auto_white_balance": 0.0,
+    "white_balance_temperature": 2534.0
+  },
+  "reported_fourcc": "YUY2",
+  "requested_fourcc": "MJPG",
+  "limitations": [
+    "One frame per process; sustained streaming and long-term recurrence not established",
+    "FOURCC readback mismatch remains",
+    "A height-check Python process was observed initially; it had exited before a guarded stop attempt, so none was killed",
+    "No active profile or saved calibration changed; no robot motion"
+  ],
+  "offline_regression_tests": {
+    "physical_camera": 27,
+    "stationary_workflow": 10,
+    "result": "passed"
+  }
+}

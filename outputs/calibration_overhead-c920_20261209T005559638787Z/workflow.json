@@ -1,0 +1,51 @@
+{
+  "setup": "overhead-c920",
+  "profile": "C:\\Users\\conno\\Downloads\\robotics_final\\intro2robo_final\\config\\camera_overhead_c920.json",
+  "source": "0",
+  "backend": "dshow",
+  "grid_spec": "C:\\Users\\conno\\Downloads\\robotics_final\\intro2robo_final\\config\\plate_grid_points_1inch_candidate.json",
+  "grid_pitch_m": 0.0254,
+  "session": "C:\\Users\\conno\\Downloads\\robotics_final\\intro2robo_final\\outputs\\calibration_overhead-c920_20261209T005559638787Z",
+  "commands": [
+    [
+      "C:\\Users\\conno\\anaconda3\\envs\\mujoco\\python.exe",
+      "C:\\Users\\conno\\Downloads\\robotics_final\\intro2robo_final\\scripts\\capture_camera_calibration.py",
+      "--profile",
+      "C:\\Users\\conno\\Downloads\\robotics_final\\intro2robo_final\\config\\camera_overhead_c920.json",
+      "--source",
+      "0",
+      "--backend",
+      "dshow",
+      "--measured-square-mm",
+      "28.2",
+      "--output-dir",
+      "C:\\Users\\conno\\Downloads\\robotics_final\\intro2robo_final\\outputs\\calibration_overhead-c920_20261209T005559638787Z\\intrinsic_captures",
+      "--guided",
+      "--train-views",
+      "36",
+      "--check-views",
+      "12",
+      "--coverage-roi",
+      "860",
+      "160",
+      "1150",
+      "530"
+    ],
+    [
+      "C:\\Users\\conno\\anaconda3\\envs\\mujoco\\python.exe",
+      "C:\\Users\\conno\\Downloads\\robotics_final\\intro2robo_final\\scripts\\calibrate_camera.py",
+      "C:\\Users\\conno\\Downloads\\robotics_final\\intro2robo_final\\outputs\\calibration_overhead-c920_20261209T005559638787Z\\intrinsic_captures",
+      "--output-calibration",
+      "C:\\Users\\conno\\Downloads\\robotics_final\\intro2robo_final\\outputs\\calibration_overhead-c920_20261209T005559638787Z\\intrinsics_candidate.json",
+      "--output-dir",
+      "C:\\Users\\conno\\Downloads\\robotics_final\\intro2robo_final\\outputs\\calibration_overhead-c920_20261209T005559638787Z\\intrinsic_fit"
+    ]
+  ],
+  "next_interactive_stages": [
+    "S: capture clear full plate",
+    "Click numbered hole centers; K skips hidden holes, S saves",
+    "Automatic held-out plate fit"
+  ],
+  "robot_motion_authorized": false,
+  "active_configuration_modified": false
+}

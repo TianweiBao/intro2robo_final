@@ -1,0 +1,296 @@
+{
+  "scope": "offline_focal_scale_alternative_measured_fixture",
+  "focal_scale": 1.060691149189383,
+  "heldout_intrinsic_rms_px": 0.29451288316197716,
+  "camera_matrix": [
+    [
+      908.1784748943663,
+      0.0,
+      642.2038289064251
+    ],
+    [
+      0.0,
+      905.4939662184205,
+      367.2339820358507
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "T_base_from_overhead_camera": [
+    [
+      -0.9894834387414944,
+      0.07890483807965032,
+      -0.12122933219287929,
+      0.4317590658444884
+    ],
+    [
+      0.07985398245622816,
+      0.9968021069304331,
+      -0.002983471958882406,
+      -0.004228927252717765
+    ],
+    [
+      0.12060624337980069,
+      -0.012632741059374224,
+      -0.9926200420660157,
+      0.7125531452600548
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "rows": [
+    {
+      "label": "plate_1",
+      "split": "fit",
+      "group": "plate",
+      "error_mm": 1.1975118951421881
+    },
+    {
+      "label": "plate_2",
+      "split": "check",
+      "group": "plate",
+      "error_mm": 1.2474338195223535
+    },
+    {
+      "label": "plate_3",
+      "split": "check",
+      "group": "plate",
+      "error_mm": 0.35829998843199845
+    },
+    {
+      "label": "plate_4",
+      "split": "fit",
+      "group": "plate",
+      "error_mm": 0.45164398578490067
+    },
+    {
+      "label": "plate_5",
+      "split": "check",
+      "group": "plate",
+      "error_mm": 1.0269779016015872
+    },
+    {
+      "label": "plate_6",
+      "split": "check",
+      "group": "plate",
+      "error_mm": 1.1026984655346057
+    },
+    {
+      "label": "plate_7",
+      "split": "fit",
+      "group": "plate",
+      "error_mm": 1.118887165436723
+    },
+    {
+      "label": "plate_8",
+      "split": "check",
+      "group": "plate",
+      "error_mm": 0.7535398910662816
+    },
+    {
+      "label": "plate_9",
+      "split": "fit",
+      "group": "plate",
+      "error_mm": 0.4014806085582307
+    },
+    {
+      "label": "plate_10",
+      "split": "fit",
+      "group": "plate",
+      "error_mm": 1.550456662381002
+    },
+    {
+      "label": "plate_11",
+      "split": "check",
+      "group": "plate",
+      "error_mm": 1.0538944201208134
+    },
+    {
+      "label": "plate_12",
+      "split": "fit",
+      "group": "plate",
+      "error_mm": 0.7015964662973598
+    },
+    {
+      "label": "plate_13",
+      "split": "check",
+      "group": "plate",
+      "error_mm": 1.818112428737678
+    },
+    {
+      "label": "plate_14",
+      "split": "fit",
+      "group": "plate",
+      "error_mm": 0.37899849125837914
+    },
+    {
+      "label": "plate_16",
+      "split": "fit",
+      "group": "plate",
+      "error_mm": 1.5607791427994568
+    },
+    {
+      "label": "plate_17",
+      "split": "check",
+      "group": "plate",
+      "error_mm": 3.212511129986965
+    },
+    {
+      "label": "board_0",
+      "split": "check",
+      "group": "elevated_board",
+      "error_mm": 0.44675644184744984
+    },
+    {
+      "label": "board_1",
+      "split": "fit",
+      "group": "elevated_board",
+      "error_mm": 0.47489578036459884
+    },
+    {
+      "label": "board_2",
+      "split": "fit",
+      "group": "elevated_board",
+      "error_mm": 0.5600332829265037
+    },
+    {
+      "label": "board_3",
+      "split": "check",
+      "group": "elevated_board",
+      "error_mm": 0.8112595934202692
+    },
+    {
+      "label": "board_4",
+      "split": "fit",
+      "group": "elevated_board",
+      "error_mm": 0.3061890488277184
+    },
+    {
+      "label": "board_5",
+      "split": "fit",
+      "group": "elevated_board",
+      "error_mm": 0.31616969495563396
+    },
+    {
+      "label": "board_6",
+      "split": "fit",
+      "group": "elevated_board",
+      "error_mm": 0.400504452185632
+    },
+    {
+      "label": "board_7",
+      "split": "fit",
+      "group": "elevated_board",
+      "error_mm": 0.6868479360084411
+    },
+    {
+      "label": "board_8",
+      "split": "fit",
+      "group": "elevated_board",
+      "error_mm": 0.19357418826425632
+    },
+    {
+      "label": "board_9",
+      "split": "fit",
+      "group": "elevated_board",
+      "error_mm": 0.13468497919329103
+    },
+    {
+      "label": "board_10",
+      "split": "fit",
+      "group": "elevated_board",
+      "error_mm": 0.25625203006719915
+    },
+    {
+      "label": "board_11",
+      "split": "fit",
+      "group": "elevated_board",
+      "error_mm": 0.7531861585470992
+    },
+    {
+      "label": "board_12",
+      "split": "fit",
+      "group": "elevated_board",
+      "error_mm": 0.38507815596629313
+    },
+    {
+      "label": "board_13",
+      "split": "fit",
+      "group": "elevated_board",
+      "error_mm": 0.15169423647610164
+    },
+    {
+      "label": "board_14",
+      "split": "fit",
+      "group": "elevated_board",
+      "error_mm": 0.11377592202873749
+    },
+    {
+      "label": "board_15",
+      "split": "fit",
+      "group": "elevated_board",
+      "error_mm": 0.30956829027053834
+    },
+    {
+      "label": "board_16",
+      "split": "fit",
+      "group": "elevated_board",
+      "error_mm": 0.508113947947449
+    },
+    {
+      "label": "board_17",
+      "split": "fit",
+      "group": "elevated_board",
+      "error_mm": 0.24052780615739247
+    },
+    {
+      "label": "board_18",
+      "split": "fit",
+      "group": "elevated_board",
+      "error_mm": 0.28218111982622834
+    },
+    {
+      "label": "board_19",
+      "split": "fit",
+      "group": "elevated_board",
+      "error_mm": 0.25956683627726196
+    },
+    {
+      "label": "board_20",
+      "split": "check",
+      "group": "elevated_board",
+      "error_mm": 0.6575116542198977
+    },
+    {
+      "label": "board_21",
+      "split": "fit",
+      "group": "elevated_board",
+      "error_mm": 0.5614256764378628
+    },
+    {
+      "label": "board_22",
+      "split": "fit",
+      "group": "elevated_board",
+      "error_mm": 0.40901608548879265
+    },
+    {
+      "label": "board_23",
+      "split": "check",
+      "group": "elevated_board",
+      "error_mm": 0.41055404319634176
+    }
+  ],
+  "accepted_for_hardware": false,
+  "robot_motion_authorized": false,
+  "limitations": [
+    "Reuses inspected observations; fresh independent checks required",
+    "Single extra focal scale parameter, fixed aspect/principal point/distortion; reference uncertainty remains"
+  ]
+}
