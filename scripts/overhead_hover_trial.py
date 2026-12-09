@@ -39,7 +39,7 @@ def make_teach(reference_m,tool_pose,mount_id):
     if np.linalg.norm(offset)>.4:
         raise ValueError('Tool-to-tip offset exceeds 400 mm; check units and reference')
     return dict(schema_version=1,scope='manual_fixed_orientation_overhead_tip_teach',mount_id=mount_id,
-                reference_tip_base_m=reference.tolist(),taught_tool_pose=tool_pose,
+                reference_tip_base_m=reference.tolist(),taught_tool_pose=dict(tool_pose),
                 tool_minus_tip_base_m=offset.tolist(),mount_installed_confirmed=True,
                 tip_reference_alignment_confirmed=True,
                 limitation='Operator-entered Web App pose and physically measured reference; valid only for unchanged mount and fixed orientation',
@@ -64,8 +64,8 @@ def make_plan(preview,teach,current,mount_id,settings):
     if rim.shape!=(3,) or not np.isfinite(rim).all():
         raise ValueError('Invalid opening reference')
     clearance=(tip[2]-rim[2])*1000
-    if not 20<=clearance<=50:
-        raise ValueError(f'Current taught-tip clearance {clearance:.2f} mm; manually establish 20..50 mm before XY trial')
+    if clearance<20:
+        raise ValueError(f'Current taught-tip clearance {clearance:.2f} mm is below the 20 mm minimum; verify fresh tip teach/height and manually establish clearance')
     delta=rim[:2]-tip[:2]
     distance=float(np.linalg.norm(delta)*1000)
     if distance>settings['max_local_xy_mm']:
@@ -76,13 +76,15 @@ def make_plan(preview,teach,current,mount_id,settings):
         xyz=current_xyz.copy()
         xyz[:2]+=delta*index/count
         steps.append(dict(step=index,tool_xyz_mm=(xyz*1000).tolist(),
-                          orientation_deg=[current[key] for key in POSE_KEYS[3:]]))
+                          orientation_deg=[teach['taught_tool_pose'][key] for key in POSE_KEYS[3:]]))
     return dict(scope='manual_local_XY_hover_plan',mount_id=mount_id,current_tool_pose=current,
                 current_tip_base_mm=(tip*1000).tolist(),tip_clearance_above_rim_mm=float(clearance),
                 requested_xy_delta_mm=(delta*1000).tolist(),xy_distance_mm=distance,steps=steps,
-                z_motion_mm=0,orientation_change_deg=0,motion_command_sent=False,
+                z_motion_mm=0,orientation_change_deg=orientation_error_deg(current,teach['taught_tool_pose']),
+                orientation_reference='fresh taught pose; operator must verify gripper level relative to table',
+                motion_command_sent=False,
                 automatic_motion_supported=False,insertion_authorized=False,
-                note='Operator manually jogs Cartesian XY only in reviewed clear space, holding Z/orientation. Inspect tip alignment; no descent/insertion is planned.')
+                note='Operator manually jogs Cartesian XY in reviewed clear space, holding Z and the taught level-gripper orientation. No automatic leveling from an arbitrary pose or descent/insertion.')
 
 
 def main():
@@ -95,6 +97,8 @@ def main():
     teach.add_argument('--tip-height-mm',type=float,required=True)
     teach.add_argument('--pose-mm',type=float,nargs=6,required=True,metavar=('X','Y','Z','RX','RY','RZ'))
     teach.add_argument('--mount-id',required=True)
+    teach.add_argument('--confirm-gripper-flat',action='store_true',
+                       help='record that the gripper was physically checked level relative to the table at teaching')
     teach.add_argument('--confirm-mounted-and-aligned',action='store_true',required=True,
                        help='confirm final mount secured and tip physically at stated reference')
     teach.add_argument('--output',type=Path,required=True)
@@ -112,7 +116,7 @@ def main():
         if hashlib.sha256((bundle/name).read_bytes()).hexdigest()!=expected:
             raise ValueError('Trial bundle file changed: '+name)
     if args.operation=='status':
-        print(json.dumps(read(bundle/'validation.json'),indent=2))
+        print(json.dumps(dict(bundle_validation_snapshot=read(bundle/'validation.json'), current_software=dict(execution_script='scripts/execute_overhead_hover.py', supervised_local_XY_execution_available=True, hardware_execution_validated=False, insertion_supported=False)),indent=2))
         return
     output=args.output.resolve()
     if ROOT not in output.parents or output.exists():
@@ -127,6 +131,7 @@ def main():
         base=np.asarray(read(settings['physical_plate_frame'])['base_mount']['T_base_from_plate']['matrix'])
         reference=(base@np.r_[np.asarray(hole['grid_steps_xy'])*grid['grid_pitch_m'],args.tip_height_mm/1000,1])[:3]
         report=make_teach(reference,pose(args.pose_mm),args.mount_id)
+        report['gripper_level_at_teach_confirmed']=args.confirm_gripper_flat
         report.update(reference_hole=args.reference_hole,tip_height_above_plate_mm=args.tip_height_mm)
     else:
         preview=read(args.preview)

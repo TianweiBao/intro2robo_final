@@ -1,9 +1,19 @@
 # Living handover: autonomous pipetting proof
 
-Updated 2026-12-08 (America/New_York). Maintain current state, evidence and next
+Updated 2026-12-09 (America/New_York). Maintain current state, evidence and next
 actions; distinguish offline work from physical validation.
 
 ## Current-client validation and remaining blockers
+
+Repository sync: local bring-up/continuous-hover changes committed as `a348d0d`
+under `connor <csn22@duke.edu>`, then merged upstream through `3424223` without
+conflicts. Incoming code adds `scripts/execute_overhead_hover.py`, supervised
+local-XY execution and taught level-gripper orientation/higher-hover support.
+These incoming paths have NOT been exercised on hardware here. Relevant offline
+checks:33 passed (12 upstream execution,9 continuous-route,6 finite-XY,6 hover
+preview/trial). Created the ignored repository `tmp/` scratch folder required by
+the incoming test. No robot commands or active physical calibration changes were
+made by the commit/pull operation. No push requested or performed.
 
 LATEST: user-run remaining approach with4px/2.5mm camera tolerance STOPPED on
 GLOBAL HEIGHT, not camera. Source:
@@ -240,9 +250,11 @@ proof: locate movable rack, select color, align tip, insert20mm, aspirate and
 withdraw. Dish dispensing is outside scope. No autonomous hardware insertion
 has succeeded, and the imported calibration work did not send robot motion. See current-client validation above.
 
-**Pipette mount changed and is NOT installed yet**, per latest user report.
-Secure the final assembly before teaching; old fixed-orientation rim/TCP teach
-is invalid for it. User was instructed to connect via Kortex Web App (last known
+**Pipette mount changed; completed installation/new teach are not confirmed in
+this checkout.** Last explicit mounting report was not installed; user now
+reports a0.75mm Z-related stop from another controller/computer, but no report
+or current command was supplied. Secure/confirm final assembly before teaching;
+old fixed-orientation rim/TCP teach is invalid for it. User was instructed to connect via Kortex Web App (last known
 192.168.1.10), use slow manual positioning in clear space, and initially leave
 the downward tip beside the rack ~50mm above rims. Installation, connection and
 new teach are pending; do not mark proposed mounts installed.
@@ -251,8 +263,8 @@ Overhead C920 is physically in use, source6/V4L2 on this client (imported Window
 notes used source0/DirectShow); confirm lens
 identity after reconnecting. Keep camera/focus/zoom, metal plate and robot base
 fixed. Execution controller remains WRIST-specific; do not run its old routes
-with relocated camera/remounted tool. Automatic overhead hover integration,
-current TCP relation, live joint state and route review remain unfinished.
+with relocated camera/remounted tool. Local supervised overhead XY execution is now implemented; full proof-supervisor
+integration, current TCP relation, live joint state and route review remain unfinished.
 
 Reported tube opening17mm and tip3mm imply nominal7mm radial clearance. Tip
 diameter at the rim intersection20mm from its end is not explicitly confirmed.
@@ -273,14 +285,71 @@ Complete manual trial instructions: [overhead hover trial](overhead_c920_hover_t
 `overhead_hover_trial.py status` verifies bundle; teach records NEW mount-specific
 fixed-angle tip/tool relation from physically known reference + actual Web App
 pose; plan checks fresh opening preview hashes, unchanged mount/orientation,
-20..50mm current tip clearance and <=30mm local XY travel. It emits manual
-Cartesian XY steps<=5mm with Z/orientation unchanged. No SDK, robot connection,
-automatic movement, descent or insertion is implemented in this path.
+at least20mm current tip clearance and <=30mm local XY travel. It emits manual
+Cartesian XY steps<=5mm with Z/orientation unchanged. The manual planner itself has no SDK/robot/motion calls. The separate optional
+local XY executor is now available; neither path supports descent/insertion.
 `preview_overhead_hover.py` now defaults to the stable bundle. Mount installation,
 fresh teach, live tube preview and actual manual movement remain USER PHYSICAL
-steps pending; do not mark any as completed. Automatic hover execution remains
-unfinished. Three offline planner tests verify offset conversion and rejection
+steps pending; do not mark any as completed. Local automatic XY hover execution is now implemented as described below;
+physical execution is unvalidated. Three offline planner tests verify offset conversion and rejection
 of stale mount/orientation, low clearance and far targets.
+
+## Latest requested height/orientation tuning
+
+User reports "z height limit", clarified as "0.75 mm Z drop", and requested
+broad reductions. No execution reports are local. Repository search finds
+0.75mm endpoint limits in LEGACY `move_to_physical_work.py` and
+`dry_insert_kinova.py`, not the new overhead executor (2mm drift/1mm settled Z).
+Likely runner/version mismatch, not established until exact command/log arrives.
+Do not loosen or repurpose the old wrist/side controllers for the remounted tool.
+New runner prints script identity and active limits and records them in reports.
+A synthetic stable0.75mm Z-drop test completes successfully with existing
+2mm drift/1mm settled-Z limits; no physical tolerance validation is claimed. Removed the
+artificial50mm UPPER start-clearance ceiling from preview/manual planner/executor;
+for XY-only movement the existing higher Z is preserved. Minimum20mm clearance,
+2mm dynamic Z-drift stop,0.5degree level-reference guard, native limits and local
+XY/speed bounds remain unchanged. This does not bypass native robot workspace
+faults, and is not a blanket safety reduction.
+
+Every commanded target now uses the fresh taught gripper Euler orientation,
+not the potentially drifted current angles. Teaching must be done with gripper
+physically level to table; --confirm-gripper-flat records that assertion, and
+runtime typed HOVER confirms that reference. No arbitrary automatic leveling or
+assumed zero Euler pose. Re-teach if physical orientation changes. Teach pose is
+copied by value so later pose updates cannot mutate the orientation reference.
+New tests exercise120mm clearance with Z held unchanged and exact taught-angle
+commands. Stop report records observed Z/angle errors; initial measured/commanded
+poses survive early failures. Live hardware tuning/validation remains pending.
+
+## NEW requested overhead execution code
+
+`scripts/execute_overhead_hover.py` now connects through Kortex, using the new
+bundle-matched live opening preview and a NEW mount-specific fixed-angle tip
+teach. Default is read-only camera/telemetry/native-IK preflight. --execute plus
+--confirm-route-clear and typed HOVER enables short finite XY actions<=5mm at
+2mm/s, holding current Z/orientation. User manually establishes start within30mm
+XY andat least20mm above rim; no arbitrary start route, descent, insertion or motor
+commands. Old wrist teach is rejected. Actual installation/teach remains pending.
+
+Input guard verifies bundle/preview hashes, recalculated pixel target, live
+capture age<=5min, matching intrinsics, rim within5mm of measured fixture plane,
+mount identity, unchanged orientation and current measured/commanded consistency.
+Native6-axis SINGLE_LEVEL_SERVOING required; no state/mode/fault changes.
+Native IK checked before movement, rejecting branch changes>5deg per segment.
+Local overhead feature motion/loss/occlusion and stale camera frames stop;
+robot drift/endpoint error stops without corrective action. Neither image guard
+nor endpoint IK is a full collision or hardware safety system. Full tool/cable
+route requires operator review. Ctrl+C/Q stops, report logs every finite action.
+
+Core: `pipette_sim/overhead_execution.py`, injected-I/O tests cover default/no
+confirmation, command reference offsets, drift, abort, camera loss, bad endpoint,
+IK failure, stale/tampered preview and image motion. Hardware SDK is ABSENT on
+this PC, so validation is OFFLINE only and no robot motion was sent. Detailed
+commands: [hover trial guide](overhead_c920_hover_trial.txt), section5. Fresh
+preview required because capture timestamp/raw-image hash fields were added.
+Trial config now advertises limited execution capability with hardware validation
+false. Immutable calibration bundle validation remains a historical snapshot;
+`overhead_hover_trial.py status` shows snapshot and CURRENT software separately.
 
 ## Environment and immediate commands
 
@@ -307,8 +376,8 @@ Candidate fixture was measured at180mm; rim181.61mm is1.61mm outside that plane.
 Next required: final mount installed, Web App/live arm state, fresh fixed-angle
 tip/tool teach, read-only overhead opening preview, and reviewed local hover
 route. Do not substitute old `config/rack_work_red_01_candidate.json` or run
-`run_pipetting_proof.py --execute` for this overhead setup. Missing SDK and
-unintegrated overhead controller still block automatic execution on this PC.
+`run_pipetting_proof.py --execute` for this overhead setup. Missing SDK and missing final-mount teach block physical execution on this PC;
+local XY executor is implemented but untested on hardware.
 
 ## Actual dimensions and corrected plate grid
 
@@ -410,8 +479,8 @@ also occurred. Long-term reliability is NOT established. YUY2 readback vs MJPG
 request remains an unverified transport-mode warning. No device reset or process
 kill was performed. Evidence: `outputs/camera_reopen_check_2026-12-08/report.json`.
 
-OFFLINE:52 targeted tests pass (29 camera,11 workflow,5 elevated fixture,
-2 hover-preview,2 repository-artifact path,3 manual-hover trial tests). Corrected-grid saved-image
+OFFLINE:65 targeted tests pass (29 camera,11 workflow,5 elevated fixture,
+3 hover-preview,2 repository-artifact path,3 manual-hover trial,12 overhead-execution tests). Corrected-grid saved-image
 wizard replay and new capture/hover --plan pass. No physical hover was executed.
 Recorded repository paths are resolved in current checkout without rewriting
 original metadata or hashes, supporting transfer to another computer.
@@ -422,12 +491,14 @@ python -m unittest discover -s tests -p test_stationary_calibration_workflow.py 
 python -m unittest discover -s tests -p test_elevated_board.py -q
 python -m unittest discover -s tests -p test_overhead_hover_preview.py -q
 python -m unittest discover -s tests -p test_artifact_paths.py -q
+python -m unittest discover -s tests -p test_overhead_execution.py -q
 ```
 
 Branch checkpoint: `origin/Alec_RGBTest`. Full overhead session/bundle and
 manual-hover workflow checkpoint `0f48a5f` was pushed successfully, including
 all48 latest calibration images and fit reports. User explicitly authorized
-calibration images/hardware evidence to this repository.52 targeted tests pass;
+calibration images/hardware evidence to this repository. The subsequent local XY
+executor is implemented and65 targeted tests pass;
 48/48 staged image hashes and all bundle hashes matched before commit.
 Installation, teach and physical movement remain pending, not validated.
 

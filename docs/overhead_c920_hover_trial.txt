@@ -1,4 +1,4 @@
-OVERHEAD C920: PORTABLE CALIBRATION AND FIRST MANUAL HOVER TRIAL
+OVERHEAD C920: CALIBRATION AND SUPERVISED LOCAL HOVER EXECUTION
 =============================================================
 Current bundle: outputs/overhead_c920_hover_trial_2026-12-08/
 Config: config/overhead_c920_hover_trial.json
@@ -12,9 +12,10 @@ board error but4.300mm plate error; independent physical elevated check4.173mm.
 This is a supervised HOVER candidate, NOT an insertion-qualified calibration.
 No robot motion has been executed or tested by this new software. Changed mount
 requires a NEW fixed-angle tool/tip teach. Old wrist/side teach is rejected.
-No script in this procedure connects to the robot or sends motion commands.
-Use the Kortex Web App for operator-controlled manual Cartesian jogging.
-Python SDK is not required for this MANUAL trial; automatic control is unfinished.
+Teach, target preview and manual planner do not connect to the robot. The NEW
+optional execute_overhead_hover.py connects through Kortex and can send bounded
+local XY actions only. It is implemented/offline-tested, NOT physically validated.
+The original manual Web App trial remains available without Python SDK.
 
 1. PULL AND VERIFY
 ------------------
@@ -40,7 +41,7 @@ the tip reference XYZ. Keep the tool orientation fixed thereafter.
 
 Fill placeholders with ACTUAL readings; this command does not move the arm:
 
-python scripts/overhead_hover_trial.py teach --reference-hole 1 --tip-height-mm MEASURED_HEIGHT --pose-mm X Y Z RX RY RZ --mount-id pipette_mount_01 --confirm-mounted-and-aligned --output outputs/overhead_tip_teach_01.json
+python scripts/overhead_hover_trial.py teach --reference-hole 1 --tip-height-mm MEASURED_HEIGHT --pose-mm X Y Z RX RY RZ --mount-id pipette_mount_01 --confirm-mounted-and-aligned --confirm-gripper-flat --output outputs/overhead_tip_teach_01.json
 
 Use a new output filename and mount ID after any change. The confirmed flag is
 only appropriate once the physical mount and reference alignment are checked.
@@ -61,20 +62,82 @@ This is an estimated TIP target, NOT a tool-origin command. Save the printed pat
 4. START NEARBY AT A CLEAR HOVER HEIGHT AND GENERATE SMALL XY STEPS
 ----------------------------------------------------------------
 Using the Web App, manually place tip within30mm of the selected opening, with
-20..50mm verified vertical clearance above the rim and the SAME taught tool
+at least20mm verified vertical clearance above the rim and the SAME taught tool
 orientation. Review tool/fixture/cable clearance. Do not start inside a tube.
 Copy the current SIX Web App tool pose values. Fill actual paths/readings:
 
 python scripts/overhead_hover_trial.py plan --preview outputs/SAVED_PREVIEW/preview.json --teach outputs/overhead_tip_teach_01.json --current-pose-mm X Y Z RX RY RZ --mount-id pipette_mount_01 --output outputs/overhead_hover_plan_01.json
 
-The plan verifies bundle/preview hashes, mount identity, fixed orientation,
-20..50mm taught-tip clearance, and local XY distance<=30mm. It preserves current
-Z and orientation, and divides translation into steps of at most5mm. If it
+The plan verifies bundle/preview hashes, mount identity, taught level orientation,
+at least20mm taught-tip clearance, and local XY distance<=30mm. It preserves current
+Z and the taught gripper angles, and divides translation into steps of at most5mm. If it
 rejects a prerequisite, correct the physical condition or input; do not relax
 limits to force a plan. A plan is NOT a collision/reachability certification.
 
-5. OPERATOR-CONTROLLED HOVER CHECK
----------------------------------
+5. AUTOMATIC LOCAL XY HOVER (NEW OPTIONAL EXECUTOR)
+-------------------------------------------------
+Use the robot-control Python environment with NumPy/OpenCV and the official
+kortex_api matching your installed robot firmware. This computer's mujoco env
+currently lacks that SDK. Verify before running:
+
+python -c "import cv2, numpy, kortex_api; print('imports OK')"
+
+Make the fresh final-mount teach in step2 first. Manually start within30mm XY of
+the chosen opening and withat least20mm actual tip/rim clearance at the SAME taught
+orientation. The executor does NOT lift/lower or move from an arbitrary arm pose.
+Create a NEW LIVE preview in step3 AFTER positioning the arm. It must be under
+five minutes old and use the bundle; older previews lack capture/hash fields.
+Keep tube/rack fixed and the opening region visible.
+
+Read-only live preflight (connects and reads arm/camera/IK, sends NO motion):
+
+python scripts/execute_overhead_hover.py --preview outputs/SAVED_PREVIEW/preview.json --teach outputs/overhead_tip_teach_01.json --mount-id pipette_mount_01
+
+Review printed measured/commanded poses, finite action targets and native IK.
+To execute that LOCAL XY hover, rerun with:
+
+python scripts/execute_overhead_hover.py --preview outputs/SAVED_PREVIEW/preview.json --teach outputs/overhead_tip_teach_01.json --mount-id pipette_mount_01 --execute --confirm-route-clear
+
+The program then requires typed HOVER after showing the actual plan. Password is
+prompted privately unless KINOVA_PASSWORD is set. No credentials are logged.
+Only finite Cartesian segments<=5mm at2mm/s are sent, holding current Z and the
+three taught gripper angles. The gripper MUST be physically level when teaching;
+zero Euler angles are not assumed to mean level. Re-teach the physical reference
+if the old orientation was not level; never edit angles in an existing teach
+while retaining its old tip offset. The operator confirms level reference at HOVER.
+There is no longer an artificial50mm upper hover ceiling: higher current poses
+are allowed, but the robot never lowers to reach20mm. The minimum20mm clearance,
+2mm Z-drift stop and0.5degree level-reference guard remain. Stop reports include
+the actual Z/angle discrepancy. This does not alter native joint/workspace limits. No homing, servo-mode changes, fault clearing, gripper, pipette,
+descent or insertion operations exist in this runner. Current Kortex mode must
+already be SINGLE_LEVEL_SERVOING; six native joints are required. ComputeIK must
+succeed with<=5degree per-joint change per segment or trial refuses execution.
+IK is not a complete physical tool/cable collision check; operator route review
+is still required for the remounted assembly.
+
+Live overhead features near the opening monitor target/camera movement. At
+least8 repeatable features are required; image displacement>2.5px, occlusion,
+tracking loss or stale/no camera frames stops the trial. This is not an obstacle
+or hardware safety system. Robot Z/orientation/path drift and endpoint errors
+also stop, without corrective moves. Ctrl+C or Q in the live window stops.
+If tracking is inadequate, improve the view; do not remove the guard to force
+execution. No point moves into the tube. Inspect actual tip alignment afterward.
+Reports: outputs/overhead_hover_execution_*/report.json, including step feedback
+and whether any action was sent. Robot state is rechecked after typed HOVER.
+The4.17mm camera error and unvalidated fresh tool/fixture accuracy remain limits;
+no automatic insertion is qualified.
+
+If the stop mentions0.75mm Z tolerance, check the command/version: that limit
+belongs to legacy move_to_physical_work.py / dry_insert_kinova.py, not this
+executor. The new overhead runner prints its name and active limits at startup
+(2mm Z drift,1mm settled Z). Do not use old side/wrist paths after remounting.
+
+SDK RPC references:
+https://docs.kinovarobotics.com/ref/autogen/Services/Base.html
+https://docs.kinovarobotics.com/ref/autogen/Messages/Base.html
+
+6. ALTERNATIVE OPERATOR-CONTROLLED HOVER CHECK
+--------------------------------------------
 Inspect generated steps and the selected-opening image. With the Web App in
 manual Cartesian control at its low speed, jog ONLY X/Y toward one listed step
 at a time while keeping Z and orientation fixed. Observe actual tip/rim spacing

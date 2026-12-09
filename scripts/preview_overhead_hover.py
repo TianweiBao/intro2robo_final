@@ -26,8 +26,8 @@ REGISTRATION=ROOT/'outputs/overhead_c920_hover_trial_2026-12-08/registration.jso
 
 def hover_preview(pixel,calibration,registration,rim_height_mm,clearance_mm):
     if (not np.isfinite([rim_height_mm,clearance_mm]).all() or rim_height_mm<=0
-            or not 20<=clearance_mm<=50):
-        raise ValueError('Require a positive measured rim height and preview clearance of 20..50 mm')
+            or clearance_mm<20):
+        raise ValueError('Require a positive measured rim height and preview clearance of at least 20 mm')
     if (calibration.get('camera')!='overhead' or not calibration.get('review',{}).get('passes_pixel_review')
             or registration.get('camera')!='overhead'):
         raise ValueError('Require reviewed overhead intrinsics and matching camera registration')
@@ -84,6 +84,7 @@ def main():
         if frame is None or list(frame.shape[1::-1])!=profile['image_size_px']:
             raise ValueError('Saved image must match calibrated raw resolution')
         metadata=None
+        captured_utc=None
     else:
         camera=open_calibration_camera(args.source,profile,backend=args.backend)
         window='OVERHEAD HOVER PREVIEW | S freeze | Q cancel | NO ROBOT MOTION'
@@ -100,6 +101,7 @@ def main():
                     return
                 if key in (ord('s'),ord('S')):
                     frame=frame.copy()
+                    captured_utc=datetime.now(timezone.utc).isoformat()
                     metadata=camera.metadata()
                     validate_session_match(calibration,profile,metadata)
                     break
@@ -137,13 +139,16 @@ def main():
     report=hover_preview(selected[0],calibration,registration,args.rim_height_mm,args.clearance_mm)
     report.update(intrinsics=str(args.intrinsics.resolve()),intrinsics_sha256=hashlib.sha256(args.intrinsics.read_bytes()).hexdigest(),
                   registration=str(args.registration.resolve()),registration_sha256=hashlib.sha256(args.registration.read_bytes()).hexdigest(),
-                  camera_metadata=metadata,source='saved_image' if args.image else 'live_camera')
+                  camera_metadata=metadata,source='saved_image' if args.image else 'live_camera',
+                  captured_utc=captured_utc,created_utc=datetime.now(timezone.utc).isoformat(),
+                  image_sha256=None)
     output.mkdir(parents=True)
     annotated=frame.copy()
     cv2.drawMarker(annotated,(round(x),round(y)),(0,0,255),cv2.MARKER_CROSS,25,2)
     for name,image in [('raw.png',frame),('selected_opening.png',annotated)]:
         if not cv2.imwrite(str(output/name),image):
             raise ValueError('Failed to save preview frame')
+    report['image_sha256']=hashlib.sha256((output/'raw.png').read_bytes()).hexdigest()
     write_json(output/'preview.json',report)
     print('Estimated TIP hover Base XYZ (mm):',report['estimated_tip_hover_base_mm'])
     print('Saved',output/'preview.json')
