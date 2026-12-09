@@ -5,8 +5,8 @@ actions; distinguish offline work from physical validation.
 
 **Branch note (2026-12-09):** `Alec_RGBTest` now = Alec's side-camera session +
 PROJECTJESUS tools + Connor's overhead/top-grasp/aspiration/transfer commits
-(merged from `origin/Alec_RGBTest` up to 9c071c4). `PROJECTJESUS` holds the same
-work only up to 2ec2117. The PROJECTJESUS Step −1 intake review of the
+(merged from `origin/Alec_RGBTest` up to 9c071c4). `Alec_RGBTest` is the ONLY
+working branch; `PROJECTJESUS` is frozen at 01b5064 (no further merges). The PROJECTJESUS Step −1 intake review of the
 overhead/top-grasp execution code is STILL OWED before any of it runs on
 hardware from Alec's sessions.
 
