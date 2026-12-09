@@ -232,6 +232,16 @@ activate a candidate or fit an offset. Next improve the independent mechanical
 reference using locating stops and known spacers; manual reference uncertainty
 and camera errors are not yet separated.
 
+## Portable outputs and manual movement test
+
+Use [the overhead C920 hover trial instructions](overhead_c920_hover_trial.txt).
+The stable bundle is `outputs/overhead_c920_hover_trial_2026-12-08/`; full latest
+36/12 raw captures/fit reports are included in this checkpoint. Bundle status
+retains failed metric review honestly. A fresh final-mount teach is required.
+`python scripts/overhead_hover_trial.py status` checks bundled file hashes.
+This completes a manual Web App XY hover-planning workflow, not automatic robot
+execution or insertion. Actual installation/teach/movement are still pending.
+
 ## Requested supervised hover: current preparation
 
 Camera candidate remains unaccepted for insertion. User reported17 mm tube

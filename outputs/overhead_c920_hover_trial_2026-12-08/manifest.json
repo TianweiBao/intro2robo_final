@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "files": {
+    "intrinsics.json": "ccb781f3da71e38b6245f908741b072c4fcc3d17be7f53735416e98774568887",
+    "profile.json": "dbf7064c7ec22741af85ffdb9a58d7fcea2a1a51cd106dd1bd780d768ebbe21d",
+    "registration.json": "40442a4d4ffa29087df8c6aa015699f0f35097f0916cae3b801e5dccc67a192f",
+    "validation.json": "b3d3501f767385975c03236818dacc9efdd91d2e1ff1e84d1f8fbc746c26c31a"
+  },
+  "source_intrinsics": "outputs/calibration_overhead-c920_20261209T005559638787Z/intrinsics_candidate.json",
+  "raw_capture_images_included": false
+}

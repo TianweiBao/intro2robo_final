@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "scope": "supervised_overhead_c920_hover_trial",
+  "bundle": "outputs/overhead_c920_hover_trial_2026-12-08",
+  "intrinsics": "outputs/overhead_c920_hover_trial_2026-12-08/intrinsics.json",
+  "registration": "outputs/overhead_c920_hover_trial_2026-12-08/registration.json",
+  "grid_spec": "config/plate_grid_points_1inch_candidate.json",
+  "physical_plate_frame": "config/physical_plate_frame.json",
+  "rim_height_mm": 181.61,
+  "clearance_mm": 20,
+  "max_local_xy_mm": 30,
+  "max_step_mm": 5,
+  "max_orientation_difference_deg": 0.5,
+  "automatic_motion_supported": false,
+  "insertion_supported": false
+}

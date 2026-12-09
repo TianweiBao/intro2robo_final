@@ -1,0 +1,87 @@
+OVERHEAD C920: PORTABLE CALIBRATION AND FIRST MANUAL HOVER TRIAL
+=============================================================
+Current bundle: outputs/overhead_c920_hover_trial_2026-12-08/
+Config: config/overhead_c920_hover_trial.json
+The full latest36/12 calibration session is tracked at:
+outputs/calibration_overhead-c920_20261209T005559638787Z/
+
+STATUS AND LIMITS
+-----------------
+Intrinsics pass (.2754px train/.3055px check). Registration has1.072mm excluded
+board error but4.300mm plate error; independent physical elevated check4.173mm.
+This is a supervised HOVER candidate, NOT an insertion-qualified calibration.
+No robot motion has been executed or tested by this new software. Changed mount
+requires a NEW fixed-angle tool/tip teach. Old wrist/side teach is rejected.
+No script in this procedure connects to the robot or sends motion commands.
+Use the Kortex Web App for operator-controlled manual Cartesian jogging.
+Python SDK is not required for this MANUAL trial; automatic control is unfinished.
+
+1. PULL AND VERIFY
+------------------
+git pull origin Alec_RGBTest
+conda activate mujoco
+python scripts/overhead_hover_trial.py status
+
+Bundle hashes are verified by status/teach/plan. Original datasets and active
+hardware settings are preserved. Do not select old Home/WORK/proof routes with
+the changed tool. Keep robot base, plate and overhead camera/focus/zoom fixed.
+
+2. INSTALL FINAL MOUNT AND MAKE A FRESH TIP TEACH
+----------------------------------------------
+Secure the final pipette assembly. Connect via the Kortex Web App and position
+manually in clear space. Choose a numbered plate hole, e.g.1. Physically align
+the actual pipette tip vertically over its center with a plumb/square and measure
+the actual tip height ABOVE PLATE TOP in millimeters. The plate pitch is25.4mm.
+Do not use camera predictions to establish this independent reference.
+
+At that known tip position, copy the SIX current Web App Cartesian TOOL values:
+X,Y,Z in millimeters and Rx,Ry,Rz in degrees. These are tool-origin values, not
+the tip reference XYZ. Keep the tool orientation fixed thereafter.
+
+Fill placeholders with ACTUAL readings; this command does not move the arm:
+
+python scripts/overhead_hover_trial.py teach --reference-hole 1 --tip-height-mm MEASURED_HEIGHT --pose-mm X Y Z RX RY RZ --mount-id pipette_mount_01 --confirm-mounted-and-aligned --output outputs/overhead_tip_teach_01.json
+
+Use a new output filename and mount ID after any change. The confirmed flag is
+only appropriate once the physical mount and reference alignment are checked.
+The old teach cannot be reused after rotating/sliding/remounting the pipette or
+changing the robot's tool definition. No fake/sample coordinates are supplied.
+
+3. SELECT ONE TUBE OPENING WITH THE OVERHEAD CAMERA
+-------------------------------------------------
+Remove calibration backing from view and place the intended tube/rack. Keep
+camera/base/plate fixed; rack must stay fixed after preview. Defaults use measured
+rim181.61mm above plate; override --rim-height-mm if actual seating differs.
+
+python scripts/preview_overhead_hover.py
+
+S freezes; click the opening CENTER; S saves preview.json and annotated image.
+This is an estimated TIP target, NOT a tool-origin command. Save the printed path.
+
+4. START NEARBY AT A CLEAR HOVER HEIGHT AND GENERATE SMALL XY STEPS
+----------------------------------------------------------------
+Using the Web App, manually place tip within30mm of the selected opening, with
+20..50mm verified vertical clearance above the rim and the SAME taught tool
+orientation. Review tool/fixture/cable clearance. Do not start inside a tube.
+Copy the current SIX Web App tool pose values. Fill actual paths/readings:
+
+python scripts/overhead_hover_trial.py plan --preview outputs/SAVED_PREVIEW/preview.json --teach outputs/overhead_tip_teach_01.json --current-pose-mm X Y Z RX RY RZ --mount-id pipette_mount_01 --output outputs/overhead_hover_plan_01.json
+
+The plan verifies bundle/preview hashes, mount identity, fixed orientation,
+20..50mm taught-tip clearance, and local XY distance<=30mm. It preserves current
+Z and orientation, and divides translation into steps of at most5mm. If it
+rejects a prerequisite, correct the physical condition or input; do not relax
+limits to force a plan. A plan is NOT a collision/reachability certification.
+
+5. OPERATOR-CONTROLLED HOVER CHECK
+---------------------------------
+Inspect generated steps and the selected-opening image. With the Web App in
+manual Cartesian control at its low speed, jog ONLY X/Y toward one listed step
+at a time while keeping Z and orientation fixed. Observe actual tip/rim spacing
+from the side and stop on unexpected motion/clearance. Do not execute these
+values as a stored joint/Home action. Check current state after every step.
+
+Stop above the opening and inspect actual centering. Record image, current tool
+pose and observed clearance. NO descent, insertion, pipette actuation or water
+step is part of this test. Report measured final offset before deciding on a
+separate subsequent trial. Do not use a4.17mm single observation as an error bound.

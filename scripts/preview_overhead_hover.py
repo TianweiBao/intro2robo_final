@@ -20,8 +20,8 @@ from pipette_sim.realsense_camera import open_calibration_camera
 from pipette_sim.stationary_targeting import pixel_to_base_plane
 from pipette_sim.artifact_paths import repo_artifact_path
 
-INTRINSICS=ROOT/'outputs/calibration_overhead-c920_20261209T005559638787Z/intrinsics_candidate.json'
-REGISTRATION=ROOT/'outputs/elevated_board_measured_fit_01/registration_candidate.json'
+INTRINSICS=ROOT/'outputs/overhead_c920_hover_trial_2026-12-08/intrinsics.json'
+REGISTRATION=ROOT/'outputs/overhead_c920_hover_trial_2026-12-08/registration.json'
 
 
 def hover_preview(pixel,calibration,registration,rim_height_mm,clearance_mm):

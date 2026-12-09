@@ -28,6 +28,29 @@ diameter at the rim intersection20mm from its end is not explicitly confirmed.
 Observed camera error4.173mm is NOT a worst-case bound or combined TCP/robot
 error. Hover approval does not establish insertion clearance.
 
+## Portable C920 outputs and manual movement-test path
+
+User requested finalized overhead outputs be pushed for movement testing.
+Bundle: `outputs/overhead_c920_hover_trial_2026-12-08/` (byte-preserved latest
+intrinsics, profile, portable measured registration, validation and hash manifest).
+Stable trial config: `config/overhead_c920_hover_trial.json`. Full latest36/12
+capture session INCLUDING all48 raw images and fit reports is now selected for
+tracking; original older raw datasets remain local unless in artifact manifest.
+Candidate still fails combined and independent metric gates; no false acceptance.
+
+Complete manual trial instructions: [overhead hover trial](overhead_c920_hover_trial.txt).
+`overhead_hover_trial.py status` verifies bundle; teach records NEW mount-specific
+fixed-angle tip/tool relation from physically known reference + actual Web App
+pose; plan checks fresh opening preview hashes, unchanged mount/orientation,
+20..50mm current tip clearance and <=30mm local XY travel. It emits manual
+Cartesian XY steps<=5mm with Z/orientation unchanged. No SDK, robot connection,
+automatic movement, descent or insertion is implemented in this path.
+`preview_overhead_hover.py` now defaults to the stable bundle. Mount installation,
+fresh teach, live tube preview and actual manual movement remain USER PHYSICAL
+steps pending; do not mark any as completed. Automatic hover execution remains
+unfinished. Three offline planner tests verify offset conversion and rejection
+of stale mount/orientation, low clearance and far targets.
+
 ## Environment and immediate commands
 
 Repository root: `C:/Users/conno/Downloads/robotics_final/intro2robo_final`.
@@ -156,8 +179,8 @@ also occurred. Long-term reliability is NOT established. YUY2 readback vs MJPG
 request remains an unverified transport-mode warning. No device reset or process
 kill was performed. Evidence: `outputs/camera_reopen_check_2026-12-08/report.json`.
 
-OFFLINE:49 targeted tests pass (29 camera,11 workflow,5 elevated fixture,
-2 hover-preview,2 repository-artifact path tests). Corrected-grid saved-image
+OFFLINE:52 targeted tests pass (29 camera,11 workflow,5 elevated fixture,
+2 hover-preview,2 repository-artifact path,3 manual-hover trial tests). Corrected-grid saved-image
 wizard replay and new capture/hover --plan pass. No physical hover was executed.
 Recorded repository paths are resolved in current checkout without rewriting
 original metadata or hashes, supporting transfer to another computer.
@@ -179,8 +202,9 @@ Code/tests and committed-byte calibration hash validation passed.
 Selected saved calibration inputs, JSON
 reports, board measurements and key PNG evidence are explicitly tracked via
 [artifact manifest](checkpoint_2026-12-08_overhead_artifacts.txt), despite general
-outputs ignore. Raw intrinsic training/check images, older check PNGs, and
-`data/calibration/` remain LOCAL/ignored; a pull does not transfer them. Copy raw
+outputs ignore. The latest36/12 intrinsic images ARE now tracked for the requested transfer.
+Older raw intrinsic images, older check PNGs, and `data/calibration/` remain
+LOCAL/ignored unless named in the artifact manifest; a pull does not transfer them. Copy raw
 datasets separately to reproduce original-image fitting/review. Existing datasets
 and active hardware configuration were preserved; keep artifacts within repo.
 
