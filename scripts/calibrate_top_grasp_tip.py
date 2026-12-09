@@ -133,6 +133,9 @@ def main():
     solve.add_argument("--session", type=Path, required=True)
     solve.add_argument("--gate-profile", choices=["standard", "hover_only", "hover_test"], default="standard",
                        help="hover_only: operator-approved relaxed lateral gates; result usable for hover, never insertion")
+    solve.add_argument("--exclude", type=int, nargs="+", default=[], metavar="N",
+                       help="1-based observation numbers to leave out (kept on record; reason via --exclude-reason)")
+    solve.add_argument("--exclude-reason", default="")
     verify = sub.add_parser("verify")
     verify.add_argument("--calibration", type=Path, required=True)
     verify.add_argument("--session", type=Path, required=True, help="separate session NOT used to solve")
@@ -175,6 +178,12 @@ def main():
     if args.operation == "solve":
         session = inside_repo(args.session)
         observations = load_observations(session)
+        if any(not 1 <= n <= len(observations) for n in args.exclude):
+            raise ValueError(f"--exclude numbers must be 1..{len(observations)}")
+        if args.exclude and not args.exclude_reason:
+            raise ValueError("Give --exclude-reason when excluding observations")
+        used = [n for n in range(1, len(observations)+1) if n not in set(args.exclude)]
+        observations = [observations[n-1] for n in used]
         tools = {json.dumps(o["kortex_tool_transform"], sort_keys=True) for o in observations if o["kortex_tool_transform"]}
         if len(tools) > 1:
             raise ValueError("Observations were recorded with different Kortex tool transforms")
@@ -182,7 +191,8 @@ def main():
                           "hover_test": "tip_calibration_gates_hover_test"}[args.gate_profile]]
         result = solve_tip_calibration(observations, gates={k: v for k, v in gates.items() if "note" not in k})
         result.update(grade=args.gate_profile, insertion_qualified=args.gate_profile == "standard" and result["accepted"])
-        result.update(session=str(session.relative_to(ROOT)), observations=len(observations),
+        result.update(session=str(session.relative_to(ROOT)), observations=len(observations), observations_used=used,
+                      observations_excluded=sorted(set(args.exclude)), exclude_reason=args.exclude_reason or None,
                       kortex_tool_transform=json.loads(tools.pop()) if tools else settings["tool"]["expected_kortex_tool_transform"],
                       kortex_tool_transform_source="live_read" if observations and all(o["kortex_tool_transform"] for o in observations)
                       else "declared_config (typed poses)",

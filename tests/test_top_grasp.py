@@ -164,6 +164,16 @@ class FusionTests(unittest.TestCase):
             tg.fuse_opening_target(overhead_pixel=self.pixel_for(opening), overhead_intrinsics=self.INTRINSICS,
                                    T_base_from_overhead=self.CAMERA, fallback_rim_z_m=.18, xy_correction_m=(.03, 0))
 
+    def test_affine_correction_applies_and_refuses_extrapolation(self):
+        A, b = [[1.0, 0.0], [0.0, 1.1]], [2.0, -1.0]
+        correction = tg.affine_xy_correction(A, b, [[380, -60], [420, 0]], 10.)
+        opening = np.array([.40, -.03, .18])
+        result = tg.fuse_opening_target(overhead_pixel=self.pixel_for(opening), overhead_intrinsics=self.INTRINSICS,
+                                        T_base_from_overhead=self.CAMERA, fallback_rim_z_m=.18, xy_correction_m=correction)
+        np.testing.assert_allclose(result["rim_base_m"], [.402, -.03*1.1-.001, .18], atol=1e-9)
+        with self.assertRaises(ValueError):
+            correction([.50, -.03])
+
     def test_accepted_side_supplies_height(self):
         rack = self.rack([.425, -.005, .17])
         opening = np.array([.40, -.03, .18])

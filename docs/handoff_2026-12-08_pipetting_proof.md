@@ -3,7 +3,72 @@
 Updated 2026-12-09 (America/New_York). Maintain current state, evidence and next
 actions; distinguish offline work from physical validation.
 
-## CURRENT: top-grasp vertical pipette hover (2026-12-09)
+## CURRENT: approval-gated insertion / aspiration implementation (2026-12-09)
+
+User reports centred physical hover, then reduced carried mass to0.4kg and
+confirmed pipette seating UNCHANGED and one full press/release test in air
+successful on this current setup. These replace the older0.68kg load/blocker
+record below. Updated `config/top_grasp_aspiration_candidate.json` with explicit
+operator provenance, not an agent measurement or controller payload write.
+Recorded qualification blockers are now EMPTY in operator-verified mode:
+`outputs/top_grasp_aspiration_20261209T104337903175Z/report.json` (saved-data
+preview, exit0). No robot movement, serial opening or payload write in this update.
+Actual wet insertion/aspiration remains UNVALIDATED on hardware.
+
+Claude session (05:45, same day): switched aspiration config to `motor_firmware: poc`
+(servo_reader_poc.ino: PREPARE in air -> insert -> ASPIRATE -> dwell -> withdraw); at operator
+request relaxed runtime checks for the vibrating end effector (stillness off; drift/endpoint XY
+2mm, endpoint Z 1.5mm, tilt/orientation 1deg, start change 1mm); added PocCycleTest and
+`scripts/check_pipette_poc.py` (in-air HELLO/PREPARE/RESET bench). Nano firmware identity still
+unconfirmed (operator in-air test may have been legacy). HARDWARE BLOCKER: `/dev/ttyUSB0` is
+root:dialout and labuser is not in dialout (Permission denied) -- needs sudo.
+
+Workflow implemented: `pipette_sim/top_grasp_aspiration.py`, standalone
+`scripts/run_top_grasp_aspiration.py`, optional --aspirate-after-hover integration
+in `scripts/plan_top_grasp_hover.py`. User full command uses --execute
+--live-robot --confirm-route-clear --aspirate-after-hover
+--operator-verified-alignment --insertion-depth-mm20 --motor-port/dev/ttyUSB0,
+with existing camera/colour/tip-calibration flags. Existing HOVER permission
+precedes movement; NEW typed ASPIRATE permission AFTER hover approves insert,
+full aspiration stroke and return. No port/reset/motor command before approval.
+Instructions: [aspiration workflow](top_grasp_aspiration.txt).
+
+Confirmed geometry: actual hover10mm, tip fits20mm (user says taper interferes
+only near100mm), tube bottom safely below requested depth. CAD corroborates17mm
+bore/130mm inner depth. Operator path evidence is bound to tip_03b SHA76ad8ada...
+5329, with safe depth limited to20mm, NOT100mm. --operator-verified-alignment
+uses relative30mm descent from actual hover and same saved return; doesn't need
+an exact absolute tip/rim-Z calibration for this displacement. Original and
+effective rim frames/provenance are logged. No calibration grade/flags changed.
+New tip/regrip invalidates this path evidence. Default calibrated mode remains
+strict. Runtime stillness, depth/XY/tilt/fault/endpoint and both-route IK checks
+remain; these can stop a live attempt even though recorded qualifications pass.
+
+Actual firmware: legacy servo_reader, one b'1'. It presses WHILE IMMERSED then
+releases, waits for Cycle complete, dwells1s, withdraws with no reset/dispense.
+It cannot stop mid-cycle; failure can leave tip inserted/actuator still cycling.
+No retries or blind recovery. Each approved hover session is claimed once;
+cancel before approval consumes nothing. Full stroke/ack does NOT verify liquid
+fill/volume. Firmware and active hover/calibration datasets preserved.
+
+Tip_03b remains hover_only, insertion_qualified=false; physical XY centering and
+relative-height/path verification are explicitly operator supplied, not promoted
+to standard automatic insertion calibration. SDK payload readback last0kg/CoM0;
+not changed to a fictitious0.5kg. Actual reported physical load is now0.4kg.
+Serial enumeration found CH340/dev/ttyUSB0; user confirms successful current
+actuator air test. No new automatic actuator test was performed by the agent.
+
+Validation:24 cycle tests pass (permission/cancel, no preapproval serial open,
+one legacy byte, preserved hover, timeout/fault/withdraw failures, replay and
+hash guards, refusal before hardware opening, real MuJoCo descent/return,
+operator XY/path references and retained payload/bench gates). Existing34 hover
+and2 rim-target tests passed earlier. Latest preview above is non-actuating.
+Integrated saved-data preview also passed:
+`outputs/aspiration_operator_path_preview_20261209T103401608686Z/plan.json`
+(old payload/bench blocker list in that saved artifact is superseded).
+
+### Hover baseline and physical state (prior observations)
+
 
 Grasp: gripper holds the pipette FROM THE TOP; pipette axis = Kortex tool +Z down
 (theta_x=180, theta_y=0, yaw free; Web App theta_z range 0..180, 0==180 for
@@ -51,19 +116,46 @@ State (hardware):
   <hover plan.json> --tube <label> --confirm-centred` (read-only) and `summary`
   (constant + affine fits, leave-one-out). Constant LOO up to 5.4mm (blue). Need
   >=6 points over >=3 rack placements before replacing the constant correction.
-- End effector slightly REGRIPPED after rim point 4 (new grey housing visible overhead):
-  tip_02 no longer valid; point 5 (red_rackB) flagged for recompute. Operator reports
-  shaky vertical descent with this end effector (Kortex payload/tool mass still 0;
-  added end effector weighs 0.68 kg (> 0.5 kg Gen3 lite rating, operator-accepted).
-  `scripts/set_kortex_payload.py` (dry-run default) SetPayloadInformation is refused for ANY mass (tried 0.68/0.5/0.49/0.1 kg)
-  REJECTED by the controller ("Control: Not permitted"); payload still 0, tool
-  transform unchanged). New touch-off set (tip_03) needed before further hovers.
+- Historical PRE-REDUCTION state: end effector REGRIPPED after rim point 4 (grey housing, 0.68 kg added, > 0.5 kg
+  rating, operator-accepted; shaky descent). Kortex payload cannot be set: SetPayloadInformation
+  refused for any mass ("Control: Not permitted"); payload 0, tool transform unchanged
+  (`scripts/set_kortex_payload.py`, dry-run default).
+- CURRENT tip calibration: tip_03b `outputs/top_grasp_tip_03b/tip_calibration_20261209T093043073628Z.json`
+  (post-regrip rack-top dot touches, headings -90/+90/180, touches 2,4 excluded). tip_in_tool
+  ~(1.4,-36.4,189.5)mm, XY rms 1.5/max 2.2mm, ACCEPTED hover_only. Touched surface taken as
+  181.61mm above plate: tip_03 (same touches at documented rack top 171.45) hovered 20mm instead
+  of 10mm at rack C; 03b length then equals pre-regrip tip_02. Documented rack-top height is
+  wrong/unclear -- measure before relying on it. tip_03 superseded.
+- Rim dataset 8 points (racks A,B,C) `outputs/rim_target_points/points.json`. ACTIVE overhead
+  correction is now AFFINE (`overhead.rim_xy_correction.model=affine`,
+  `outputs/rim_target_points/affine_fit_20261209T093933258354Z.json`; 7 points, red_rackB excluded
+  as post-regrip outlier): Y scale ~1.086, leave-one-out max 4.2mm (median ~1.4mm) vs constant up to
+  ~9mm. Guarded by registration sha, fit-file sha, rim height +-5mm, and refuses openings >40mm
+  outside the fitted area. Read-only check on blue_rackC: target within 0.6mm of centred tip
+  (in-sample). VALIDATED once on an unfitted placement (rack D blue, heading -45,
+  `outputs/rim_target_points/rackD_exec_blue_retry/`): operator saw the tip centred with no jog
+  (eyeball ~1-2mm), height ~10mm; recorded as point 9 (not yet in the fit). First rack-D attempt
+  aborted pre-motion with ROBOT_MOVEMENT_IN_PROGRESS (robot still finishing a jog); retry fine.
+  FAILED extrapolated validation (rack E green, camera X 243, 21mm below fitted X range): tip
+  7.4mm off (jog +7.2 X, -1.5 Y) -> full affine's X slope is spurious. Candidate (NOT active)
+  `affine_fit_20261209T103649153563Z.json`, model x_shift_y_scale (dx +6.0 const, Y scale 1.086),
+  9 points: leave-one-out max 3.9mm, rack E green 2.1mm (full affine 6.8mm). Tools: `record_rim_target_point.py
+  record|summary|fit`.
+- Rack C red hover (`outputs/rim_target_points/rackC_exec_red/`) STOPPED after the joint
+  move: arm vibrates 0.3-0.77mm (X) / 0.16deg stationary with the heavy end effector, so the
+  0.15mm/0.10deg settle check never passed. Settle range now configurable
+  (`execution.settle_position_range_mm` 1.0, `settle_angle_range_deg` 0.3 in top-grasp config;
+  `settled_pose` defaults unchanged for other scripts). Operator then had the stillness check
+  removed (`settle_require_stillness: false`: >=1 s wait, median pose; per-sample guards and
+  1.5mm hover tolerance kept). Resumed descent reached hover
+  (`outputs/rim_target_points/rackC_exec_red_resume/`).
 - Web App shows the down-pointing tool as (0,180,tz) == planner yaw tz+180.
 - Grey bracket near the robot base and orange fixture are not in the collision model.
 
-Next: collect centred points at more rack placements, fit, wire an affine correction into the planner only if held-out <=~2mm; better lateral tip calibration (fixed crosshair
-target, >=3 yaws, firm grip) to standard gates before any insertion; side camera
-registration then set accepted flag; descent/insertion planning not implemented.
+Next hardware actions: firm grip/qualified payload, standard tip calibration and
+independent rim-height/diameter/safe-depth/actuator validation before insertion.
+Continue affine validation on an unfitted rack placement and side registration.
+The approval-gated cycle is now implemented offline above, not hardware-validated.
 
 ## Previous level-gripper overhead workflow (superseded by top grasp)
 

@@ -1,0 +1,140 @@
+"""Plan, or explicitly approve, an aspiration cycle from a completed top-grasp hover.
+
+Default only reads saved artifacts. --execute still requires a new ASPIRATE
+approval at the live hover before the motor port is opened or insertion begins.
+"""
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
+import numpy as np
+from pipette_sim.artifact_paths import repo_artifact_path
+from pipette_sim.top_grasp import check_tip_calibration,pose_xyz
+from pipette_sim.top_grasp_execution import orientation_error_deg
+from pipette_sim.top_grasp_aspiration import (cycle_plan,qualification_blockers,execute_aspiration_cycle,
+                                              open_motor,claim_hover_cycle)
+
+CONFIG=ROOT/'config/top_grasp_aspiration_candidate.json'
+
+
+def load_hover_context(path):
+    path=repo_artifact_path(path)
+    report=json.loads(path.read_text())
+    if report.get('scope')!='top_grasp_vertical_pipette_hover_plan' or report.get('status') not in ('hover_reached_inspect_alignment','cycle_cancelled_at_hover'):
+        raise ValueError('Use a successfully executed top-grasp hover plan.json, not a preview or stopped run')
+    if report.get('status')=='cycle_cancelled_at_hover' and any(report.get('aspiration_cycle',{}).get(k) for k in ('approval_granted','motion_command_sent','pipette_actuated')):
+        raise ValueError('Cancelled hover already actuated or approved a cycle; do not replay it')
+    execution=report.get('execution',{})
+    if execution.get('status')!='hover_reached_inspect_alignment' or not execution.get('final_tool_pose'):
+        raise ValueError('Hover report lacks a verified final tool pose')
+    settings_path=repo_artifact_path(report['config'])
+    if hashlib.sha256(settings_path.read_bytes()).hexdigest()!=report['config_sha256']:
+        raise ValueError('Hover settings changed since execution; produce a fresh hover report')
+    calibration_path=repo_artifact_path(report['tip']['path'])
+    if hashlib.sha256(calibration_path.read_bytes()).hexdigest()!=report['tip']['sha256']:
+        raise ValueError('Tip calibration changed since this hover; do not replay the old report')
+    settings=json.loads(settings_path.read_text())
+    # Camera/base and empirical correction are immutable for this hover session.
+    for name in ('intrinsics','registration'):
+        recorded=report.get('overhead_'+name+'_sha256')
+        if not recorded or hashlib.sha256(repo_artifact_path(settings['overhead'][name]).read_bytes()).hexdigest()!=recorded:
+            raise ValueError('Overhead calibration changed since the hover')
+    correction=settings['overhead'].get('rim_xy_correction',{})
+    if correction.get('enabled') and correction.get('model')=='affine':
+        if hashlib.sha256(repo_artifact_path(correction['fit']).read_bytes()).hexdigest()!=correction['fit_sha256']:
+            raise ValueError('Empirical rim correction changed since hover')
+    calibration=json.loads(calibration_path.read_text())
+    return report,settings,calibration
+
+
+def cycle_settler(robot,options):
+    from scripts.kinova_feedback_z import settled_pose
+    def settle(check):
+        return settled_pose(lambda:robot.read_pair()[1],lambda pose:check(),timeout_s=15,
+            position_range_m=options['settle_position_range_mm']/1000,
+            angle_range_deg=options['settle_angle_range_deg'],
+            require_stillness=options.get('settle_require_stillness',True))
+    return settle
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--hover-report',type=Path,required=True)
+    parser.add_argument('--cycle-config',type=Path,default=CONFIG)
+    parser.add_argument('--insertion-depth-mm',type=float,default=20.,help='BELOW RIM, not travel from hover')
+    parser.add_argument('--motor-port',help='actual Nano port, e.g. /dev/ttyUSB0; never auto-selected')
+    parser.add_argument('--operator-verified-alignment',action='store_true',
+                        help='ASPIRATE gate verifies actual XY centering; depth/payload/geometry checks remain')
+    parser.add_argument('--ip',default='192.168.1.10')
+    parser.add_argument('--username',default='admin')
+    parser.add_argument('--execute',action='store_true')
+    parser.add_argument('--output-dir',type=Path)
+    args=parser.parse_args()
+    if args.execute and not args.motor_port:parser.error('--execute requires --motor-port')
+    source,settings,calibration=load_hover_context(args.hover_report)
+    options=json.loads(args.cycle_config.read_text())
+    options['insertion_depth_below_rim_mm']=args.insertion_depth_mm
+    options['_tip_calibration_sha256']=source['tip']['sha256']
+    if args.operator_verified_alignment:options['alignment_verification']='operator_at_hover'
+    tip=check_tip_calibration(calibration,require_accepted=False)
+    geometry=cycle_plan(source['execution']['final_tool_pose'],source['target']['rim_base_m'],tip,options)
+    blockers=qualification_blockers(calibration,options)
+    output=(args.output_dir or ROOT/'outputs'/('top_grasp_aspiration_'+datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ'))).resolve()
+    if ROOT not in output.parents or output.exists():parser.error('Choose a new output directory inside this project')
+    output.mkdir(parents=True)
+    report=dict(scope='permission_based_top_grasp_aspiration_attempt',hover_report=str(args.hover_report),
+                cycle_config=str(args.cycle_config),cycle_config_sha256=hashlib.sha256(args.cycle_config.read_bytes()).hexdigest(),
+                status='plan_only' if not blockers else 'plan_only_insertion_blocked',
+                motion_command_sent=False,pipette_actuated=False,plan=geometry,qualification_blockers=blockers,
+                hardware_execution_validated=False,actual_volume_verified=False)
+    def save():(output/'report.json').write_text(json.dumps(report,indent=2,default=float)+'\n')
+    save()
+    print('Cycle report:',output/'report.json',flush=True)
+    print(json.dumps(dict(depth_below_rim_mm=geometry['depth_below_rim_mm'],
+        downward_travel_mm=geometry['downward_travel_mm'],motor_firmware=options['motor_firmware'],
+        qualification_blockers=blockers),indent=2),flush=True)
+    if not args.execute:
+        print('PLAN ONLY: no robot connection, serial connection or actuator command.',flush=True)
+        return 2 if blockers else 0
+    if blockers:
+        print('EXECUTION REFUSED before any hardware connection; fix the listed physical qualifications.',file=sys.stderr)
+        return 2
+    from scripts.plan_top_grasp_hover import KortexTopGrasp
+    robot=None
+    try:
+        robot=KortexTopGrasp(args.ip,args.username)
+        current=robot.read_pair()[1]
+        original=source['execution']['final_tool_pose']
+        if np.linalg.norm(pose_xyz(current)-pose_xyz(original))>.0005 or orientation_error_deg(current,original)>.2:
+            raise ValueError('Robot changed from the recorded hover; run a fresh hover, not an old cycle')
+        cycle=report.setdefault('cycle',{})
+        def save_cycle():
+            report.update(status=cycle.get('status','cycle_preflight'),
+                          motion_command_sent=cycle.get('motion_command_sent',False),
+                          pipette_actuated=cycle.get('pipette_actuated',False),
+                          insertion_commanded=cycle.get('insertion_commanded',False))
+            save()
+        execute_aspiration_cycle(robot,source['target']['rim_base_m'],calibration,settings,options,
+            cycle,save_cycle,settle=cycle_settler(robot,options),
+            motor_factory=lambda monitor:open_motor(args.motor_port,options['motor_firmware'],monitor),
+            claim=lambda:claim_hover_cycle(ROOT,args.hover_report,output/'report.json'))
+        print('Result:',cycle['status'],'(actual liquid volume is not measured)',flush=True)
+        return 0
+    except (Exception,KeyboardInterrupt) as exc:
+        if 'cycle' not in report:report.update(status='cycle_preflight_refused',reason=str(exc))
+        print('STOPPED:',exc,file=sys.stderr,flush=True)
+        return 1
+    finally:
+        save()
+        if robot is not None:robot.close()
+
+
+if __name__=='__main__':
+    raise SystemExit(main())

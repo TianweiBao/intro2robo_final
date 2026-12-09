@@ -1,6 +1,12 @@
 # Top-grasp (vertical pipette) hover planning
 
-Status 2026-12-09: implemented and tested OFFLINE only (model, synthetic data,
+Current update (2026-12-09): user reports successful physical centred hover.
+The original notes below predate that milestone. The new optional approval-gated
+20mm insertion / full-stroke aspiration / return-to-hover extension is documented
+in [top_grasp_aspiration.txt](top_grasp_aspiration.txt). It is offline-tested only;
+current hover-only calibration and physical qualification still refuse insertion.
+
+Original status 2026-12-09: implemented and tested OFFLINE only (model, synthetic data,
 saved overhead frame). No robot motion has been sent with this code. Tip
 calibration has not been performed on hardware. The side camera base registration
 is being redone, so side-camera estimates are reported but not used for targeting.

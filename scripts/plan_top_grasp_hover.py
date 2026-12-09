@@ -299,12 +299,23 @@ def main():
     robot.add_argument("--username", default="admin")
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--confirm-route-clear", action="store_true")
+    parser.add_argument("--aspirate-after-hover", action="store_true",
+                        help="after reaching hover, require a separate ASPIRATE approval for insert/aspirate/withdraw")
+    parser.add_argument("--insertion-depth-mm", type=float, default=20., help="aspiration depth BELOW THE RIM")
+    parser.add_argument("--aspiration-config", type=Path, default=ROOT/"config/top_grasp_aspiration_candidate.json")
+    parser.add_argument("--motor-port", help="Nano serial port; opened only after ASPIRATE approval")
+    parser.add_argument("--operator-verified-alignment", action="store_true",
+                        help="ASPIRATE gate verifies actual XY centering; retains depth/payload/clearance checks")
     parser.add_argument("--output-dir", type=Path)
     args = parser.parse_args()
     if args.execute and not (args.live_robot and args.confirm_route_clear and args.tip_calibration):
         parser.error("--execute requires --live-robot, --confirm-route-clear and --tip-calibration")
     if args.execute and args.overhead_image:
         parser.error("--execute requires a live overhead capture, not a saved image")
+    if args.execute and args.aspirate_after_hover and not args.motor_port:
+        parser.error("--aspirate-after-hover --execute requires --motor-port")
+    if args.operator_verified_alignment and not args.aspirate_after_hover:
+        parser.error("--operator-verified-alignment applies only with --aspirate-after-hover")
     if sum(bool(v) for v in (args.telemetry, args.joints_deg, args.live_robot)) != 1:
         parser.error("Give exactly one robot state source: --telemetry, --joints-deg or --live-robot")
     if bool(args.tip_calibration) == (args.nominal_tip_mm is not None):
@@ -383,7 +394,17 @@ def main():
         if abs(rim_height-correction_cfg["valid_rim_height_mm"]) > correction_cfg.get("max_rim_height_deviation_mm", 5.):
             raise ValueError(f"overhead.rim_xy_correction is only valid near rim height "
                              f"{correction_cfg['valid_rim_height_mm']} mm (got {rim_height} mm)")
-        xy_correction = (correction_cfg["dx_mm"]/1000, correction_cfg["dy_mm"]/1000)
+        if correction_cfg.get("model", "constant") == "affine":
+            from pipette_sim.top_grasp import affine_xy_correction
+            if sha256(correction_cfg["fit"]) != correction_cfg["fit_sha256"]:
+                raise ValueError("overhead.rim_xy_correction fit file changed since it was configured")
+            fit = read_json(correction_cfg["fit"])
+            if fit["overhead_registration_sha256"] != correction_cfg["registration_sha256"]:
+                raise ValueError("Affine fit was made with a different overhead registration")
+            xy_correction = affine_xy_correction(fit["A"], fit["b_mm"], fit["fitted_bbox_mm"],
+                                                 correction_cfg.get("extrapolation_margin_mm", 40.))
+        else:
+            xy_correction = (correction_cfg["dx_mm"]/1000, correction_cfg["dy_mm"]/1000)
     fusion = fuse_opening_target(overhead_pixel=pixel, overhead_intrinsics=intrinsics,
                                  T_base_from_overhead=registration["T_base_from_overhead_camera"],
                                  fallback_rim_z_m=settings["plate_top_base_z_m"]+rim_height/1000,
@@ -442,6 +463,24 @@ def main():
                               min_sigma=round(plan["min_sigma"], 4), stages=[s["name"] for s in plan["stages"]],
                               tip=tip_source), indent=2), flush=True)
         print("Saved", output/"plan.json", "and overhead_plan.png", flush=True)
+        aspiration_options = None
+        if args.aspirate_after_hover:
+            from pipette_sim.top_grasp_aspiration import cycle_plan, qualification_blockers
+            aspiration_options = read_json(args.aspiration_config)
+            aspiration_options["insertion_depth_below_rim_mm"] = args.insertion_depth_mm
+            aspiration_options["_tip_calibration_sha256"] = tip_source.get("sha256")
+            if args.operator_verified_alignment:
+                aspiration_options["alignment_verification"] = "operator_at_hover"
+            blockers = qualification_blockers(tip_calibration or {}, aspiration_options)
+            report["aspiration_preview"] = dict(
+                plan=cycle_plan(plan["hover_tool_pose"], fusion["rim_base_m"], tip_in_tool, aspiration_options),
+                qualification_blockers=blockers, config=str(args.aspiration_config),
+                config_sha256=sha256(args.aspiration_config), approval_required="ASPIRATE after initial hover")
+            save()
+            print("Post-hover aspiration preview:", json.dumps(report["aspiration_preview"], indent=2), flush=True)
+            if args.execute and blockers:
+                report["status"] = "aspiration_qualification_refused"
+                raise ValueError("Insertion qualification failed before any hover motion: " + "; ".join(blockers))
         if not args.execute:
             print("PLAN ONLY. No robot motion sent.", flush=True)
             return 0
@@ -449,7 +488,11 @@ def main():
         execution = report.setdefault("execution", {})
 
         def settle(check):
-            return settled_pose(lambda: session.read_pair()[1], lambda _pose: check(), timeout_s=15)
+            limits = settings["execution"]
+            return settled_pose(lambda: session.read_pair()[1], lambda _pose: check(), timeout_s=15,
+                                position_range_m=limits.get("settle_position_range_mm", .15)/1000,
+                                angle_range_deg=limits.get("settle_angle_range_deg", .10),
+                                require_stillness=limits.get("settle_require_stillness", True))
         execute_plan(session, plan, settings, tip_calibration, execution, save, settle=settle)
         report["motion_command_sent"] = execution.get("motion_command_sent", False)
         report["status"] = execution["status"]
@@ -462,6 +505,21 @@ def main():
             print("Inspect", output/"overhead_after_hover.png", "for end-effector alignment.", flush=True)
         except Exception as exc:
             execution["after_hover_capture_error"] = str(exc)
+        if args.aspirate_after_hover and execution["status"] == "hover_reached_inspect_alignment":
+            from pipette_sim.top_grasp_aspiration import execute_aspiration_cycle, open_motor, claim_hover_cycle
+            from scripts.run_top_grasp_aspiration import cycle_settler
+            cycle = report.setdefault("aspiration_cycle", {})
+            def save_cycle():
+                report.update(status=cycle.get("status", "cycle_preflight"),
+                    motion_command_sent=execution.get("motion_command_sent", False) or cycle.get("motion_command_sent", False),
+                    insertion_commanded=cycle.get("insertion_commanded", False),
+                    pipette_actuated=cycle.get("pipette_actuated", False))
+                save()
+            execute_aspiration_cycle(session, fusion["rim_base_m"], tip_calibration, settings,
+                aspiration_options, cycle, save_cycle, settle=cycle_settler(session, aspiration_options),
+                motor_factory=lambda monitor: open_motor(args.motor_port, aspiration_options["motor_firmware"], monitor),
+                claim=lambda: claim_hover_cycle(ROOT, output/"plan.json", output/"plan.json"))
+            print("Aspiration result:", cycle["status"], "(actual liquid volume not measured)", flush=True)
         return 0
     except Exception as exc:
         report.setdefault("status", "failed")
@@ -472,7 +530,8 @@ def main():
         return 1
     finally:
         if "execution" in report:
-            report["motion_command_sent"] = report["execution"].get("motion_command_sent", False)
+            report["motion_command_sent"] = (report["execution"].get("motion_command_sent", False)
+                                             or report.get("aspiration_cycle", {}).get("motion_command_sent", False))
         save()
         if session is not None:
             session.close()

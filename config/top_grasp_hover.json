@@ -13,13 +13,18 @@
     "registration_note": "2026-12-09 re-registration after camera moved (~1 cm, 2.1 deg). Plate-plane held-out max 1.57 mm; rim-height accuracy NOT independently checked (plate-only fits previously ~6.5 mm at 180 mm; transferred elevated alternative differs ~4 mm, saved alongside, not active). Old bundle registration superseded for this camera pose.",
     "rim_xy_correction": {
       "enabled": true,
-      "dx_mm": 6.4,
-      "dy_mm": -0.9,
+      "model": "affine",
+      "fit": "outputs/rim_target_points/affine_fit_20261209T093933258354Z.json",
+      "fit_sha256": "b21da28616b55edabca49349a5ce657dc442944e0e7a415d202fe5658acccc19",
       "registration_sha256": "4f9d668284988db32d1b95d688c3c0499078aaf0451e8b077b6dbd4edd043c8f",
       "valid_rim_height_mm": 181.61,
       "max_rim_height_deviation_mm": 5.0,
-      "evidence": "outputs/top_grasp_rackmove_check/notes.json: operator-centred tip vs overhead opening, green heading -90 (+6.8,-0.8), red heading -105 (+5.9,-1.0); green heading +105 eyeball ~+7 X confirms not tip-lateral error",
-      "note": "Added 2026-12-09. Empirical base-frame shift added to the overhead ray/plane rim point. Only valid for this overhead registration (sha checked) and rim height; remove/re-measure after any camera move or re-registration. Not yet validated on an unmeasured tube."
+      "extrapolation_margin_mm": 40.0,
+      "note": "2026-12-09: affine rim-height correction from operator-centred tip points (7 used, red_rackB excluded; LOO max 4.2 mm, median ~1.4). Y scale ~1.086 (plate-only registration extrapolated to rim height). Refuses openings >40 mm outside fitted area. Supersedes constant (+6.4,-0.9) mm. Remove/re-fit after any camera move or re-registration. Not yet validated on an unfitted placement.",
+      "superseded_constant_mm": [
+        6.4,
+        -0.9
+      ]
     }
   },
   "side": {
@@ -94,7 +99,11 @@
     "max_undershoot_m": 0.001,
     "max_descent_xy_correction_m": 0.003,
     "hover_xy_tolerance_m": 0.0015,
-    "hover_z_tolerance_m": 0.0015
+    "hover_z_tolerance_m": 0.0015,
+    "settle_position_range_mm": 1.0,
+    "settle_angle_range_deg": 0.3,
+    "settle_note": "2026-12-09: heavy (0.68 kg) end effector vibrates while stationary (0.3-0.77 mm X, 0.16 deg theta_x per 0.8 s window at the rack-C pre-hover); default 0.15 mm/0.10 deg never settles. Max range within a 0.8 s window; mean drift slope check unchanged. Hover tolerance stays 1.5 mm. Operator then requested the stillness check be removed: settle waits >=1 s and returns the median pose over 0.8 s; per-sample guards (faults, corridor, undershoot, tilt) and final hover tolerance still apply.",
+    "settle_require_stillness": false
   },
   "tip_calibration_gates": {
     "min_observations": 4,

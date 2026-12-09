@@ -14,6 +14,7 @@ taken with the rack where it is now and the ring fully visible.
 
   record   append one centred point to DATASET/points.json
   summary  constant and affine fits with leave-one-out errors (read-only)
+  fit      write an affine fit file (for config overhead.rim_xy_correction)
 
 Example (after scripts/plan_top_grasp_hover.py ... --output-dir outputs/X):
   KINOVA_PASSWORD=... python scripts/record_rim_target_point.py record --live \\
@@ -157,6 +158,12 @@ def main():
     record.add_argument("--ip", default="192.168.1.10")
     record.add_argument("--username", default="admin")
     sub.add_parser("summary")
+    fit = sub.add_parser("fit")
+    fit.add_argument("--exclude-tube", nargs="*", default=[], help="point labels to leave out")
+    fit.add_argument("--exclude-reason", default="")
+    fit.add_argument("--min-points", type=int, default=6)
+    fit.add_argument("--model", choices=["affine", "x_shift_y_scale"], default="affine",
+                     help="x_shift_y_scale: dx constant, dy linear in raw Y (3 parameters)")
     args = parser.parse_args()
 
     settings = read_json(args.config)
@@ -164,6 +171,50 @@ def main():
     points = load_points(dataset)
     if args.command == "summary":
         print(json.dumps(summarize(points), indent=2))
+        return
+    if args.command == "fit":
+        unknown = set(args.exclude_tube)-{p["tube"] for p in points}
+        if unknown:
+            parser.error(f"Unknown point labels: {sorted(unknown)}")
+        if args.exclude_tube and not args.exclude_reason:
+            parser.error("Give --exclude-reason")
+        used = [p for p in points if p["tube"] not in set(args.exclude_tube)]
+        registrations = {p["overhead_registration_sha256"] for p in used}
+        heights = {p["rim_height_above_plate_mm"] for p in used}
+        if len(registrations) != 1 or len(heights) != 1:
+            raise ValueError("Points mix overhead registrations or rim heights")
+        if len(used) < args.min_points:
+            raise ValueError(f"Need at least {args.min_points} points, have {len(used)}")
+        report = summarize(used)
+        raw = np.array([p["camera_raw_rim_xy_mm"] for p in used])
+        if args.model == "x_shift_y_scale":
+            offset = np.array([p["true_minus_camera_mm"] for p in used])
+
+            def fit_xy(index):
+                design = np.c_[raw[index, 1], np.ones(len(index))]
+                (slope, intercept), *_ = np.linalg.lstsq(design, offset[index, 1], rcond=None)
+                return np.array([[1., 0.], [0., 1.+slope]]), np.array([offset[index, 0].mean(), intercept])
+            A, b = fit_xy(np.arange(len(used)))
+            loo = []
+            for i in range(len(used)):
+                Ai, bi = fit_xy(np.delete(np.arange(len(used)), i))
+                loo.append(float(np.linalg.norm(Ai @ raw[i]+bi-(raw[i]+offset[i]))))
+            report.update(affine_A=A.round(5).tolist(), affine_b_mm=b.round(3).tolist(), affine_leave_one_out_mm=loo,
+                          affine_residual_mm=[float(np.linalg.norm(A @ r+b-(r+o))) for r, o in zip(raw, offset)])
+        result = dict(schema_version=1, scope="overhead_rim_affine_xy_correction", model="true_xy_mm = A @ raw_xy_mm + b_mm",
+                      fit_model=args.model,
+                      created_utc=datetime.now(timezone.utc).isoformat(), A=report["affine_A"], b_mm=report["affine_b_mm"],
+                      fitted_bbox_mm=[raw.min(0).tolist(), raw.max(0).tolist()],
+                      overhead_registration_sha256=registrations.pop(), rim_height_above_plate_mm=heights.pop(),
+                      points_used=[p["tube"] for p in used], points_excluded=args.exclude_tube,
+                      exclude_reason=args.exclude_reason or None, dataset=str(dataset/"points.json"),
+                      dataset_sha256=hashlib.sha256((dataset/"points.json").read_bytes()).hexdigest(),
+                      residual_mm=report["affine_residual_mm"], leave_one_out_mm=report["affine_leave_one_out_mm"],
+                      constant_leave_one_out_mm=report["constant_leave_one_out_mm"])
+        output = dataset/f"affine_fit_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')}.json"
+        output.write_text(json.dumps(result, indent=2)+"\n")
+        print(json.dumps({k: result[k] for k in ("A", "b_mm", "fitted_bbox_mm", "points_used", "leave_one_out_mm")}, indent=2))
+        print("Saved", output)
         return
 
     if args.from_plan:

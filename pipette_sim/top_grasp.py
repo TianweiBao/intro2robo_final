@@ -232,7 +232,8 @@ def fuse_opening_target(*, overhead_pixel, overhead_intrinsics, T_base_from_over
                         rim_above_rack_top_m=0., max_disagreement_m=.006, xy_correction_m=None):
     """Opening rim centre in base. XY always from the calibrated overhead ray.
 
-    xy_correction_m, if given, is an empirically measured base-frame XY shift added
+    xy_correction_m, if given, is an empirically measured base-frame XY shift (or a
+    callable raw_xy_m -> shift, e.g. affine_xy_correction) added
     to the overhead ray/plane point (valid only for the rim height and overhead
     registration it was measured with; callers must check that).
 
@@ -252,7 +253,7 @@ def fuse_opening_target(*, overhead_pixel, overhead_intrinsics, T_base_from_over
             report.update(z_source="side_camera_rack_frame", side_used_for_z=True)
     rim = np.asarray(pixel_to_base_plane(overhead_pixel, overhead_intrinsics, T_base_from_overhead, rim_z), float)
     if xy_correction_m is not None:
-        correction = np.asarray(xy_correction_m, float)
+        correction = np.asarray(xy_correction_m(rim[:2]) if callable(xy_correction_m) else xy_correction_m, float)
         if correction.shape != (2,) or not np.all(np.isfinite(correction)) or np.linalg.norm(correction) > .02:
             raise ValueError("Overhead XY correction must be two finite values within 20 mm")
         report.update(overhead_ray_rim_base_m=rim.tolist(), xy_correction_mm=(correction*1000).tolist(),
@@ -270,6 +271,26 @@ def fuse_opening_target(*, overhead_pixel, overhead_intrinsics, T_base_from_over
             raise ValueError(f"Overhead opening is {distances[index]*1000:.1f} mm from the nearest side-camera rack "
                              f"opening (limit {max_disagreement_m*1000:.1f} mm); re-check selection/registrations")
     return report
+
+
+def affine_xy_correction(A, b_mm, bbox_mm, margin_mm):
+    """Rim-height overhead correction: true_xy = A @ raw_xy + b (mm, base frame).
+
+    Returns raw_xy_m -> correction_m (true - raw). Refuses raw points more than
+    margin_mm outside the bounding box of the fitted points (no extrapolation).
+    """
+    A, b = np.asarray(A, float), np.asarray(b_mm, float)
+    low, high = np.asarray(bbox_mm[0], float)-margin_mm, np.asarray(bbox_mm[1], float)+margin_mm
+    if A.shape != (2, 2) or b.shape != (2,) or not (np.all(np.isfinite(A)) and np.all(np.isfinite(b))):
+        raise ValueError("Affine correction needs a finite 2x2 A and 2-vector b")
+
+    def correction(raw_xy_m):
+        raw = np.asarray(raw_xy_m, float)[:2]*1000
+        if np.any(raw < low) or np.any(raw > high):
+            raise ValueError(f"Opening at {np.round(raw, 1).tolist()} mm is outside the affine correction's fitted "
+                             f"area {np.round(low, 1).tolist()}..{np.round(high, 1).tolist()} mm; collect a centred point there")
+        return (A @ raw+b-raw)/1000
+    return correction
 
 
 def select_color_pixel(observations, color, *, min_area_px=150., ambiguity_ratio=.6):
