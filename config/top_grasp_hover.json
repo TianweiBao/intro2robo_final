@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "scope": "top_grasp_vertical_pipette_hover",
+  "description": "Gripper grasps the pipette from above; pipette axis = Kortex tool +Z, pointing straight down (theta_x=180, theta_y=0, theta_z=yaw). First stage: hover above the selected tube opening only.",
+  "overhead": {
+    "role": "tube opening XY (ray/plane at rim Z), tube colour selection, end-effector alignment overlay",
+    "bundle": "outputs/overhead_c920_hover_trial_2026-12-08",
+    "intrinsics": "outputs/overhead_c920_hover_trial_2026-12-08/intrinsics.json",
+    "registration": "outputs/calibration_overhead-c920_20261209T072704421317Z/registration_candidate.json",
+    "source": 6,
+    "backend": "auto",
+    "max_live_frame_age_s": 300,
+    "registration_note": "2026-12-09 re-registration after camera moved (~1 cm, 2.1 deg). Plate-plane held-out max 1.57 mm; rim-height accuracy NOT independently checked (plate-only fits previously ~6.5 mm at 180 mm; transferred elevated alternative differs ~4 mm, saved alongside, not active). Old bundle registration superseded for this camera pose.",
+    "rim_xy_correction": {
+      "enabled": true,
+      "dx_mm": 6.4,
+      "dy_mm": -0.9,
+      "registration_sha256": "4f9d668284988db32d1b95d688c3c0499078aaf0451e8b077b6dbd4edd043c8f",
+      "valid_rim_height_mm": 181.61,
+      "max_rim_height_deviation_mm": 5.0,
+      "evidence": "outputs/top_grasp_rackmove_check/notes.json: operator-centred tip vs overhead opening, green heading -90 (+6.8,-0.8), red heading -105 (+5.9,-1.0); green heading +105 eyeball ~+7 X confirms not tip-lateral error",
+      "note": "Added 2026-12-09. Empirical base-frame shift added to the overhead ray/plane rim point. Only valid for this overhead registration (sha checked) and rim height; remove/re-measure after any camera move or re-registration. Not yet validated on an unmeasured tube."
+    }
+  },
+  "side": {
+    "role": "rack (and dish) frames from ArUco: rim height, rack yaw/opening layout, keep-out placement",
+    "intrinsics": "config/camera_side_innomaker_physical_94pct_03.json",
+    "extrinsics": "config/physical_calibration.json",
+    "extrinsic_key": "T_base_from_side_camera",
+    "accepted_for_targeting": false,
+    "status": "pending_recalibration: side camera base registration is being redone; until this flag is set true (with new provenance) side estimates are only compared/reported, never used for the target",
+    "max_overhead_side_disagreement_mm": 6.0,
+    "max_rack_tilt_deg": 5.0
+  },
+  "rack": {
+    "opening_frames": "config/rack_opening_frames.json",
+    "rim_above_rack_top_m": 0.01016,
+    "fallback_rim_height_above_plate_mm": 181.61,
+    "fallback_rim_source": "docs handoff: tube rim .40in above rack top; rack top 7.25in and plate top .50in above table -> rim 181.61 mm above plate"
+  },
+  "plate_top_base_z_m": 0.0,
+  "tool": {
+    "orientation": "vertical_tool_z_down",
+    "yaw_search_deg": [
+      -180,
+      180,
+      15
+    ],
+    "allowed_yaw_deg": null,
+    "expected_kortex_tool_transform": {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "z_m": 0.13,
+      "theta_x_deg": 0.0,
+      "theta_y_deg": 0.0,
+      "theta_z_deg": 90.0
+    },
+    "note": "The MuJoCo model site gripper_tool_frame equals this stock Kortex tool transform. Tip offset is calibrated relative to it (scripts/calibrate_top_grasp_tip.py)."
+  },
+  "hover": {
+    "clearance_above_rim_mm": 10,
+    "minimum_clearance_mm": 10,
+    "transit_clearance_above_rim_mm": 80,
+    "transit_fallback_step_mm": 10,
+    "note": "2026-12-09 user request: hover 10 mm above rim (was 30; minimum was 20). Joint/transit moves keep 15 mm rim keep-out; only the final vertical descent may go to 5 mm."
+  },
+  "limits": {
+    "min_joint_margin_deg": 10,
+    "min_jacobian_sigma": 0.02,
+    "min_wrist_bend_deg": 15
+  },
+  "collision": {
+    "floor_margin_m": 0.02,
+    "rack_footprint_radius_m": 0.09,
+    "unknown_rack_extra_radius_m": 0.03,
+    "rim_margin_m": 0.015,
+    "note": "Pipette tool-origin/mid/tip points and arm-link origins only. Not a full CAD collision check; operator reviews the full arm/cable sweep.",
+    "final_descent_rim_margin_m": 0.005
+  },
+  "planner": {
+    "max_full_checks": 12
+  },
+  "execution": {
+    "max_start_joint_change_deg": 1.0,
+    "max_native_model_joint_difference_deg": 3.0,
+    "joint_speed_deg_s": 10.0,
+    "joint_goal_tolerance_deg": 1.0,
+    "cartesian_speed_m_s": 0.005,
+    "descent_speed_m_s": 0.003,
+    "prehover_position_tolerance_m": 0.003,
+    "max_tilt_deg": 1.0,
+    "max_orientation_drift_deg": 1.0,
+    "max_path_deviation_m": 0.002,
+    "max_undershoot_m": 0.001,
+    "max_descent_xy_correction_m": 0.003,
+    "hover_xy_tolerance_m": 0.0015,
+    "hover_z_tolerance_m": 0.0015
+  },
+  "tip_calibration_gates": {
+    "min_observations": 4,
+    "min_yaw_spread_deg": 90.0,
+    "max_residual_rms_mm": 0.5,
+    "max_residual_mm": 1.0,
+    "max_residual_z_mm": 3.0,
+    "max_tilt_deg": 2.0,
+    "note": "rms/max = lateral XY residuals; max_residual_z_mm relaxed to 3.0 at user request 2026-12-09 (height not critical for hover)",
+    "max_lateral_offset_mm": 45.0,
+    "lateral_note": "45 mm: pipette is side-mounted beside the gripper fingers by design (user 2026-12-09); hard cap 50 mm in code"
+  },
+  "hardware_execution_validated": false,
+  "insertion_supported": false,
+  "tip_calibration_gates_hover_only": {
+    "min_observations": 4,
+    "min_yaw_spread_deg": 90.0,
+    "max_residual_rms_mm": 2.5,
+    "max_residual_mm": 4.0,
+    "max_residual_z_mm": 3.0,
+    "max_tilt_deg": 2.0,
+    "max_lateral_offset_mm": 45.0,
+    "note": "Operator-approved 2026-12-09 (option B) for HOVER ONLY: grip slips ~3.5 mm axially and touches repeat to 2-4 mm. Never use for insertion; fix grip and recalibrate with standard gates."
+  },
+  "tip_calibration_gates_hover_test": {
+    "min_observations": 4,
+    "min_yaw_spread_deg": 90.0,
+    "max_residual_rms_mm": 7.0,
+    "max_residual_mm": 10.0,
+    "max_residual_z_mm": 3.0,
+    "max_tilt_deg": 2.0,
+    "max_lateral_offset_mm": 45.0,
+    "note": "User-directed 2026-12-09 (option B) for a HOVER TEST only with the side-mounted pipette: lateral touch scatter up to ~9 mm. Expect 5-9 mm tip XY error. Never for insertion."
+  }
+}
