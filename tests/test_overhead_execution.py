@@ -62,6 +62,16 @@ class ExecutionTests(unittest.TestCase):
             self.assertAlmostEqual(target['z_m'],.370)
             self.assertAlmostEqual(target['theta_x_deg'],90)
         self.assertFalse(result['insertion_commanded'])
+    def test_higher_hover_preserves_height_and_locks_taught_flat_angles(self):
+        self.robot.measured.update(z_m=.470,theta_x_deg=90.2)
+        self.robot.commanded.update(z_m=.470,theta_x_deg=90.2)
+        result=self.run_trial(True)
+        self.assertAlmostEqual(result['plan']['tip_clearance_above_rim_mm'],120)
+        self.assertTrue(result['taught_level_gripper_confirmed_for_trial'])
+        for target in self.robot.moves:
+            self.assertAlmostEqual(target['z_m'],.470)
+            self.assertEqual(target['theta_x_deg'],90)
+            self.assertEqual(target['theta_y_deg'],0)
     def test_robot_drift_while_confirming_blocks_first_move(self):
         def confirm(_):
             self.robot.measured['x_m']+=.002
@@ -105,6 +115,16 @@ class ExecutionTests(unittest.TestCase):
             self.run_trial(True)
         self.assertEqual(len(self.robot.moves),1)
         self.assertEqual(self.robot.stops,1)
+    def test_stable_point_seven_five_mm_z_drop_already_fits_overhead_tolerance(self):
+        original=self.robot.move
+        def sagged(target,monitor,speed):
+            original(target,monitor,speed)
+            self.robot.measured['z_m']=.370-.00075
+        self.robot.move=sagged
+        result=self.run_trial(True)
+        self.assertEqual(result['status'],'hover_complete_inspect_tip')
+        self.assertEqual(self.robot.stops,0)
+        for target in self.robot.moves:self.assertAlmostEqual(target['z_m'],.370)
 
 
 class VisionGuardTests(unittest.TestCase):

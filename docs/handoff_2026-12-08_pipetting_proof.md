@@ -10,9 +10,11 @@ proof: locate movable rack, select color, align tip, insert20mm, aspirate and
 withdraw. Dish dispensing is outside scope. No autonomous hardware insertion
 has succeeded, and no robot motion was sent during this session.
 
-**Pipette mount changed and is NOT installed yet**, per latest user report.
-Secure the final assembly before teaching; old fixed-orientation rim/TCP teach
-is invalid for it. User was instructed to connect via Kortex Web App (last known
+**Pipette mount changed; completed installation/new teach are not confirmed in
+this checkout.** Last explicit mounting report was not installed; user now
+reports a0.75mm Z-related stop from another controller/computer, but no report
+or current command was supplied. Secure/confirm final assembly before teaching;
+old fixed-orientation rim/TCP teach is invalid for it. User was instructed to connect via Kortex Web App (last known
 192.168.1.10), use slow manual positioning in clear space, and initially leave
 the downward tip beside the rack ~50mm above rims. Installation, connection and
 new teach are pending; do not mark proposed mounts installed.
@@ -42,7 +44,7 @@ Complete manual trial instructions: [overhead hover trial](overhead_c920_hover_t
 `overhead_hover_trial.py status` verifies bundle; teach records NEW mount-specific
 fixed-angle tip/tool relation from physically known reference + actual Web App
 pose; plan checks fresh opening preview hashes, unchanged mount/orientation,
-20..50mm current tip clearance and <=30mm local XY travel. It emits manual
+at least20mm current tip clearance and <=30mm local XY travel. It emits manual
 Cartesian XY steps<=5mm with Z/orientation unchanged. The manual planner itself has no SDK/robot/motion calls. The separate optional
 local XY executor is now available; neither path supports descent/insertion.
 `preview_overhead_hover.py` now defaults to the stable bundle. Mount installation,
@@ -51,6 +53,33 @@ steps pending; do not mark any as completed. Local automatic XY hover execution 
 physical execution is unvalidated. Three offline planner tests verify offset conversion and rejection
 of stale mount/orientation, low clearance and far targets.
 
+## Latest requested height/orientation tuning
+
+User reports "z height limit", clarified as "0.75 mm Z drop", and requested
+broad reductions. No execution reports are local. Repository search finds
+0.75mm endpoint limits in LEGACY `move_to_physical_work.py` and
+`dry_insert_kinova.py`, not the new overhead executor (2mm drift/1mm settled Z).
+Likely runner/version mismatch, not established until exact command/log arrives.
+Do not loosen or repurpose the old wrist/side controllers for the remounted tool.
+New runner prints script identity and active limits and records them in reports.
+A synthetic stable0.75mm Z-drop test completes successfully with existing
+2mm drift/1mm settled-Z limits; no physical tolerance validation is claimed. Removed the
+artificial50mm UPPER start-clearance ceiling from preview/manual planner/executor;
+for XY-only movement the existing higher Z is preserved. Minimum20mm clearance,
+2mm dynamic Z-drift stop,0.5degree level-reference guard, native limits and local
+XY/speed bounds remain unchanged. This does not bypass native robot workspace
+faults, and is not a blanket safety reduction.
+
+Every commanded target now uses the fresh taught gripper Euler orientation,
+not the potentially drifted current angles. Teaching must be done with gripper
+physically level to table; --confirm-gripper-flat records that assertion, and
+runtime typed HOVER confirms that reference. No arbitrary automatic leveling or
+assumed zero Euler pose. Re-teach if physical orientation changes. Teach pose is
+copied by value so later pose updates cannot mutate the orientation reference.
+New tests exercise120mm clearance with Z held unchanged and exact taught-angle
+commands. Stop report records observed Z/angle errors; initial measured/commanded
+poses survive early failures. Live hardware tuning/validation remains pending.
+
 ## NEW requested overhead execution code
 
 `scripts/execute_overhead_hover.py` now connects through Kortex, using the new
@@ -58,7 +87,7 @@ bundle-matched live opening preview and a NEW mount-specific fixed-angle tip
 teach. Default is read-only camera/telemetry/native-IK preflight. --execute plus
 --confirm-route-clear and typed HOVER enables short finite XY actions<=5mm at
 2mm/s, holding current Z/orientation. User manually establishes start within30mm
-XY and20..50mm above rim; no arbitrary start route, descent, insertion or motor
+XY andat least20mm above rim; no arbitrary start route, descent, insertion or motor
 commands. Old wrist teach is rejected. Actual installation/teach remains pending.
 
 Input guard verifies bundle/preview hashes, recalculated pixel target, live
@@ -209,8 +238,8 @@ also occurred. Long-term reliability is NOT established. YUY2 readback vs MJPG
 request remains an unverified transport-mode warning. No device reset or process
 kill was performed. Evidence: `outputs/camera_reopen_check_2026-12-08/report.json`.
 
-OFFLINE:62 targeted tests pass (29 camera,11 workflow,5 elevated fixture,
-2 hover-preview,2 repository-artifact path,3 manual-hover trial,10 overhead-execution tests). Corrected-grid saved-image
+OFFLINE:65 targeted tests pass (29 camera,11 workflow,5 elevated fixture,
+3 hover-preview,2 repository-artifact path,3 manual-hover trial,12 overhead-execution tests). Corrected-grid saved-image
 wizard replay and new capture/hover --plan pass. No physical hover was executed.
 Recorded repository paths are resolved in current checkout without rewriting
 original metadata or hashes, supporting transfer to another computer.
@@ -228,7 +257,7 @@ Branch checkpoint: `origin/Alec_RGBTest`. Full overhead session/bundle and
 manual-hover workflow checkpoint `0f48a5f` was pushed successfully, including
 all48 latest calibration images and fit reports. User explicitly authorized
 calibration images/hardware evidence to this repository. The subsequent local XY
-executor is implemented and62 targeted tests pass;
+executor is implemented and65 targeted tests pass;
 48/48 staged image hashes and all bundle hashes matched before commit.
 Installation, teach and physical movement remain pending, not validated.
 

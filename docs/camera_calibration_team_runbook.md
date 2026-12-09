@@ -232,6 +232,15 @@ activate a candidate or fit an offset. Next improve the independent mechanical
 reference using locating stops and known spacers; manual reference uncertainty
 and camera errors are not yet separated.
 
+## Hover height and flat-gripper update
+
+The artificial50mm upper hover ceiling is removed. Existing higher Z is held;
+minimum20mm and dynamic Z-drift protection remain. All targets use the fresh
+physically level gripper orientation from teach. Re-teach with a level gripper
+and record --confirm-gripper-flat; zero Euler angles are not assumed level.
+User's reported "z height limit" still needs its exact clearance/error line if
+it persists; native workspace/joint faults are not bypassed. Hardware unvalidated.
+
 ## Automatic supervised local XY hover execution (new)
 
 Implemented `scripts/execute_overhead_hover.py`; see section5 of
@@ -239,7 +248,7 @@ Implemented `scripts/execute_overhead_hover.py`; see section5 of
 feedback, new overhead calibration/preview, a fresh mount-specific tip teach,
 native IK and live camera monitoring. Default is preflight/no movement;
 --execute --confirm-route-clear and typed HOVER enable bounded local XY only.
-Start manually20..50mm above rim and within30mm XY. No descent or insertion.
+Start manuallyat least20mm above rim and within30mm XY. No descent or insertion.
 Missing SDK on this PC prevents physical testing; validation is offline only.
 Do not reuse the old wrist proof route or teach after remounting.
 

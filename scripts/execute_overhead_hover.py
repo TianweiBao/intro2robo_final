@@ -2,7 +2,7 @@
 
 Default: live telemetry/vision/IK preflight, no movement. --execute plus typed
 HOVER sends finite Cartesian actions <=5 mm at 2 mm/s, holding current Z and
-orientation. Start manually within 30 mm XY and 20..50 mm above the rim. No
+orientation taught with gripper level. Start within 30 mm XY and at least 20 mm above the rim. No
 homing, mode changes, fault clearing, descent, insertion, motor or gripper calls.
 """
 import argparse
@@ -21,7 +21,7 @@ import cv2
 import numpy as np
 from pipette_sim.artifact_paths import repo_artifact_path
 from pipette_sim.hardware_work import POSE_KEYS
-from pipette_sim.overhead_execution import run_hover
+from pipette_sim.overhead_execution import run_hover,active_limits
 from pipette_sim.physical_camera import validate_session_match,write_json
 from pipette_sim.realsense_camera import open_calibration_camera
 from scripts.check_finite_z_move import read_pair,execute_action_once
@@ -201,6 +201,8 @@ def main():
     if args.execute and not args.confirm_route_clear:
         parser.error('--execute requires --confirm-route-clear for the complete tool/cable sweep')
     settings=read(args.config)
+    print('Controller:',Path(__file__).name,flush=True)
+    print('Active limits:',json.dumps(active_limits()),flush=True)
     if (settings['max_local_xy_mm']>30 or settings['max_step_mm']>5
             or settings['max_orientation_difference_deg']>.5):
         parser.error('Trial config exceeds fixed execution limits')

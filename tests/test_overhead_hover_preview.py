@@ -23,9 +23,13 @@ class OverheadHoverPreviewTests(unittest.TestCase):
             self.assertFalse(report[flag])
 
     def test_rejects_insertion_and_low_clearance(self):
-        for height,clearance in [(181.61,-20),(181.61,0),(181.61,10),(181.61,51),(-1,20),(float('nan'),20)]:
+        for height,clearance in [(181.61,-20),(181.61,0),(181.61,10),(-1,20),(float('nan'),20)]:
             with self.subTest(height=height,clearance=clearance),self.assertRaises(ValueError):
                 hover_preview([640,360],self.calibration,self.registration,height,clearance)
+    def test_higher_clearance_is_preview_only(self):
+        report=hover_preview([640,360],self.calibration,self.registration,181.61,100)
+        self.assertAlmostEqual(report['estimated_tip_hover_base_mm'][2],281.61)
+        self.assertFalse(report['ready_for_execution'])
 
 
 if __name__=='__main__':

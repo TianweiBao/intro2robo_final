@@ -15,5 +15,7 @@
   "insertion_supported": false,
   "automatic_motion_scope": "supervised_local_XY_hover_only",
   "hardware_execution_validated": false,
-  "execution_script": "scripts/execute_overhead_hover.py"
+  "execution_script": "scripts/execute_overhead_hover.py",
+  "hover_height_policy": "preserve_current_Z; minimum20mm above rim; no artificial upper ceiling",
+  "orientation_policy": "hold fresh taught physically level gripper pose; no arbitrary automatic leveling"
 }

@@ -26,8 +26,8 @@ REGISTRATION=ROOT/'outputs/overhead_c920_hover_trial_2026-12-08/registration.jso
 
 def hover_preview(pixel,calibration,registration,rim_height_mm,clearance_mm):
     if (not np.isfinite([rim_height_mm,clearance_mm]).all() or rim_height_mm<=0
-            or not 20<=clearance_mm<=50):
-        raise ValueError('Require a positive measured rim height and preview clearance of 20..50 mm')
+            or clearance_mm<20):
+        raise ValueError('Require a positive measured rim height and preview clearance of at least 20 mm')
     if (calibration.get('camera')!='overhead' or not calibration.get('review',{}).get('passes_pixel_review')
             or registration.get('camera')!='overhead'):
         raise ValueError('Require reviewed overhead intrinsics and matching camera registration')
