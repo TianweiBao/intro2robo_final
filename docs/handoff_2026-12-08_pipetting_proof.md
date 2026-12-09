@@ -170,7 +170,13 @@ python -m unittest discover -s tests -p test_overhead_hover_preview.py -q
 python -m unittest discover -s tests -p test_artifact_paths.py -q
 ```
 
-Branch checkpoint: `Alec_RGBTest`. Selected saved calibration inputs, JSON
+Branch checkpoint: `Alec_RGBTest`; local implementation checkpoint `a8c3525`.
+Push is NOT complete: automatic approval review rejected `git push origin
+Alec_RGBTest` because the remote/payload needs explicit authorization for
+calibration images and hardware evidence. Destination is
+`https://github.com/TianweiBao/intro2robo_final.git`, branch `Alec_RGBTest`.
+Await explicit user approval of that payload/destination; do not retry via a
+workaround. Code/tests and staged-byte hash validation passed before commit. Selected saved calibration inputs, JSON
 reports, board measurements and key PNG evidence are explicitly tracked via
 [artifact manifest](checkpoint_2026-12-08_overhead_artifacts.txt), despite general
 outputs ignore. Raw intrinsic training/check images, older check PNGs, and
