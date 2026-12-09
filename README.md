@@ -74,5 +74,6 @@ models/
 pour_sim/                     MuJoCo wrapper, Gemini 305 RGB-D simulator, analytical pouring, PiperX IK, DR & Gymnasium env
 rl/                           Teacher PPO, 5-ch RGB-D Stride-4 FPN + Spatial Softmax + GRU policy, DAgger & Asymmetric PPO
 scripts/                      Scene build/check, STL exporters, 3-stage training & 3-panel evaluation/video scripts
+deploy/                       ROS 2 deployment on the real PiPER-X + Gemini 305 (see deploy/README.md)
 outputs/                      Trained checkpoints (pour_rl_piperx_wrist/), eval reports & 3-panel demo videos
 ```
