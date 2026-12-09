@@ -20,6 +20,7 @@ import cv2
 import numpy as np
 from pipette_sim.physical_camera import load_profile, validate_session_match, write_json
 from pipette_sim.realsense_camera import open_calibration_camera
+from pipette_sim.calibration_display import instruction_view
 from scripts.calibrate_plate_grid_extrinsic import solve_plate_pose
 
 
@@ -69,6 +70,17 @@ def register(clicks, calibration, plate_frame, selection, role):
                                  "Overhead HSV review; wrist color thresholds are not automatically transferable"]}
 
 
+def combined_review(result, calibration, diagnostic_only=False):
+    result = dict(result)
+    pixel_pass = bool(calibration.get('review', {}).get('passes_pixel_review'))
+    result.update(intrinsic_pixel_review_passed=pixel_pass, diagnostic_only=diagnostic_only,
+                  passed_combined_review=bool(result['passed_plate_plane_review'] and pixel_pass and not diagnostic_only),
+                  robot_motion_authorized=False)
+    if diagnostic_only:
+        result['scope'] = 'diagnostic_stationary_camera_plate_registration'
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--setup", choices=SETUPS, required=True)
@@ -78,7 +90,9 @@ def main():
     parser.add_argument("--plan", action="store_true")
     parser.add_argument("--capture-dir", type=Path, help="fit an existing compatible capture instead of opening a camera")
     parser.add_argument("--intrinsics", type=Path, help="reuse only an exactly matching optical profile; skips intrinsic capture/fit")
+    parser.add_argument("--diagnostic-only", action="store_true", help="stationary --intrinsics only: collect plate diagnostics even if pixel review failed; never passes combined review")
     parser.add_argument("--plate-image", type=Path, help="use a saved full-resolution plate image")
+    parser.add_argument("--select-plate-roi", action="store_true", help="select and magnify the plate before annotating hole centers")
     parser.add_argument("--clicks", type=Path, help="use existing clicks for the exact supplied plate image")
     parser.add_argument("--measured-square-mm", type=float, default=28.2)
     parser.add_argument("--with-hand-eye", action="store_true", help="wrist only: append read-only robot-paired capture and offline evaluation")
@@ -87,6 +101,8 @@ def main():
     profile_path, backend, default_source, stationary = SETUPS[args.setup]
     if args.with_hand_eye and stationary:
         parser.error("A stationary overhead/side camera does not require wrist hand-eye capture")
+    if args.diagnostic_only and (not stationary or not args.intrinsics):
+        parser.error('--diagnostic-only requires a stationary setup and an explicit --intrinsics report')
     if args.intrinsics and args.capture_dir:
         parser.error("Choose existing intrinsics or a capture dataset, not both")
     if args.clicks and not args.plate_image:
@@ -115,7 +131,10 @@ def main():
             "session": str(session), "commands": commands,
             "next_interactive_stages": (["S: capture clear full plate", "Click numbered hole centers; K skips hidden holes, S saves", "Automatic held-out plate fit"] if stationary else
                                          ["Optional read-only hand-eye capture with --with-hand-eye"]),
+            "diagnostic_only": args.diagnostic_only,
             "robot_motion_authorized": False, "active_configuration_modified": False}
+    if stationary and args.select_plate_roi:
+        plan['next_interactive_stages'].insert(1, 'Drag a rectangle around the plate, then Enter to magnify')
     if args.plan:
         print(json.dumps(plan, indent=2))
         return 0
@@ -129,8 +148,10 @@ def main():
     for control in ('focus', 'zoom'):
         if calibration['device_profile'].get('controls', {}).get(control) != profile.get('controls', {}).get(control):
             raise ValueError(f"Reused intrinsics have different {control}; refit with the final optics")
-    if not calibration.get("review", {}).get("passes_pixel_review"):
+    if not calibration.get("review", {}).get("passes_pixel_review") and not args.diagnostic_only:
         raise ValueError("Intrinsic pixel review failed; stationary registration was not attempted")
+    if args.diagnostic_only:
+        print('DIAGNOSTIC ONLY: intrinsic review is not overridden; combined calibration cannot pass in this mode.', flush=True)
     if not stationary:
         if args.with_hand_eye:
             kinova = args.kinova_python
@@ -151,10 +172,17 @@ def main():
         try:
             validate_session_match(calibration, profile, camera.metadata())
             cv2.namedWindow(window, cv2.WINDOW_NORMAL | cv2.WINDOW_KEEPRATIO)
-            cv2.resizeWindow(window, 1100, 650)
+            cv2.resizeWindow(window, 1100, 820)
             while True:
                 frame, _ = camera.read()
-                cv2.imshow(window, frame)
+                cv2.imshow(window, instruction_view(frame,
+                    'DIAGNOSTIC ONLY - CAPTURE THE METAL PLATE' if args.diagnostic_only else 'STEP 3 - CAPTURE THE METAL MOUNTING PLATE', [
+                    'Remove the calibration board. Move the laptop/cables clear of numbered holes.',
+                    'Keep the camera, tripod and robot base fixed; let everything settle.',
+                    'Press S once to capture the full plate image. Q cancels this step.',
+                    ('NEXT: drag around the plate, Enter to enlarge; then click numbered hole centers.'
+                     if args.select_plate_roi else 'NEXT: click each numbered metal-hole center when prompted.')
+                ], status='NOT APPROVED: diagnostic inputs only; no active calibration changes.' if args.diagnostic_only else ''))
                 key = cv2.waitKey(1) & 0xff
                 if key in (ord("q"), ord("Q"), 27): raise ValueError("Registration cancelled; intrinsic captures remain saved")
                 if key in (ord("s"), ord("S")):
@@ -164,8 +192,11 @@ def main():
             camera.close(); cv2.destroyAllWindows()
     clicks_path = args.clicks or session/"plate_clicks.json"
     if not args.clicks:
-        subprocess.run([sys.executable, str(ROOT/"scripts/annotate_plate_grid.py"), str(image_path),
-            "--points", str(ROOT/"config/plate_grid_points_01.json"), "--output", str(clicks_path)], cwd=ROOT, check=True)
+        annotation_command = [sys.executable, str(ROOT/"scripts/annotate_plate_grid.py"), str(image_path),
+            "--points", str(ROOT/"config/plate_grid_points_01.json"), "--output", str(clicks_path)]
+        if args.select_plate_roi:
+            annotation_command.append("--select-roi")
+        subprocess.run(annotation_command, cwd=ROOT, check=True)
     clicks = json.loads(clicks_path.read_text(encoding="utf-8"))
     if clicks["image_sha256"] != hashlib.sha256(image_path.read_bytes()).hexdigest():
         raise ValueError("Clicks do not belong to the supplied full-resolution image")
@@ -175,11 +206,14 @@ def main():
     result = register(clicks, calibration,
         json.loads((ROOT/"config/physical_plate_frame.json").read_text(encoding="utf-8")),
         json.loads((ROOT/"config/plate_grid_extrinsic_selection_01.json").read_text(encoding="utf-8")), profile["camera"])
+    result = combined_review(result, calibration, args.diagnostic_only)
     write_json(session/"registration_candidate.json", result)
     print(f"Plate-plane review: {'PASS' if result['passed_plate_plane_review'] else 'FAIL'}; "
           f"held-out max {result['heldout_plate_plane_max_mm']:.3f} mm")
     print(f"Saved {session}. Working-height/TCP checks remain; active hardware calibration was not changed.")
-    return 0 if result["passed_plate_plane_review"] else 2
+    if args.diagnostic_only:
+        print('Diagnostic session complete. Intrinsic review and metric validation remain unresolved; candidate is not approved.')
+    return 0 if result["passed_combined_review"] else 2
 
 
 if __name__ == "__main__":

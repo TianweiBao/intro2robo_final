@@ -217,6 +217,12 @@ class CalibrationTests(unittest.TestCase):
         failed['review']['passes_pixel_review'] = False
         with self.assertRaisesRegex(ValueError,'pixel review'):
             observe_physical_frame(image,failed,{},load_vision_config())
+        diagnostic_image = np.zeros((failed['image_size_px'][1], failed['image_size_px'][0], 3), np.uint8)
+        diagnostic, _ = observe_physical_frame(
+            diagnostic_image, failed, load_object_frames(), load_vision_config(), diagnostic_only=True)
+        self.assertTrue(diagnostic['diagnostic_only'])
+        self.assertFalse(diagnostic['intrinsic_pixel_review_passed'])
+        self.assertFalse(diagnostic['robot_motion_authorized'])
 
     def test_modules_and_perception_interface_have_no_robot_or_truth_input(self):
         import pipette_sim.physical_perception as module
@@ -334,7 +340,7 @@ class CameraAdapterTests(unittest.TestCase):
                   patch('scripts.capture_camera_calibration.cv2.waitKey', return_value=ord('q')),
                   patch('scripts.capture_camera_calibration.cv2.destroyAllWindows')):
                 self.assertEqual(capture_main(), 0)
-            resize.assert_called_once_with('Physical camera calibration capture', 1280, 720)
+            resize.assert_called_once_with('Physical camera calibration capture', 1100, 900)
             self.assertTrue((output/'manifest.json').is_file())
 
     def test_focus_assist_loads_board_and_exits_without_dataset(self):

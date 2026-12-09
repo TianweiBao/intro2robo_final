@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "units": "meters",
+  "scope": "physical_hardware_calibration",
+  "note": "Separate coarse side-camera candidate after camera-only movement. Passes original frozen 5 mm / 3 px plate protocol; fails stricter 2 mm workflow target. Plate-plane check only; not insertion qualification. Default active config is unchanged and its old side-camera mount is stale. Old preview/rim-teach provenance must not be relabeled or recomputed from old pixels with this new camera pose.",
+  "transforms": {
+    "T_base_from_side_camera": {
+      "to_frame": "base",
+      "from_frame": "side_camera",
+      "matrix": [
+        [
+          -0.6206228103513453,
+          0.46872665753449777,
+          -0.6285878202670938,
+          0.7480655335852349
+        ],
+        [
+          0.7813285124578134,
+          0.4371362061383098,
+          -0.44546345855015523,
+          0.18869815126546272
+        ],
+        [
+          0.06597789699633555,
+          -0.7675983701126148,
+          -0.6375262028406347,
+          0.3336588720714346
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "status": "calibrated",
+      "plate_base_rotation_uncertainty_bound_deg": 1,
+      "heldout_plane_rms_m": 0.002154911126570943,
+      "heldout_plane_max_m": 0.0030342761203858495,
+      "heldout_reprojection_rms_px": 1.6467644370404664,
+      "heldout_reprojection_max_px": 2.4761724884698273,
+      "provenance": "outputs/side_plate_grid_extrinsic_20261209_01/result.json; outputs/calibration_side-innomaker_20261209T060509083125Z/plate_clicks.json; same InnoMaker and optics, camera moved only; inherited numbered plate/base alignment",
+      "quality": "coarse_plate_registration_only",
+      "acceptance_thresholds": {
+        "validation_plane_position_error_m": 0.005,
+        "validation_reprojection_error_px": 3.0
+      },
+      "passes_2mm_plate_target": false,
+      "working_height_accuracy_validated": false
+    },
+    "T_flange_from_tcp": {
+      "to_frame": "flange",
+      "from_frame": "tcp",
+      "matrix": null,
+      "status": "uncalibrated",
+      "provenance": "TODO: actual pipette tip/tool mounting and TCP calibration"
+    },
+    "T_flange_from_wrist_camera": {
+      "to_frame": "flange",
+      "from_frame": "wrist_camera",
+      "matrix": null,
+      "status": "uncalibrated",
+      "provenance": "TODO: physical wrist optical-frame hand-eye/mount calibration"
+    }
+  },
+  "robot_motion_authorized": false
+}

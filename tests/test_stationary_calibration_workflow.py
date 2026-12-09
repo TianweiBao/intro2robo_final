@@ -55,6 +55,18 @@ class StationaryCalibrationTests(unittest.TestCase):
                                    self.calibration, self.plate, self.selection, "overhead")
         self.assertFalse(result['passed_plate_plane_review'])
 
+    def test_diagnostic_plate_pass_never_overrides_failed_intrinsic_review(self):
+        result = dict(passed_plate_plane_review=True, scope='candidate', robot_motion_authorized=False)
+        failed = dict(review=dict(passes_pixel_review=False))
+        reviewed = workflow.combined_review(result, failed, diagnostic_only=True)
+        self.assertTrue(reviewed['passed_plate_plane_review'])
+        self.assertFalse(reviewed['intrinsic_pixel_review_passed'])
+        self.assertFalse(reviewed['passed_combined_review'])
+        self.assertFalse(reviewed['robot_motion_authorized'])
+        good = dict(review=dict(passes_pixel_review=True))
+        self.assertFalse(workflow.combined_review(result, good, diagnostic_only=True)['passed_combined_review'])
+        self.assertTrue(workflow.combined_review(result, good)['passed_combined_review'])
+
     def test_skipping_hidden_points_keeps_frozen_splits_and_requires_coverage(self):
         points = [p for p in self.points if p['label'] != 17]
         result = workflow.register(dict(points=points, image_size_px=[1280,720]),

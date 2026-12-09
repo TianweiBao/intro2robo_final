@@ -15,17 +15,19 @@ from .hsv_calibration import validate_hsv_profile
 
 
 def observe_physical_frame(bgr, calibration, geometry, vision, *, target='labware', board=None,
-                           board_definition=None, timestamp_s=None):
+                           board_definition=None, timestamp_s=None, diagnostic_only=False):
     """Only pixels, intrinsics and fixed local geometry. No measurements/robot state."""
     validate_session_match(calibration, calibration['device_profile'])
     bound_hsv = validate_hsv_profile(vision, calibration['device_profile'])
-    if not calibration.get('review', {}).get('passes_pixel_review'):
+    pixel_review_passed = bool(calibration.get('review', {}).get('passes_pixel_review'))
+    if not pixel_review_passed and not diagnostic_only:
         raise ValueError('Calibration has not passed held-out pixel review')
     if list(bgr.shape[1::-1]) != calibration['image_size_px']:
         raise ValueError('Image resolution differs from calibration; no resize is applied')
     colors = vision.observe(bgr, camera=calibration['camera'], timestamp_s=timestamp_s)
     result = dict(schema_version=1, scope='physical_camera_frame_preview',
         camera=calibration['camera'], robot_motion_authorized=False, base_positions_available=False,
+        diagnostic_only=bool(diagnostic_only), intrinsic_pixel_review_passed=pixel_review_passed,
         colors=[asdict(o) for o in colors], observed_colors=sorted({o.color for o in colors}),
         hsv_config_id=vision.identifier, metric_accuracy_validated=False,
         hsv_camera_binding_present=bound_hsv, hsv_target_type=vision.target_type,
@@ -61,7 +63,11 @@ def observe_physical_frame(bgr, calibration, geometry, vision, *, target='labwar
         annotated = cv2.cvtColor(annotate_frames(cv2.cvtColor(annotated, cv2.COLOR_BGR2RGB), prediction, calibration), cv2.COLOR_RGB2BGR)
     else:
         raise ValueError('Target must be labware or board')
-    labels = ['CAMERA FRAME ONLY | NO ROBOT MOTION | metric accuracy requires independent validation']
+    labels = [
+        ('DIAGNOSTIC ONLY | FAILED INTRINSIC REVIEW | NO ROBOT MOTION'
+         if diagnostic_only and not pixel_review_passed else
+         'CAMERA FRAME ONLY | NO ROBOT MOTION | metric accuracy requires independent validation')
+    ]
     for name, obj in result['objects'].items():
         labels.append(f'{name}: {obj["reason"]}' + (f' | range {obj["range_m"]:.4f} m | Z {obj["forward_depth_m"]:.4f} m' if obj['valid'] else ' | no pose'))
     panel = np.full((len(labels)*24+12, bgr.shape[1], 3), 25, np.uint8)

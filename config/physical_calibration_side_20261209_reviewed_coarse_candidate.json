@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "units": "meters",
+  "scope": "physical_hardware_calibration_candidate",
+  "status": "reviewed_coarse_candidate_not_active",
+  "note": "Reviewed side-camera continuation candidate after camera-only movement. Held-out plate-plane validation passes the 2 mm target. Intrinsic held-out RMS remains 0.6645 px and fails the unchanged 0.5 px criterion. Working-height Z observations are nominal coarse evidence; independent working-height X/Y and measured camera/base stability were deferred by the operator and are not validated. This file does not establish insertion accuracy or authorize robot motion.",
+  "transforms": {
+    "T_base_from_side_camera": {
+      "to_frame": "base",
+      "from_frame": "side_camera",
+      "matrix": [
+        [-0.5800177459688493, 0.46917829860375837, -0.6659212704821023, 0.7542476975769014],
+        [0.8082106591622953, 0.4336614786968142, -0.39841341883894976, 0.18601063490794734],
+        [0.1018574728611646, -0.7692915221252439, -0.6307262553664323, 0.34235150281977655],
+        [0.0, 0.0, 0.0, 1.0]
+      ],
+      "status": "calibrated",
+      "quality": "coarse_plate_registration_only",
+      "plate_base_rotation_uncertainty_bound_deg": 1,
+      "heldout_plane_rms_m": 0.001014333529947366,
+      "heldout_plane_max_m": 0.0018987826840241135,
+      "heldout_reprojection_rms_px": 0.9057015119432995,
+      "heldout_reprojection_max_px": 1.4849243213843848,
+      "passes_2mm_plate_target": true,
+      "intrinsic_pixel_review_passed": false,
+      "working_height_z_rms_m": 0.002225267365088581,
+      "working_height_z_max_absolute_m": 0.002767350061747976,
+      "working_height_xy_validated": false,
+      "measured_camera_base_stability_validated": false,
+      "operator_reported_camera_stable": true,
+      "provenance": "outputs/calibration_side_full_20261209_02/diagnostic_registration_01/registration_candidate.json; outputs/calibration_side_full_20261209_02/intrinsic_fit/summary.json; outputs/side_full_working_height_20261209_01/summary.json; config/side_camera_20261209_review_bundle.json"
+    },
+    "T_flange_from_tcp": {
+      "to_frame": "flange",
+      "from_frame": "tcp",
+      "matrix": null,
+      "status": "uncalibrated",
+      "provenance": "TODO: actual pipette tip/tool mounting and TCP calibration"
+    },
+    "T_flange_from_wrist_camera": {
+      "to_frame": "flange",
+      "from_frame": "wrist_camera",
+      "matrix": null,
+      "status": "uncalibrated",
+      "provenance": "TODO: physical wrist optical-frame hand-eye/mount calibration"
+    }
+  },
+  "intrinsic_pixel_review_passed": false,
+  "independent_working_height_xy_validated": false,
+  "measured_camera_base_stability_validated": false,
+  "operator_scope_decision": "Proceed as coarse localization without the deferred stability and raised-point X/Y checks.",
+  "robot_motion_authorized": false,
+  "active_calibration_modified": false
+}

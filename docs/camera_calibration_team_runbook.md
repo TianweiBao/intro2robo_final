@@ -1,5 +1,35 @@
 # ArUco and HSV Camera Calibration Team Runbook
 
+## Latest full-recalibration review
+
+`outputs/calibration_side_full_20261209_02/`: 24 train + 8 check views captured.
+Intrinsic RMS is 0.5999 / 0.6645 px: the existing 0.5 px criterion still FAILS.
+The diagnostic plate registration in its `diagnostic_registration_01/` passes
+the 2 mm plate check (max 1.899 mm; max reprojection 1.485 px).
+Four independent nominal height checks at board-plane Z=175.5 mm give RMS
+2.225 mm and max absolute 2.767 mm. See
+`outputs/side_full_working_height_20261209_01/summary.json` and
+`config/side_camera_20261209_review_bundle.json` for sources, hashes and limits.
+These are coarse-candidate observations. X/Y at working height is not independently
+validated, plate stability was obscured during the raised-board check, and the
+new model has NOT replaced active configuration. Do not treat diagnostic mode
+or these nominal Z errors as an override of failed optical review.
+
+## December 9 side-camera registration
+
+Same InnoMaker/lens, camera moved only; source is now **2**. New plate annotation
+is `outputs/calibration_side-innomaker_20261209T060509083125Z/plate_clicks.json`.
+The 8 held-out holes give RMS **2.155 mm**, maximum **3.034 mm**, maximum
+reprojection **2.476 px**. This passes the original frozen 5 mm / 3 px protocol
+in `outputs/side_plate_grid_extrinsic_20261209_01/` but fails the wizard's stricter
+2 mm target. No labels, clicks, intrinsics or thresholds were adjusted to pass.
+
+The separate `config/physical_calibration_side_20261209_coarse_candidate.json`
+contains the new coarse pose. It has not replaced the active configuration and
+needs a rack/rim-height check. The old active side-camera pose and the December 8
+WORK instructions below are historical after this camera movement; do not run
+old motion previews against the new scene or relabel their teach provenance.
+
 ## Current setup decision and shorter calibration workflow
 
 Read [the living handover](handoff_2026-12-08_pipetting_proof.md) for the current
@@ -19,6 +49,10 @@ automatically; the next window captures the clear plate, then opens numbered-hol
 annotation and fits/checks the fixed-camera registration. **K** skips a hidden
 hole; **U** undoes; **S** saves annotation. Both fit/check groups need at least
 four non-collinear visible points. Keep the final camera mounting/focus unchanged.
+Add `--select-plate-roi` to magnify the plate before annotation: drag around the
+plate and press **Enter**. During annotation, **R** selects a new magnified region
+and **F** returns to the full image. Clicks are always saved in original image
+coordinates; the raw camera image and intrinsic calibration are unchanged.
 
 The same entry point supports `--setup side-innomaker --source 3`,
 `--setup overhead-d435 --source auto` (optional RealSense SDK), and

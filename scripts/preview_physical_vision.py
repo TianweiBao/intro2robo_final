@@ -42,6 +42,8 @@ def main():
     parser.add_argument('--min-area', type=float, help='explicit override; otherwise use saved settings (baseline: 500)')
     parser.add_argument('--geometry', type=Path, help='override recorded physical-print geometry; physical tag mounts still need measurement')
     parser.add_argument('--target', choices=('labware', 'board'), default='labware')
+    parser.add_argument('--diagnostic-only', action='store_true',
+                        help='allow a failed intrinsic review for labeled camera-only diagnostics; never authorizes motion')
     parser.add_argument('--display', action='store_true', help='also display offline image')
     parser.add_argument('--output-dir', type=Path, required=True, help='new directory for saved snapshots')
     args = parser.parse_args()
@@ -63,7 +65,8 @@ def main():
     def process(bgr, stamp, save=False):
         nonlocal count
         result, annotated = observe_physical_frame(bgr, calibration, geometry, vision, target=args.target,
-            board=board, board_definition=definition, timestamp_s=stamp.get('received_monotonic_s'))
+            board=board, board_definition=definition, timestamp_s=stamp.get('received_monotonic_s'),
+            diagnostic_only=args.diagnostic_only)
         result['timestamp'] = stamp
         if save:
             stem = f'frame_{count:05d}'

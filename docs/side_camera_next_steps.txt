@@ -1,0 +1,45 @@
+SIDE CAMERA: CONTINUATION PLAN
+2026-12-09
+
+CURRENT OPERATOR DECISION
+- The operator reports no camera stability concern and does not have the
+  materials for an independent raised-point X/Y check.
+- Those checks are deferred, not passed or validated.
+- Continue using the reviewed result only for coarse localization.
+
+CURRENT RESULTS
+- InnoMaker side camera: source 2, 1920 x 1080, DirectShow.
+- The 24 training + 8 check images are preserved; no full recapture is planned.
+- Intrinsic check RMS: 0.665 px; the unchanged 0.5 px criterion is still unmet.
+- Plate registration: held-out RMS 1.01 mm; maximum error 1.90 mm.
+- Four working-height Z checks: RMS 2.23 mm; maximum absolute error 2.77 mm.
+- Working-height X/Y and measured camera/base stability are not validated.
+
+PACKAGED CONTINUATION CANDIDATE
+config/physical_calibration_side_20261209_reviewed_coarse_candidate.json
+
+Its transform comes from:
+outputs/calibration_side_full_20261209_02/diagnostic_registration_01/registration_candidate.json
+
+Its intrinsics come from:
+outputs/calibration_side_full_20261209_02/intrinsic_fit/summary.json
+
+WHAT TO DO NEXT
+1. Keep the current active configuration backed up and unchanged until the
+   complete dependent setup is ready. The candidate is packaged but not active.
+2. Use the new intrinsics and registration together. Do not combine the new
+   camera pose with an old rack rim teach, old WORK preview, or old camera pixels.
+3. Recheck live rack/dish tag detection and overlays with source 2.
+   Because the preserved intrinsic report failed its strict pixel gate, use the
+   explicit --diagnostic-only preview option; do not edit the recorded review.
+4. Establish the current pipette-tip/TCP relationship or use observed visual
+   alignment before robot motion. Start with a hover/alignment check; do not
+   begin with insertion.
+5. If the coarse result is inadequate in practice, improve the optical setup and
+   recapture rather than changing the recorded 0.5 px criterion.
+
+SCOPE LIMIT
+The reviewed plate and nominal height evidence can support coarse localization.
+It does not establish full 3D accuracy, working-height X/Y accuracy, current tool
+alignment, collision clearance, or insertion accuracy. No robot motion is
+authorized by the calibration artifacts themselves.

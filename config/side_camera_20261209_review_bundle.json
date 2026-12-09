@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "scope": "side_camera_review_bundle_not_active_hardware_configuration",
+  "camera": "side",
+  "status": "reviewed_coarse_candidate_not_activated",
+  "sources": {
+    "intrinsics": "outputs\\calibration_side_full_20261209_02\\intrinsic_fit\\summary.json",
+    "intrinsics_sha256": "23d25476752a2629f3f320a405dc2ccb9951ed3d47743333d23038f8498dff8f",
+    "registration": "outputs\\calibration_side_full_20261209_02\\diagnostic_registration_01\\registration_candidate.json",
+    "registration_sha256": "a963067bd3f99c3746d9eaaa26e950d8b3b03a3d49a1b203854cf44a5ef8416b",
+    "height_review": "outputs/side_full_working_height_20261209_01/summary.json"
+  },
+  "metrics": {
+    "intrinsic_training_rms_px": 0.5998747458662976,
+    "intrinsic_check_rms_px": 0.6645040894349967,
+    "intrinsic_limit_px": 0.5,
+    "intrinsic_pixel_review_passed": false,
+    "plate_check_max_mm": 1.8987826840241135,
+    "plate_check_limit_mm": 2.0,
+    "plate_plane_review_passed": true,
+    "working_height_z_rms_mm": 2.225267365088581,
+    "working_height_z_max_absolute_mm": 2.767350061747976,
+    "working_height_samples": 4,
+    "inherited_plate_base_yaw_bound_deg": 1
+  },
+  "independent_xy_accuracy_validated": false,
+  "camera_base_stability_during_height_check_verified": false,
+  "operator_reported_camera_stable": true,
+  "stability_check_deferred_by_operator": true,
+  "independent_xy_check_deferred_by_operator": true,
+  "deferred_check_reason": "Operator lacks the raised-point materials and reports no camera stability concern; continue only as a coarse-localization candidate.",
+  "packaged_physical_calibration_candidate": "config/physical_calibration_side_20261209_reviewed_coarse_candidate.json",
+  "robot_motion_authorized": false,
+  "active_calibration_modified": false,
+  "qualification_note": "Nominal plate and height observations support evaluation for coarse localization. The strict optical review still fails and a 3D/insertion accuracy claim is not established. Original diagnostic artifacts and all global gates are preserved."
+}

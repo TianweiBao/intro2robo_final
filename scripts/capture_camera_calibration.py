@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import time
 from pathlib import Path
 import sys
 
@@ -21,6 +22,7 @@ from pipette_sim.camera_calibration import DEFAULT_BOARD, board_observation, loa
 from pipette_sim.physical_camera import (PhysicalCamera, load_profile, resolve_source,
                                         source_arguments, utc_now, write_json)
 from pipette_sim.realsense_camera import open_calibration_camera
+from pipette_sim.calibration_display import instruction_view
 
 
 def main():
@@ -79,8 +81,8 @@ def main():
             detail_window = 'Camera focus assist - center 50 percent'
             cv2.namedWindow(full_window, cv2.WINDOW_NORMAL)
             cv2.namedWindow(detail_window, cv2.WINDOW_NORMAL)
-            cv2.resizeWindow(full_window, 960, 540)
-            cv2.resizeWindow(detail_window, 960, 540)
+            cv2.resizeWindow(full_window, 1100, 840)
+            cv2.resizeWindow(detail_window, 820, 650)
             print('Focus assist saves nothing. Put the stationary board at working distance, rotate the physical lens slowly, and press Q/Esc when sharp.')
             while True:
                 observation = board_observation(bgr, board, min_corners=args.min_corners, min_blur=args.min_blur)
@@ -100,10 +102,19 @@ def main():
                 detail = cv2.resize(center, (width, height), interpolation=cv2.INTER_NEAREST)
                 cv2.putText(detail, '2x center detail - judge printed edges here', (12, 30),
                             cv2.FONT_HERSHEY_SIMPLEX, .7, (0, 220, 255), 2)
-                cv2.imshow(full_window, view)
-                cv2.imshow(detail_window, detail)
+                cv2.imshow(full_window, instruction_view(view, 'STEP 1 - CHECK FOCUS (no photos saved here)', [
+                    'Put the ChArUco board at the distance where the rack will normally be.',
+                    'Hold it still. If the printed edges are sharp, leave the lens alone.',
+                    'If blurry, slowly turn the physical lens; use the detail window to judge edges.',
+                    'When sharp: select this window and press Q to finish this step.',
+                    'NEXT: board captures - 24 training views, then 8 new check views.'
+                ], status=label, color=color))
+                cv2.imshow(detail_window, instruction_view(detail, 'FOCUS DETAIL - magnified center only', [
+                    'Use this magnified view to judge the printed black/white edges.',
+                    'This window saves nothing. Press Q when focus is sharp.'
+                ], status=label, color=color, width=820, max_image_height=460))
                 key = cv2.waitKey(1) & 0xff
-                if key in (ord('q'), 27):
+                if key in (ord('q'), ord('Q'), 27):
                     break
                 if (cv2.getWindowProperty(full_window, cv2.WND_PROP_VISIBLE) < 1
                         or cv2.getWindowProperty(detail_window, cv2.WND_PROP_VISIBLE) < 1):
@@ -118,9 +129,11 @@ def main():
             created_utc=utc_now(), device_profile=profile, capture_metadata=camera.metadata(),
             board_definition_sha256=hashlib.sha256((args.output_dir/'board_definition.json').read_bytes()).hexdigest(), images=[])
         write_json(args.output_dir/'manifest.json', manifest)
+        feedback = 'No photos saved yet. Hold the board still, then press S.' if args.guided else 'No photos saved yet.'
+        feedback_until = 0.
         capture_window = 'Physical camera calibration capture'
         cv2.namedWindow(capture_window, cv2.WINDOW_NORMAL)
-        cv2.resizeWindow(capture_window, 1280, 720)
+        cv2.resizeWindow(capture_window, 1100, 900)
         print('C: training | V: independent validation | Q/Esc: finish. Move/tilt board across image, vary distance.')
         if args.guided:
             print(f'Guided: S saves {args.train_views} training views, then {args.check_views} new check poses. Fit runs next in the workflow.')
@@ -156,7 +169,29 @@ def main():
             cv2.putText(view, hint,
                         (12, 75), cv2.FONT_HERSHEY_SIMPLEX, .5, (0, 220, 255), 1)
             cv2.rectangle(view, (0, 0), (width-1, height-1), (0, 220, 255), 3)
-            cv2.imshow(capture_window, view)
+            if args.guided:
+                training = counts['train'] < args.train_views
+                title = (f'STEP 2 - TRAINING: {counts["train"]}/{args.train_views} saved' if training else
+                         f'STEP 2 - NEW CHECK POSES: {counts["validation"]}/{args.check_views} saved')
+                ready = ('READY - press S to save one photo' if observation['valid'] else
+                         'WAIT - '+observation['reason'].replace('_',' '))
+                instructions = [
+                    'Pick up the board; keep its backing flat and the printed pattern visible.',
+                    'Between photos: move to a NEW image position, including edges and corners.',
+                    'Tilt left/right AND up/down. Use several distances, including working distance.',
+                    'Hold still, then press S once. Keep the camera/tripod and lens fixed.',
+                    ('Collect 24 different training views first.' if training else
+                     'Training is complete. Use 8 NEW poses for this independent check set.'),
+                    'After both counts are complete, fitting starts automatically. Q stops early.',
+                    feedback if time.monotonic() < feedback_until else f'Board centers visited {len(covered_cells)}/9 grid areas.'
+                ]
+            else:
+                title = 'CAMERA INTRINSIC CAPTURE'
+                ready = label
+                instructions = ['C: save training | V: save check | Q: finish',
+                                'Move/tilt the board across the image; vary distance. Keep camera fixed.']
+            cv2.imshow(capture_window, instruction_view(view, title, instructions, status=ready,
+                       color=(0,220,0) if observation['valid'] else (0,180,255)))
             key = cv2.waitKey(1) & 0xff
             if args.guided and key in (ord('s'), ord('S')):
                 key = ord('c') if counts['train'] < args.train_views else ord('v')
@@ -165,12 +200,16 @@ def main():
             if key in (ord('c'), ord('C'), ord('v'), ord('V')):
                 if not observation['valid']:
                     print('Not saved:', observation['reason'])
+                    feedback = 'NOT SAVED: '+observation['reason'].replace('_',' ')
+                    feedback_until = time.monotonic()+5.
                 else:
                     relative = f'images/frame_{len(manifest["images"]):05d}.png'
                     # Exact duplicates across splits are not independent check images.
                     pixel_digest = hashlib.sha256(bgr.tobytes()).hexdigest()
                     if any(row['pixel_sha256'] == pixel_digest for row in manifest['images']):
                         print('Not saved: duplicate image; move the board')
+                        feedback = 'NOT SAVED: duplicate image. Move/tilt the board before the next photo.'
+                        feedback_until = time.monotonic()+5.
                     else:
                         if not cv2.imwrite(str(args.output_dir/relative), bgr):
                             raise ValueError('Failed to save raw calibration image')
@@ -180,6 +219,8 @@ def main():
                         manifest['capture_metadata'] = camera.metadata()
                         write_json(args.output_dir/'manifest.json', manifest)
                         print('Saved', relative, manifest['images'][-1]['split'])
+                        feedback = 'PHOTO SAVED - move/tilt the board to a different pose.'
+                        feedback_until = time.monotonic()+4.
                         if args.guided:
                             train_count = sum(row['split'] == 'train' for row in manifest['images'])
                             check_count = sum(row['split'] == 'validation' for row in manifest['images'])
