@@ -1,0 +1,15 @@
+{
+  "setup": "overhead-c920",
+  "profile": "C:\\Users\\conno\\Downloads\\robotics_final\\intro2robo_final\\config\\camera_overhead_c920.json",
+  "source": "0",
+  "backend": "dshow",
+  "session": "C:\\Users\\conno\\Downloads\\robotics_final\\intro2robo_final\\outputs\\calibration_overhead-c920_20261208T233442049305Z",
+  "commands": [],
+  "next_interactive_stages": [
+    "S: capture clear full plate",
+    "Click numbered hole centers; K skips hidden holes, S saves",
+    "Automatic held-out plate fit"
+  ],
+  "robot_motion_authorized": false,
+  "active_configuration_modified": false
+}

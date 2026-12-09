@@ -1,136 +1,200 @@
 # Living handover: autonomous pipetting proof
 
-Updated 2026-12-08 for branch handover after offline camera/setup review. Keep this file current;
-remove completed or superseded tasks and link detailed evidence instead of logs.
+Updated 2026-12-08 (America/New_York). Maintain current state, evidence and next
+actions; distinguish offline work from physical validation.
 
-## Objective and actual state
+## Current objective and physical state
 
-One working physical run: locate a movable rack, identify the requested color,
-align the tip, insert 20 mm, aspirate and withdraw. Dish dispensing is outside
-the immediate proof. Autonomous hardware insertion has **not** been achieved.
+User wants a supervised hover trial before deciding on dry insertion. Ultimate
+proof: locate movable rack, select color, align tip, insert20mm, aspirate and
+withdraw. Dish dispensing is outside scope. No autonomous hardware insertion
+has succeeded, and no robot motion was sent during this session.
 
-The latest hardware work reached joint-based start preparation, then encountered
-a Cartesian J6 limit. The current wrist route keeps one taught tool orientation
-and includes a roughly 76 mm optical-center/tip excursion. Its feasible rack
-region was constrained to about base X=0.44-0.48 m, Y=-0.08 to -0.12 m. This is a
-kinematic issue separate from the unproven load/sag hypothesis. Joint overheating
-was reported earlier; follow the manufacturer's operating guidance on return.
+**Pipette mount changed and is NOT installed yet**, per latest user report.
+Secure the final assembly before teaching; old fixed-orientation rim/TCP teach
+is invalid for it. User was instructed to connect via Kortex Web App (last known
+192.168.1.10), use slow manual positioning in clear space, and initially leave
+the downward tip beside the rack ~50mm above rims. Installation, connection and
+new teach are pending; do not mark proposed mounts installed.
 
-No camera/robot was available during this review. No mount was changed and no
-active physical calibration was replaced. Current hardware execution code still
-uses the **wrist** camera; overhead autonomous targeting is not integrated yet.
+Overhead C920 is physically in use, source0/DirectShow on this PC; confirm lens
+identity after reconnecting. Keep camera/focus/zoom, metal plate and robot base
+fixed. Execution controller remains WRIST-specific; do not run its old routes
+with relocated camera/remounted tool. Automatic overhead hover integration,
+current TCP relation, live joint state and route review remain unfinished.
 
-## Recommended setup, pending physical decision
+Reported tube opening17mm and tip3mm imply nominal7mm radial clearance. Tip
+diameter at the rim intersection20mm from its end is not explicitly confirmed.
+Observed camera error4.173mm is NOT a worst-case bound or combined TCP/robot
+error. Hover approval does not establish insertion clearance.
 
-Lighter rigid pipette fixture + stationary near-overhead RGB camera + existing
-InnoMaker side view. Prefer the existing C920 for quickest migration; D435 RGB
-is an optional alternative. Keep the pipette/actuation needed for aspiration.
-Weigh the complete assembly and estimate its center of gravity before attributing
-errors to payload. A new remote actuator transmission may add backlash.
+## Environment and immediate commands
 
-Moving camera/tool mounts invalidates the affected wrist pixel map, camera/tip
-hint, TCP/rim teach and role-specific HSV assumptions. Do not run the old wrist
-proof with a relocated camera or remounted pipette.
+Repository root: `C:/Users/conno/Downloads/robotics_final/intro2robo_final`.
+This PC has Conda base/mujoco, NOT kinova. `mujoco` has OpenCV5.1.0/NumPy/MuJoCo
+but **no kortex_api**; no local SDK wheel found in repo. Web App does not require
+Python SDK. Other last-reported connections: side source3, Nano CH340 COM6;
+reconfirm all ports/IPs on return.
 
-## Current evidence
-
-- Four saved wrist hand-eye sessions remain inconsistent: PARK mean translation
-  8-22 mm; none demonstrates 2 mm / 0.3 degree consistency.
-- Independent FK agrees with recorded robot poses within 0.08 mm. It shares the
-  joint encoders and cannot rule out physical deflection.
-- Intrinsics changes help some sessions but do not solve all. Gravity-associated
-  residuals are predictive in only one of four sessions; payload is not proven
-  to be the main cause. The `94pct` intrinsic filename refers to measured print
-  size; provenance records a refit, not a simple focal-length scaling.
-- Depth on clear tubes/liquid or metal is not a validated insertion measurement.
-- The checked side-camera registration remains plate-plane evidence, not a
-  general 3D/TCP accuracy guarantee. Old plate/base yaw uncertainty still applies.
-- Calibration/geometry regression checks: 46 passed, including mocked RealSense
-  device selection, RGB mode, photometry and cleanup; no connected D435 test.
-- Broader proof regression: 75/76 passed. The current wrist rehearsal
-  `test_moved_rack_and_shuffled_tubes_reach_requested_color` stopped on WITHDRAW:
-  settled Z error 2.2 mm exceeded the 1.5 mm limit after two corrections. This
-  simulated endpoint failure remains unresolved; no tolerances were relaxed.
-
-Details: [setup decision and diagnosis](camera_setup_decision_2026-12-08.txt),
-`outputs/hand_eye_diagnosis_03/report.json`.
-
-## Calibration entry point (kinova environment, repository root)
-
-No-hardware preview:
+Prepared read-only selected-opening preview, no robot connection or actuation:
 
 ```powershell
-python scripts/calibration_workflow.py --setup overhead-c920 --plan
+conda activate mujoco
+python scripts/preview_overhead_hover.py
 ```
 
-When hardware is available, choose one:
+Remove calibration backing from the rack view; expose the intended tube. S
+freezes, click tube opening CENTER, S saves `outputs/overhead_hover_preview_*/`.
+Default reported rim181.61mm and clearance20mm give estimated TIP hover Z201.61mm
+above plate. Output is NOT a robot tool-origin command: target remains null,
+execution readiness false. Live opening preview has not yet been captured.
+Candidate fixture was measured at180mm; rim181.61mm is1.61mm outside that plane.
+
+Next required: final mount installed, Web App/live arm state, fresh fixed-angle
+tip/tool teach, read-only overhead opening preview, and reviewed local hover
+route. Do not substitute old `config/rack_work_red_01_candidate.json` or run
+`run_pipetting_proof.py --execute` for this overhead setup. Missing SDK and
+unintegrated overhead controller still block automatic execution on this PC.
+
+## Actual dimensions and corrected plate grid
+
+Rack and plate rest on same tabletop. User reports:
+- Plate top .50in =12.70mm above table.
+- Rack top7.25in =184.15mm above table.
+- Tube rim .40in =10.16mm above rack; rim181.61mm above plate.
+- Target test plane180mm above plate; a lower target measured105mm above TABLE
+  was correctly converted to92.3mm above plate.
+- Hole1->9 =8in =203.2mm; hole1->14 =2in =50.8mm.
+
+Measured physical hole pitch is **25.4mm**, not legacy25mm. Separate candidate:
+`config/plate_grid_points_1inch_candidate.json`. Active legacy grid/fixture and
+hardware calibration remain unchanged. Saved plate/base axis/origin transform
+is inherited; legacy fixture dimensions are not used in image solve and need
+coherent migration before active hardware changes.
+
+Printed ChArUco pitch remains separately declared28.2mm; verify actual print
+in both axes. Plate pitch, checkerboard pitch and marker size are distinct.
+
+## Latest intrinsics and plate evidence
+
+NEW physical capture36 train/12 check:
+`outputs/calibration_overhead-c920_20261209T005559638787Z/intrinsics_candidate.json`.
+Training RMS .2754px, held-out .3055px: pixel review PASS. Training corner bounds
+X104..1171,Y77..619; required working-region hull coverage passed physically.
+Original24/8 capture had no training corners right ofX806 while working targets
+wereX900..1018; coverage was a confirmed gap, not the sole cause of error.
+
+Offline re-registration with new intrinsics, preserved plate image/corrected
+25.4mm clicks passes held-out max1.718mm:
+`outputs/overhead_new_intrinsics_saved_plate_review_01/registration_candidate.json`.
+User confirmed camera/plate/base unchanged. Fresh physical hole1 baseline at
+height0: .770mm, signed[+.698,-.326]mm; fresh elevated hole1 at180mm:6.523mm,
+signed[+4.761,+4.459]mm. Sources:
+`outputs/overhead_height_check_20261209T011033159542Z/` and
+`outputs/overhead_height_check_20261209T011331211402Z/`.
+Local fit-hole agreement is not independent working-height acceptance.
+
+Original intrinsics, raw plate reference/clicks, corrected-grid replay and
+annotation/model diagnostics are preserved. See
+`outputs/overhead_grid_1inch_candidate_2026-12-08/`,
+`outputs/overhead_annotation_review_2026-12-08_01/`,
+`outputs/overhead_height_diagnosis_2026-12-08/`.
+Dark-core centroid proposals, simpler distortion models and earlier loose
+single-corner refits did not resolve elevated error; none was activated.
+
+## Rigid elevated board: measured fit and FAILED independent validation
+
+Current measured fixture capture:
+`outputs/elevated_board_20261209T014531815422Z/` (24/24 corners, sharpness487).
+Brown backing corner near ID0 plumb over hole1; adjacent edge parallel to1..9
+row toward9, board interior away from14/10. Earlier inconsistent second-corner
+grid reference was discarded. Measurements on backing surface:
+
+| Printed ID | Top edge toward bottom | Right edge toward left |
+|---|---:|---:|
+| 0 |67mm|75mm|
+|23|152mm|218mm|
+
+User confirmed180mm above plate and ?1mm ruler uncertainty. Entered confirmed
+setup flags in reference_measurements.json. Anchor separation166.355mm vs print
+164.433mm differs1.922mm, near the2mm consistency limit. No print scale changed.
+
+OFFLINE fixed-intrinsics noncoplanar fit:
+`outputs/elevated_board_measured_fit_01/registration_candidate.json`.
+Fits plate FIT points +20 board corners; excludes board0/3/20/23 and plate CHECK
+points. Elevated excluded-check max4.989->1.072mm, plate1.718->4.300mm;
+combined review FAILS. Focal-only variant .811/3.213mm and focal+principal
+variant .550/3.583mm also fail combined gates; variants are separate/unaccepted.
+
+FRESH physical held-out corner above hole9/180mm with fixed-intrinsics candidate:
+**4.173mm XY error**, signed[+1.903,+3.714]mm. Source:
+`outputs/overhead_height_check_20261209T020200555315Z/` (raw/clicked/report).
+Preexisting focal variants give4.249/5.005mm on same observation. No candidate
+is accepted for insertion or general robot targeting. Board check pixels share
+noisy physical anchors; low residuals did not certify fresh positioning accuracy.
+No offset was fitted to cancel the independent error.
+
+`check_overhead_height.py --diagnostic-candidate` permits READ-ONLY checks of an
+unaccepted measured candidate at EXACT measured plane; records failed plate
+review and never authorizes motion. `register_elevated_charuco.py --capture`
+labels anchors and writes blank references; --solve checks measured spacing/
+level/provenance and creates candidates only. Detailed procedures and commands:
+[team runbook](camera_calibration_team_runbook.md).
+
+## Camera/software validation and checkpoint
+
+Camera reopening was intermittently unreliable. Adapter now avoids redundant
+setters, cleans up initialization errors, closes idempotently, waits300ms after
+release, retries empty STARTUP samples only, and rechecks requested optics after
+first frame. Known mismatches are reapplied once; three transition frames are
+discarded; calibration-match checks remain. DSHOW autofocus2 means manual;
+errors report actual/saved readbacks. Frozen capture frames are copied.
+
+ACTUAL hardware: three separate-process open/read/close probes succeeded without
+USB reconnection; later user captures/checks succeeded, but intervening failures
+also occurred. Long-term reliability is NOT established. YUY2 readback vs MJPG
+request remains an unverified transport-mode warning. No device reset or process
+kill was performed. Evidence: `outputs/camera_reopen_check_2026-12-08/report.json`.
+
+OFFLINE:49 targeted tests pass (29 camera,11 workflow,5 elevated fixture,
+2 hover-preview,2 repository-artifact path tests). Corrected-grid saved-image
+wizard replay and new capture/hover --plan pass. No physical hover was executed.
+Recorded repository paths are resolved in current checkout without rewriting
+original metadata or hashes, supporting transfer to another computer.
 
 ```powershell
-python scripts/calibration_workflow.py --setup overhead-c920 --source 2
-python scripts/calibration_workflow.py --setup overhead-d435 --source auto
-python scripts/calibration_workflow.py --setup side-innomaker --source 3
+python -m unittest discover -s tests -p test_physical_camera_calibration.py -q
+python -m unittest discover -s tests -p test_stationary_calibration_workflow.py -q
+python -m unittest discover -s tests -p test_elevated_board.py -q
+python -m unittest discover -s tests -p test_overhead_hover_preview.py -q
+python -m unittest discover -s tests -p test_artifact_paths.py -q
 ```
 
-The wizard guides 24 train + 8 new check captures with S, fits intrinsics, then
-captures/annotates the stationary plate and checks held-out points. It writes a
-new candidate session and never modifies active robot calibration. Source indices
-must be verified after reconnecting. D435 needs optional `requirements-realsense.txt`;
-its SDK adapter has not been tried with a connected device. Serial/name identifies
-D435 vs D435i; `MSIP-REM-CPU-D435C` is registered as D435.
+Branch checkpoint: `Alec_RGBTest`. Selected saved calibration inputs, JSON
+reports, board measurements and key PNG evidence are explicitly tracked via
+[artifact manifest](checkpoint_2026-12-08_overhead_artifacts.txt), despite general
+outputs ignore. Raw intrinsic training/check images, older check PNGs, and
+`data/calibration/` remain LOCAL/ignored; a pull does not transfer them. Copy raw
+datasets separately to reproduce original-image fitting/review. Existing datasets
+and active hardware configuration were preserved; keep artifacts within repo.
 
-`--intrinsics` skips recapture only with matching optics/mode; `--capture-dir`
-reuses saved captures; `--plate-image` + `--clicks` replays registration offline.
-`--focus` records a changed UVC focus in the session profile and requires a refit.
-Wrist alternative: `--setup wrist-c920 --with-hand-eye` appends read-only paired
-capture/evaluation; it requires the board fixed and the operator moving the arm.
+## Remaining robot/tool work and prior evidence
 
-## Unfinished actions
+After securing mount and establishing new TCP/fixed-angle relation: review full
+joint/tool/cable sweep, implement overhead observations in proof supervisor,
+validate supervised hover, inspect/correct alignment, then one dry insertion/
+withdrawal only if physically cleared. Motor adapter must match actual Nano
+firmware before any water test. No aspiration volume measurement exists.
 
-1. Choose/mount the lighter assembly and fixed camera; record mass, center of
-   gravity, camera support and cable strain relief. If testing sag, compare the
-   same poses under two loads with an independent stationary visual reference.
-2. Run stationary calibration; validate independent targets at actual tube-rim
-   height. Use height-aware rays, not a plate homography at a different height.
-3. Establish the new tip/TCP relationship or independent visual tip feedback.
-   Replan yaw and the full robot route; camera relocation alone does not remove
-   joint limits or qualify physical collision geometry.
-4. Add overhead observations to the shared proof supervisor, eliminating the
-   wrist-center/offset excursion. Do not just rename a wrist profile.
-5. Validate one aligned hover, then one dry insertion/withdrawal, then the water
-   proof. Motor adapter/firmware mode must match the actual Nano.
+Earlier wrist route hit J6 limit with ~76mm camera/tip excursion; feasible rack
+region was X.44-.48m,Y-.08 to-.12m. Camera relocation alone does not fix joint
+limits. Joint heating was reported; follow manufacturer operating guidance.
+Hand-eye PARK residuals8-22mm across four saved sessions do not establish
+2mm/.3degree accuracy. Encoder-based FK agreement .08mm cannot rule out flex;
+payload/sag remains unproven. Depth on clear tubes/liquid/metal is unvalidated.
 
-## Operational references
-
-- `scripts/run_pipetting_proof.py`, `pipette_sim/proof_hardware.py`: current wrist controller.
-- `scripts/diagnose_wrist_hand_eye.py`: offline analysis; run in kinova/OpenCV 4.
-- `pipette_sim/stationary_targeting.py`: fixed-camera, distortion-aware known-height geometry.
-- `outputs/calibration_workflow_offline_side_01/registration_candidate.json`:
-  saved-data wizard replay, held-out plate maximum 1.570 mm; not hardware validation.
-- Last known connections: side source 3, C920 source 2, Nano CH340 COM6, robot
-  192.168.1.10. Legacy powered servo bench cycle: 6.62 seconds. Reconfirm on return.
-
-## Branch handover
-
-Branch: `Alec_RGBTest`, tracking `origin/Alec_RGBTest`. This handover is included
-in the project checkpoint commit along with the pending hardware proof code,
-calibration/configuration changes, overhead calibration option and tests.
-Checkpoint checks parsed all 50 changed Python files and 24 JSON files, confirmed
-the proof configuration's saved inputs are tracked, and verified the preview's
-rim-teach SHA-256 matches the committed configuration bytes. Test outcomes and
-the unresolved withdrawal failure are recorded above.
-
-The checkpoint includes the saved preview and offset JSON required by
-`config/proof_of_concept.json`, the latest hand-eye diagnosis report, checked
-side-registration evidence and the offline calibration-workflow result. These
-selected artifacts are tracked explicitly despite the general `outputs/` ignore.
-They document earlier observations; they do not establish clearance for a new scene.
-
-Raw `data/calibration/` captures and other generated outputs remain local under
-the existing ignore rules; they are not transferred by a Git pull. Re-running the
-saved-image diagnosis or original capture evaluation elsewhere requires copying
-the relevant datasets separately. `tmp/` contains only local test scratch files.
-
-On the other computer, fetch and pull `Alec_RGBTest` before continuing. Preserve
-any local edits there, verify device sources/ports and follow the unfinished
-actions above. The overhead setup remains a proposal with calibration software
-prepared, while the current execution configuration still describes wrist vision.
+Earlier broader proof regression75/76: SIMULATED WITHDRAW Z error2.2mm exceeded
+1.5mm after two corrections; unresolved, no tolerance relaxation. Earlier46
+calibration tests included mocked RealSense, not connected D435 validation.
+References: `docs/camera_setup_decision_2026-12-08.txt`,
+`outputs/hand_eye_diagnosis_03/report.json`, `docs/labware_mounting.txt`.

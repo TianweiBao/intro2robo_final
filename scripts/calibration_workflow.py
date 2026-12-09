@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 import cv2
 import numpy as np
-from pipette_sim.physical_camera import load_profile, validate_session_match, write_json
+from pipette_sim.physical_camera import BACKENDS, load_profile, validate_session_match, write_json
 from pipette_sim.realsense_camera import open_calibration_camera
 from scripts.calibrate_plate_grid_extrinsic import solve_plate_pose
 
@@ -73,6 +73,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--setup", choices=SETUPS, required=True)
     parser.add_argument("--source", help="OpenCV index or RealSense serial; default from setup")
+    parser.add_argument("--backend", choices=list(BACKENDS), help="override the OpenCV backend for a UVC setup")
+    parser.add_argument('--train-views', type=int, default=24)
+    parser.add_argument('--check-views', type=int, default=8)
+    parser.add_argument('--coverage-roi', type=int, nargs=4, metavar=('LEFT','TOP','RIGHT','BOTTOM'))
+    parser.add_argument('--grid-spec', type=Path, default=ROOT/'config/plate_grid_points_01.json',
+                        help='measured plate grid for annotations and registration provenance')
     parser.add_argument("--focus", type=float, help="optional UVC manual focus; saved in the session profile before fitting")
     parser.add_argument("--session-dir", type=Path)
     parser.add_argument("--plan", action="store_true")
@@ -84,7 +90,15 @@ def main():
     parser.add_argument("--with-hand-eye", action="store_true", help="wrist only: append read-only robot-paired capture and offline evaluation")
     parser.add_argument("--kinova-python", type=Path, default=Path.home()/"miniconda3/envs/kinova/python.exe")
     args = parser.parse_args()
+    if args.train_views < 12 or args.check_views < 5:
+        parser.error('Require at least 12 training and 5 check views')
+    from scripts.annotate_plate_grid import load_grid_spec
+    grid = load_grid_spec(args.grid_spec)
     profile_path, backend, default_source, stationary = SETUPS[args.setup]
+    if args.backend is not None:
+        if backend == 'realsense':
+            parser.error("--backend overrides apply only to UVC setups")
+        backend = args.backend
     if args.with_hand_eye and stationary:
         parser.error("A stationary overhead/side camera does not require wrist hand-eye capture")
     if args.intrinsics and args.capture_dir:
@@ -98,6 +112,13 @@ def main():
     session = checked_output(session)
     profile_path = ROOT/profile_path
     profile = load_profile(profile_path)
+    if args.coverage_roi is not None:
+        left, top, right, bottom = args.coverage_roi
+        width, height = profile['image_size_px']
+        if not (0 <= left < right < width and 0 <= top < bottom < height):
+            parser.error('--coverage-roi must lie inside the raw image')
+        if args.intrinsics or args.capture_dir:
+            parser.error('--coverage-roi currently requires fresh guided capture')
     if args.focus is not None:
         profile['controls'].update(autofocus=0, focus=args.focus)
         profile_path = session/'profile.json'
@@ -108,10 +129,13 @@ def main():
         if not args.capture_dir:
             commands.append([sys.executable, str(ROOT/"scripts/capture_camera_calibration.py"), "--profile", str(profile_path),
                 "--source", source, "--backend", backend, "--measured-square-mm", str(args.measured_square_mm),
-                "--output-dir", str(capture), "--guided", "--train-views", "24", "--check-views", "8"])
+                "--output-dir", str(capture), "--guided", "--train-views", str(args.train_views), "--check-views", str(args.check_views)])
+            if args.coverage_roi is not None:
+                commands[-1].extend(['--coverage-roi', *map(str, args.coverage_roi)])
         commands.append([sys.executable, str(ROOT/"scripts/calibrate_camera.py"), str(capture),
             "--output-calibration", str(intrinsics_path), "--output-dir", str(session/"intrinsic_fit")])
     plan = {"setup": args.setup, "profile": str(profile_path), "source": source, "backend": backend,
+            "grid_spec": str(args.grid_spec.resolve()), "grid_pitch_m": grid['grid_pitch_m'],
             "session": str(session), "commands": commands,
             "next_interactive_stages": (["S: capture clear full plate", "Click numbered hole centers; K skips hidden holes, S saves", "Automatic held-out plate fit"] if stationary else
                                          ["Optional read-only hand-eye capture with --with-hand-eye"]),
@@ -149,24 +173,32 @@ def main():
         camera = open_calibration_camera(actual_source, profile, backend=backend)
         window = "Stationary registration | clear plate | S save | Q cancel"
         try:
+            frame, _ = camera.read()
             validate_session_match(calibration, profile, camera.metadata())
             cv2.namedWindow(window, cv2.WINDOW_NORMAL | cv2.WINDOW_KEEPRATIO)
             cv2.resizeWindow(window, 1100, 650)
             while True:
-                frame, _ = camera.read()
                 cv2.imshow(window, frame)
                 key = cv2.waitKey(1) & 0xff
                 if key in (ord("q"), ord("Q"), 27): raise ValueError("Registration cancelled; intrinsic captures remain saved")
                 if key in (ord("s"), ord("S")):
                     if not cv2.imwrite(str(image_path), frame): raise ValueError("Could not save plate frame")
                     break
+                frame, _ = camera.read()
         finally:
             camera.close(); cv2.destroyAllWindows()
     clicks_path = args.clicks or session/"plate_clicks.json"
     if not args.clicks:
         subprocess.run([sys.executable, str(ROOT/"scripts/annotate_plate_grid.py"), str(image_path),
-            "--points", str(ROOT/"config/plate_grid_points_01.json"), "--output", str(clicks_path)], cwd=ROOT, check=True)
+            "--points", str(args.grid_spec.resolve()), "--output", str(clicks_path)], cwd=ROOT, check=True)
     clicks = json.loads(clicks_path.read_text(encoding="utf-8"))
+    if not np.isclose(clicks.get('grid_pitch_m', float('nan')), grid['grid_pitch_m'], rtol=0, atol=1e-9):
+        raise ValueError('Click grid pitch differs from selected measured grid')
+    expected_grid = {point['label']: point['grid_steps_xy'] for point in grid['points']}
+    for point in clicks['points']:
+        steps = expected_grid.get(point['label'])
+        if steps is None or not np.allclose(point['point_plate_m'], [steps[0]*grid['grid_pitch_m'], steps[1]*grid['grid_pitch_m'], 0], rtol=0, atol=1e-9):
+            raise ValueError('Click coordinates differ from selected measured grid')
     if clicks["image_sha256"] != hashlib.sha256(image_path.read_bytes()).hexdigest():
         raise ValueError("Clicks do not belong to the supplied full-resolution image")
     # The clicks schema stores its source image too; both must identify this image.
@@ -175,6 +207,9 @@ def main():
     result = register(clicks, calibration,
         json.loads((ROOT/"config/physical_plate_frame.json").read_text(encoding="utf-8")),
         json.loads((ROOT/"config/plate_grid_extrinsic_selection_01.json").read_text(encoding="utf-8")), profile["camera"])
+    result.update(grid_pitch_m=grid['grid_pitch_m'], grid_spec=str(args.grid_spec.resolve()),
+                  plate_base_transform_source=str(ROOT/'config/physical_plate_frame.json'),
+                  limitation='Plate/base transform retained from saved fixture; grid dimensions in that legacy fixture are not used for this image solve')
     write_json(session/"registration_candidate.json", result)
     print(f"Plate-plane review: {'PASS' if result['passed_plate_plane_review'] else 'FAIL'}; "
           f"held-out max {result['heldout_plate_plane_max_mm']:.3f} mm")

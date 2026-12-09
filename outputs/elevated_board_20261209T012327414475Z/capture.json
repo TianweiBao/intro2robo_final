@@ -1,0 +1,273 @@
+{
+  "scope": "elevated_board_capture",
+  "intrinsics": "C:\\Users\\conno\\Downloads\\robotics_final\\intro2robo_final\\outputs\\calibration_overhead-c920_20261209T005559638787Z\\intrinsics_candidate.json",
+  "grid_spec": "C:\\Users\\conno\\Downloads\\robotics_final\\intro2robo_final\\config\\plate_grid_points_1inch_candidate.json",
+  "output": "C:\\Users\\conno\\Downloads\\robotics_final\\intro2robo_final\\outputs\\elevated_board_20261209T012327414475Z",
+  "anchor_ids": [
+    0,
+    23
+  ],
+  "heldout_corner_ids": [
+    0,
+    3,
+    20,
+    23
+  ],
+  "robot_motion_authorized": false,
+  "image_sha256": "df008db3fc76b2c16960bf2f125fb7d6f9ba80d44e4b55dc9a940753ebd48b23",
+  "intrinsics_sha256": "ccb781f3da71e38b6245f908741b072c4fcc3d17be7f53735416e98774568887",
+  "grid_sha256": "97fa9b0caa7693926aab09dc8dbef1217400b0904f3878b8f434cdaddd48356a",
+  "observation": {
+    "valid": true,
+    "reason": "ok",
+    "corners_px": [
+      [
+        994.3593139648438,
+        351.3244323730469
+      ],
+      [
+        1022.4048461914062,
+        385.12841796875
+      ],
+      [
+        1050.6622314453125,
+        418.6085510253906
+      ],
+      [
+        1078.032470703125,
+        451.8246765136719
+      ],
+      [
+        962.3843994140625,
+        381.6433410644531
+      ],
+      [
+        990.6181640625,
+        415.5506286621094
+      ],
+      [
+        1019.7221069335938,
+        449.35894775390625
+      ],
+      [
+        1048.4014892578125,
+        482.7411193847656
+      ],
+      [
+        930.10595703125,
+        412.3692321777344
+      ],
+      [
+        958.7351684570312,
+        446.40264892578125
+      ],
+      [
+        987.6045532226562,
+        480.07965087890625
+      ],
+      [
+        1016.827880859375,
+        513.703857421875
+      ],
+      [
+        897.073974609375,
+        443.4957580566406
+      ],
+      [
+        926.464111328125,
+        477.6549072265625
+      ],
+      [
+        955.280029296875,
+        511.4381103515625
+      ],
+      [
+        983.8308715820312,
+        544.8532104492188
+      ],
+      [
+        863.6192626953125,
+        474.6513366699219
+      ],
+      [
+        893.5899047851562,
+        509.152587890625
+      ],
+      [
+        922.7427978515625,
+        543.056640625
+      ],
+      [
+        951.438720703125,
+        576.4814453125
+      ],
+      [
+        830.0841674804688,
+        506.5879821777344
+      ],
+      [
+        859.6431884765625,
+        540.8817138671875
+      ],
+      [
+        889.47216796875,
+        575.0738525390625
+      ],
+      [
+        918.5939331054688,
+        608.71337890625
+      ]
+    ],
+    "charuco_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ],
+    "marker_ids": [
+      30,
+      28,
+      25,
+      34,
+      33,
+      31,
+      27,
+      29,
+      23,
+      32,
+      26,
+      20,
+      24,
+      18,
+      21,
+      19,
+      22
+    ],
+    "corner_count": 24,
+    "blur_score": 539.9444563726731,
+    "span_fraction_xy": [
+      0.1937096118927002,
+      0.3574846479627821
+    ],
+    "center_fraction_xy": [
+      0.7471254348754883,
+      0.6655541314019098
+    ]
+  },
+  "camera_metadata": {
+    "source_kind": "webcam_index",
+    "backend": "DSHOW",
+    "camera_identity_source": "user_selected_profile; serial not independently verified",
+    "profile": {
+      "schema_version": 1,
+      "camera": "overhead",
+      "device_label": "logitech_c920_overhead",
+      "model": "Logitech C920 Pro HD",
+      "image_size_px": [
+        1280,
+        720
+      ],
+      "fourcc": "MJPG",
+      "fps": 30,
+      "stream_description": "1280x720 at 30 fps, MJPEG requested, raw decoded BGR with no software crop/mirror/rotation/undistortion",
+      "controls": {
+        "autofocus": 0,
+        "focus": 0,
+        "exposure": -6,
+        "auto_white_balance": 0,
+        "white_balance_temperature": 2534,
+        "zoom": 100
+      },
+      "note": "Stationary overhead C920 option. Same raw 1280x720 mode; confirm focus at new working distance. A changed focus/zoom requires new intrinsics. New mount/base registration and HSV review are required. This profile is not a measured calibration."
+    },
+    "stream_requests": {
+      "height": {
+        "requested": 720,
+        "setter_returned_success": true,
+        "already_matched": false
+      },
+      "width": {
+        "requested": 1280,
+        "setter_returned_success": true,
+        "already_matched": false
+      },
+      "fourcc": {
+        "requested": "MJPG",
+        "setter_returned_success": true,
+        "already_matched": false
+      },
+      "fps": {
+        "requested": 30.0,
+        "setter_returned_success": true,
+        "already_matched": false
+      }
+    },
+    "control_requests": {
+      "autofocus": {
+        "requested": 0.0,
+        "setter_returned_success": true,
+        "already_matched": false
+      },
+      "focus": {
+        "requested": 0.0,
+        "setter_returned_success": null,
+        "already_matched": true
+      },
+      "exposure": {
+        "requested": -6.0,
+        "setter_returned_success": true,
+        "already_matched": false
+      },
+      "auto_white_balance": {
+        "requested": 0.0,
+        "setter_returned_success": true,
+        "already_matched": false
+      },
+      "white_balance_temperature": {
+        "requested": 2534.0,
+        "setter_returned_success": true,
+        "already_matched": false
+      },
+      "zoom": {
+        "requested": 100.0,
+        "setter_returned_success": null,
+        "already_matched": true
+      }
+    },
+    "reported_controls": {
+      "autofocus": 2.0,
+      "focus": 0.0,
+      "exposure": -6.0,
+      "auto_exposure": -1.0,
+      "auto_white_balance": 0.0,
+      "white_balance_temperature": 2534.0,
+      "zoom": 100.0
+    },
+    "reported_fourcc": "YUY2",
+    "reported_fps": 30.00003000003,
+    "warnings": [
+      "FOURCC readback YUY2 differs from requested MJPG; backend readback can describe the decoded transport, so verify the enumerated device mode"
+    ],
+    "note": "Control readbacks depend on backend; zero may mean unsupported. Network buffering/exposure age cannot be established here. Source URL/credentials are not recorded."
+  }
+}

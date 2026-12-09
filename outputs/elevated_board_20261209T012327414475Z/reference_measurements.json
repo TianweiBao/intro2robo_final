@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "capture": "C:\\Users\\conno\\Downloads\\robotics_final\\intro2robo_final\\outputs\\elevated_board_20261209T012327414475Z\\capture.json",
+  "face_up_and_level_checked": false,
+  "camera_plate_base_unchanged": false,
+  "reference_uncertainty_mm": null,
+  "instructions": [
+    "Do not fill any value from camera predictions.",
+    "Measure each identified intersection using a plumb line or square.",
+    "Plate +X: from row 1..9 toward holes 14/10.",
+    "Plate +Y: along the numbered row from 9 toward 1.",
+    "Offsets are signed millimeters from chosen hole center to vertical anchor projection.",
+    "Height is intersection TOP above metal plate TOP, not tabletop.",
+    "Board must stay fixed after capture; measure/check level at all four patterned corners."
+  ],
+  "anchors": [
+    {
+      "corner_id": 0,
+      "plate_hole": null,
+      "offset_plate_xy_mm": [
+        null,
+        null
+      ],
+      "height_above_plate_mm": null
+    },
+    {
+      "corner_id": 23,
+      "plate_hole": null,
+      "offset_plate_xy_mm": [
+        null,
+        null
+      ],
+      "height_above_plate_mm": null
+    }
+  ]
+}
