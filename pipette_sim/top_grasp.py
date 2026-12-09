@@ -484,7 +484,8 @@ def collision_zones(rim_base_m, settings, side_rack_level=None):
                                  min_z_m=float(rim[2]+c["rim_margin_m"]))])
 
 
-def plan_top_grasp_hover(model, current_joints_deg, rim_base_m, tip_in_tool_m, settings, *, side_rack_level=None):
+def plan_top_grasp_hover(model, current_joints_deg, rim_base_m, tip_in_tool_m, settings, *, side_rack_level=None,
+                         extra_keep_above=None):
     """Joint move to a vertical pre-hover above the opening, then a vertical descent to hover.
 
     Returns the best plan (least joint travel among plans that pass all checks)
@@ -501,6 +502,9 @@ def plan_top_grasp_hover(model, current_joints_deg, rim_base_m, tip_in_tool_m, s
     current = wrap_deg(current_joints_deg)
     tip_hover = rim+[0, 0, hover["clearance_above_rim_mm"]/1000]
     zones = collision_zones(rim, settings, side_rack_level)
+    # Extra obstacles (e.g. the source rack when moving to the dish) are never relaxed
+    # for the final descent.
+    zones["keep_above"] += [dict(zone, relax_for_final_descent=False) for zone in (extra_keep_above or [])]
     yaws = np.arange(*settings["tool"]["yaw_search_deg"])
     allowed = settings["tool"].get("allowed_yaw_deg")
     if allowed:
@@ -620,6 +624,7 @@ def _evaluate(model, current, current_xyz, current_rotation, candidate, tip_in_t
     # final_descent_rim_margin_m (must stay below the hover clearance).
     final_margin = settings["collision"].get("final_descent_rim_margin_m", settings["collision"]["rim_margin_m"])
     descent_zones = dict(zones, keep_above=[dict(z, min_z_m=z["min_z_m"]-settings["collision"]["rim_margin_m"]+final_margin)
+                                            if z.get("relax_for_final_descent", True) else z
                                             for z in zones["keep_above"]])
     descent = check_cartesian_move(model, candidate["transit_deg"], transit_tool, hover_tool, rotation, tip_in_tool,
                                    descent_zones)

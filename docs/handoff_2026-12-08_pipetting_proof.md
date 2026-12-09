@@ -3,6 +3,32 @@
 Updated 2026-12-09 (America/New_York). Maintain current state, evidence and next
 actions; distinguish offline work from physical validation.
 
+## CURRENT: transfer to dish + dispense (dry-validated on hardware, 2026-12-09)
+
+After a completed aspiration (tip back 10mm above the tube) `scripts/run_top_grasp_transfer.py
+--aspiration-report <cycle report.json | hover plan.json run with --aspirate-after-hover>`
+captures the overhead C920, finds dish tag 14 (DICT_4X4_50), and plans (no motion by default):
+vertical lift to source rim+25mm -> checked joint move over the dish (transit never lower than the
+lift height; the source rack stays a NON-relaxed keep-out) -> vertical descent to tip 25mm above
+the dish rim -> DISPENSE, dwell 1s, RESET (release in air). `--execute` needs ONE typed DISPENSE
+approval before any motion, then `--dry-actuator` (timed waits, no serial) or `--motor-port`
+(POC firmware only, port opened only above the dish). The route is re-planned from measured joints
+after the lift (refused if yaw changes >30deg). One approved transfer per aspiration
+(`outputs/transfer_claims/`). Code: `pipette_sim/top_grasp_transfer.py`,
+`config/top_grasp_transfer.json` (dish heights APPROXIMATE: tag -9.5mm, rim +1.3mm vs plate top;
+dish XY uses the tag centre at tag height, rim-height affine correction NOT applied).
+Offline: `tests/test_top_grasp_transfer.py` 9 pass (dry sequence, cancel, moved robot, yaw change,
+failed route, off-point refusal, POC verbs, tag projection, real-model plan from the blue hover).
+HARDWARE DRY RUN OK (no liquid, no serial): blue hover `outputs/transfer_dry_blue_hover/` ->
+dry cycle `outputs/transfer_dry_blue_cycle/` (endpoints <=0.6mm) -> plan `outputs/transfer_dry_plan/`
+-> `outputs/transfer_dry_exec/` status dispensed_above_dish, robot-telemetry tip error
+(-0.9, 0.3, -0.1)mm vs the tag-derived dispense point; operator: "it worked perfectly". Second complete
+dry cycle on RED (rack moved; blue at raw Y106 was refused as outside the affine correction area):
+`outputs/transfer_dry2_red_hover/`, `_red_cycle/` (endpoints <=0.8mm), `transfer_dry2_plan/`,
+`transfer_dry2_exec/` dispensed_above_dish, tip error (-0.5, 0.4, -0.1)mm, dish tag (299,-89)mm.
+Keep the dish X<=~400mm and >=~13cm from the rack. Dish descent ~180mm at 3mm/s. Wet run still blocked by
+/dev/ttyUSB0 permission.
+
 ## CURRENT: approval-gated insertion / aspiration implementation (2026-12-09)
 
 User reports centred physical hover, then reduced carried mass to0.4kg and
@@ -120,7 +146,24 @@ State (hardware):
   rating, operator-accepted; shaky descent). Kortex payload cannot be set: SetPayloadInformation
   refused for any mass ("Control: Not permitted"); payload 0, tool transform unchanged
   (`scripts/set_kortex_payload.py`, dry-run default).
-- CURRENT tip calibration: tip_03b `outputs/top_grasp_tip_03b/tip_calibration_20261209T093043073628Z.json`
+- FIRST HARDWARE INSERTION (DRY, no liquid, no actuator): `outputs/dry_insert_red_cycle/`
+  from hover `outputs/dry_insert_red_hover_tip04/` (operator confirmed centred + cable clear).
+  `run_top_grasp_aspiration.py --operator-verified-alignment --dry-actuator --execute`: tip down
+  30mm to 20mm below red rim and back; endpoint errors <=0.25mm (robot telemetry + tip_04), max
+  lateral drift in corridor reported in report; PREPARE/ASPIRATE were 2.8s waits, no serial
+  port opened. Second dry run, hover+cycle back-to-back at operator request (blue, rack moved;
+  pre-checked ring whole/cable clear/inside fitted area): `outputs/dry_insert_blue_hover_tip04/`,
+  `outputs/dry_insert_blue_cycle/`, endpoints <=0.35mm, drift <=1.0mm. Wet/actuated cycle still blocked by /dev/ttyUSB0 permission (needs labadmin to
+  add labuser to dialout) and unconfirmed Nano firmware.
+- CURRENT tip calibration: tip_04 `outputs/top_grasp_tip_04/tip_calibration_20261209T112458276435Z.json`
+  (after the 0.68->0.4 kg end-effector change the pipette had shifted ~4.6mm laterally in the
+  grip; red hover missed ~8mm -X/5mm -Y). Operator centred the tip over the red and blue
+  openings (rim height or ~10mm above) at 2 headings each (90deg apart): tip_in_tool
+  (1.1,-29.8,190.1)mm, rms 1.6/max 1.7mm, ACCEPTED hover_only (hover yaw-spread gate now 85deg;
+  standard keeps 90). Red opening from tip_04 agrees with camera+affine target within ~1.5mm, so
+  the camera correction was not the cause. Aspiration `operator_verified_path` is still bound to
+  tip_03b's SHA and will refuse until re-confirmed for tip_04.
+- Previous tip calibration: tip_03b `outputs/top_grasp_tip_03b/tip_calibration_20261209T093043073628Z.json`
   (post-regrip rack-top dot touches, headings -90/+90/180, touches 2,4 excluded). tip_in_tool
   ~(1.4,-36.4,189.5)mm, XY rms 1.5/max 2.2mm, ACCEPTED hover_only. Touched surface taken as
   181.61mm above plate: tip_03 (same touches at documented rack top 171.45) hovered 20mm instead
@@ -418,7 +461,7 @@ offline candidate joint values as an unchecked Home/stored joint action.
 
 User wants a supervised hover trial before deciding on dry insertion. Ultimate
 proof: locate movable rack, select color, align tip, insert20mm, aspirate and
-withdraw. Dish dispensing is outside scope. No autonomous hardware insertion
+withdraw, then transfer and dispense above the dish (see CURRENT transfer section). No autonomous hardware insertion
 has succeeded, and the imported calibration work did not send robot motion. See current-client validation above.
 
 **Pipette now grasped from the top (vertical); tip calibration for it is

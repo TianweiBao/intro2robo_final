@@ -54,6 +54,12 @@ def load_hover_context(path):
     return report,settings,calibration
 
 
+def dry_actuator(firmware,monitor):
+    from pipette_sim.serial_pipette import DryActuator
+    protocol='LEGACY_SERVO_READER_CYCLE' if firmware=='legacy' else 'PIPETTE_POC_V1'
+    return DryActuator(protocol,monitor=monitor)
+
+
 def cycle_settler(robot,options):
     from scripts.kinova_feedback_z import settled_pose
     def settle(check):
@@ -75,9 +81,12 @@ def main():
     parser.add_argument('--ip',default='192.168.1.10')
     parser.add_argument('--username',default='admin')
     parser.add_argument('--execute',action='store_true')
+    parser.add_argument('--dry-actuator',action='store_true',
+                        help='no Nano: insert/dwell/withdraw only; PREPARE/ASPIRATE become timed waits, nothing sent')
     parser.add_argument('--output-dir',type=Path)
     args=parser.parse_args()
-    if args.execute and not args.motor_port:parser.error('--execute requires --motor-port')
+    if args.execute and not (args.motor_port or args.dry_actuator):parser.error('--execute requires --motor-port or --dry-actuator')
+    if args.motor_port and args.dry_actuator:parser.error('--dry-actuator excludes --motor-port')
     source,settings,calibration=load_hover_context(args.hover_report)
     options=json.loads(args.cycle_config.read_text())
     options['insertion_depth_below_rim_mm']=args.insertion_depth_mm
@@ -123,12 +132,18 @@ def main():
             save()
         execute_aspiration_cycle(robot,source['target']['rim_base_m'],calibration,settings,options,
             cycle,save_cycle,settle=cycle_settler(robot,options),
-            motor_factory=lambda monitor:open_motor(args.motor_port,options['motor_firmware'],monitor),
+            motor_factory=(lambda monitor:dry_actuator(options['motor_firmware'],monitor)) if args.dry_actuator else
+                          (lambda monitor:open_motor(args.motor_port,options['motor_firmware'],monitor)),
             claim=lambda:claim_hover_cycle(ROOT,args.hover_report,output/'report.json'))
-        print('Result:',cycle['status'],'(actual liquid volume is not measured)',flush=True)
+        if args.dry_actuator:
+            cycle.update(dry_actuator=True,pipette_actuated=False,
+                         dry_note='No serial port opened and no pipette command sent; actuator phases were timed waits.')
+            report.update(dry_actuator=True,pipette_actuated=False);save()
+        print('Result:',cycle['status'],'(DRY: no pipette command)' if args.dry_actuator else '(actual liquid volume is not measured)',flush=True)
         return 0
     except (Exception,KeyboardInterrupt) as exc:
         if 'cycle' not in report:report.update(status='cycle_preflight_refused',reason=str(exc))
+        if args.dry_actuator:report.update(dry_actuator=True,pipette_actuated=False)
         print('STOPPED:',exc,file=sys.stderr,flush=True)
         return 1
     finally:

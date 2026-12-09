@@ -25,13 +25,15 @@
   "settle_angle_range_deg": 0.3,
   "motor_firmware": "poc",
   "operator_verified_path": {
-    "tip_calibration_sha256": "76ad8adaf47ac4da8b7ae878ca41579a3d939cb3a0dd2e87dba97871a57b5329",
+    "tip_calibration_sha256": "6ba3b390ec7fc3b7318b20619506ba17dc91092a74d8339d4e3e13fdbacc8e7f",
     "safe_depth_below_rim_mm": 20.0,
     "hover_clearance_mm": 10.0,
     "tip_fit_at_depth_confirmed": true,
     "bottom_clearance_at_depth_confirmed": true,
-    "evidence": "User confirmed on 2026-12-09: taper will not interfere until nearly 100 mm inside; tube is substantially deeper than the tapered tip; initial hover clearance is 10 mm. Claim limited to requested 20 mm insertion, not 100 mm.",
-    "supporting_model": "models/assets/TubeRoboFinal.stl; config/rack_layout.json; nominal bore 17 mm and rim-to-inner-floor depth 130 mm. CAD corroboration, not a new hardware measurement."
+    "evidence": "User confirmed on 2026-12-09: taper will not interfere until nearly 100 mm inside; tube is substantially deeper than the tapered tip; initial hover clearance is 10 mm. Claim limited to requested 20 mm insertion, not 100 mm. | Re-confirmed by user 2026-12-09 for tip_04 (pipette shifted ~6.5 mm laterally after end-effector lightening, length unchanged): tip still fits 20 mm below rim with plenty of depth below.",
+    "supporting_model": "models/assets/TubeRoboFinal.stl; config/rack_layout.json; nominal bore 17 mm and rim-to-inner-floor depth 130 mm. CAD corroboration, not a new hardware measurement.",
+    "previous_tip_calibration_sha256": "76ad8adaf47ac4da8b7ae878ca41579a3d939cb3a0dd2e87dba97871a57b5329",
+    "tip_calibration": "outputs/top_grasp_tip_04/tip_calibration_20261209T112458276435Z.json"
   },
   "hardware_measurements": {
     "payload_kg": 0.4,

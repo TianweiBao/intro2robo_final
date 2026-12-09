@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import numpy as np
 
-from pipette_sim.serial_pipette import LegacyCyclePipette, SerialPipette
+from pipette_sim.serial_pipette import DryActuator, LegacyCyclePipette, SerialPipette
 from pipette_sim.top_grasp_aspiration import (cycle_plan,qualification_blockers,
     execute_aspiration_cycle,claim_hover_cycle,open_motor,validate_vertical_paths)
 
@@ -385,4 +385,17 @@ class PocCycleTest(unittest.TestCase):
         self.assertEqual(len(order),5)
         self.assertAlmostEqual(robot.moves[0][0]['z_m']-robot.moves[1][0]['z_m'],-.030,places=6)
         self.assertTrue(wire.closed)
+
+    def test_dry_actuator_runs_motion_without_any_serial(self):
+        self.options['motor_firmware']='poc'
+        motors=[]
+        def factory(monitor):
+            motor=DryActuator('PIPETTE_POC_V1',monitor=monitor,clock=self.clock.now,pause=self.clock.pause)
+            motors.append(motor);return motor
+        self.factory=factory
+        report=self.execute()
+        self.assertEqual(report['status'],'aspiration_command_completed_at_hover')
+        self.assertEqual([c['operation'] for c in motors[0].commands],['PREPARE','ASPIRATE'])
+        self.assertTrue(all(c['status']=='dry_no_command_sent' for c in motors[0].commands))
+        self.assertEqual(len(self.robot.moves),2)
 
