@@ -1,0 +1,163 @@
+CURRENT RECORDED QUALIFICATIONS (2026-12-09)
+=============================================
+User now reports0.4kg carried mass, unchanged pipette seating and a successful
+full press/release test in air on the current setup. Recorded in the candidate
+config with operator provenance. Together with operator-confirmed10mm hover,
+20mm fit/bottom clearance and --operator-verified-alignment, the saved-data
+preflight now lists NO qualification blockers. Older0.68kg/missing-bench statements
+below are historical and superseded. Runtime guards still run; no hardware wet
+cycle or current payload write was performed by the agent.
+
+APPROVAL-GATED TOP-GRASP ASPIRATION
+==================================
+Implemented/offline-tested only. No wet or hardware insertion validation.
+User reports successful centred hover and requests20mm BELOW THE TUBE RIM.
+Current actuator: servo_reader.ino, one ASCII '1', full press/release cycle.
+
+OPERATOR-VERIFIED XY ALIGNMENT
+------------------------------
+User explicitly wants the hover approval to verify actual tip centering.
+Add --operator-verified-alignment to either aspiration entry point. The accepted
+hover tip calibration is then used as the geometric reference without requiring
+standard-grade XY residuals. The ASPIRATE prompt explicitly requires inspection
+of the ACTUAL empty tip over the ACTUAL opening. No calibration grade/flags are
+modified or promoted. The insertion holds current X/Y rather than correcting a
+model-vs-image offset. If not centred, cancel and re-establish a fresh hover;
+do not move the arm while an approval prompt is pending.
+
+Recorded operator path confirmation (2026-12-09): user confirms no taper
+interference at20mm (reported onset nearly100mm), sufficient tube bottom
+clearance, and actual hover clearance10mm. Config.operator_verified_path stores
+this evidence for the current tip-calibration SHA only. The tube model has17mm
+nominal bore and130mm rim-to-inner-floor depth; this is corroboration, not a new
+hardware measurement. Only the requested20mm is qualified by this record.
+
+In operator mode WITH that record, travel is10+20=30mm from the actual starting
+tool pose, then back to the same pose. Absolute tip-length/rim-Z calibration
+does not determine this relative travel. The original calibrated rim and inferred
+relative rim are both saved, with depth_reference=operator_confirmed_hover_clearance.
+No calibration file or accepted/insertion-grade flag is modified. A changed tip
+calibration invalidates the physical path confirmation and requires re-confirming.
+Without that record, the original diameter/rim-height requirements remain.
+
+Payload rating, actuator bench evidence, strict stillness and all runtime guards
+still apply. The recorded0.68kg load and missing actuator evidence remain
+preflight blockers; they are not established by the geometry confirmations.
+
+NORMAL SEQUENCE
+---------------
+1. Reach the selected tube's hover using the existing top-grasp planner/executor.
+2. Read the actual hover pose and save commanded/measured anchors. Validate the
+   vertical insertion AND return paths, tool frame, faults, grip/tip qualification,
+   tube clearance, payload and actual rim-height measurement.
+3. Display depth below rim, TOTAL travel from the actual hover, and the full
+   operation. Ask for typed ASPIRATE. Any other response/EOF cancels at hover:
+   no new arm motion, no serial connection, no actuator command.
+4. After approval, recheck the pose/joint branch/tool/faults and claim this hover
+   session for ONE attempt. Open the selected Nano port while the tip is in air.
+   Opening a Nano can reset its servo; even that connection is approval-gated.
+5. Descend vertically, fixed X/Y/orientation, to rim Z minus20mm. From10mm above
+   the rim, total descent is30mm, not20mm. No lateral alignment while inserting.
+6. Check the inserted endpoint. Send EXACTLY ONE byte b'1' through the existing
+   LegacyCyclePipette adapter and wait for 'Cycle complete'. No automatic retry.
+7. Dwell1s and withdraw vertically to the saved ORIGINAL hover command/reference.
+   Leave the plunger released. No extra press/reset/dispense or gripper operation.
+
+Full stroke is a commanded mechanism action, NOT measured aspirated volume or
+proof that the tip contains liquid. The selected pipette volume and actual fill
+must be independently checked. Adequate liquid at the chosen depth is an operator
+condition in the ASPIRATE approval; no liquid-level sensor has been added.
+
+LEGACY ACTUATOR LIMITATIONS
+---------------------------
+The legacy sketch cannot hold a pre-pressed plunger. Its single cycle presses
+WHILE IMMERSED (expelling air), then releases to draw liquid. This is a limited
+full-stroke proof, not conventional independently phased/volume-calibrated
+pipetting. It has no firmware identity/STOP operation: a cycle already started
+finishes even if the robot stops or Python times out. The report records this.
+Separate actuator power may require operator intervention. No firmware is changed
+by this feature. Optional poc mode supports the existing independent phases;
+never select it unless that firmware is actually uploaded.
+
+SETUP / QUALIFICATION
+---------------------
+New candidate config: config/top_grasp_aspiration_candidate.json.
+It preserves existing top_grasp_hover.json and all calibration datasets.
+Defaults:20mm below rim (hard max20), insert1mm/s, withdraw2mm/s, dwell1s.
+Insertion requires strict stillness and tighter tip/height/path checks than hover.
+It does NOT inherit the hover-specific removal of the stillness check.
+
+Default calibrated mode refuses the saved tip_03b calibration: grade is
+hover_only and insertion_qualified=false, with XY rms1.53/max2.23mm. Hover success
+does not promote it to insertion-qualified. Recalibrate with standard gates, or
+use the explicitly operator-verified XY mode above, and
+independently validate rim Z. The recorded0.68kg/slipping assembly must be fixed;
+candidate payload requires an actual measured load within the0.5kg rating.
+Enter ACTUAL measurements/evidence in a separate qualified cycle config:
+payload, tube inner diameter, tip outer diameter where it crosses the rim at the
+requested depth, independently safe insertion depth, rim-height check error,
+and successful in-air actuator full-stroke bench test evidence. Nulls refuse
+execution. Do not edit a calibration grade/accepted flag to force qualification.
+Measured radial clearance must cover the configured lateral-error allowances.
+The saved rim/TCP height ambiguity and unvalidated new rack locations remain
+physical blockers until measured. Full fixture/cable collision geometry is not
+modeled; route/operator clearance review is still required.
+
+List available serial ports without opening them:
+python -m serial.tools.list_ports -v
+Install requirements-hardware.txt in the hardware Python environment if needed.
+
+AFTER AN ALREADY COMPLETED HOVER
+-------------------------------
+Saved-data preview: NO robot/serial connection, no movement. Example using the
+last completed blue hover; it reports existing qualification blockers:
+
+python scripts/run_top_grasp_aspiration.py --hover-report outputs/rim_target_points/rackD_exec_blue_retry/plan.json
+
+Replace that report with the ACTUAL latest successful hover for the unchanged
+pipette, camera, target and tool frame. Hash changes/stopped/planned-only hover
+reports are rejected. An old report is never a command to reposition the arm.
+
+AFTER physical qualification, use your actual motor port and qualified config:
+
+python -u scripts/run_top_grasp_aspiration.py --hover-report PATH_TO_LATEST_HOVER/plan.json --cycle-config PATH_TO_QUALIFIED_CYCLE_CONFIG.json --insertion-depth-mm 20 --motor-port /dev/ttyUSB0 --execute
+
+The live robot must still match the saved hover within0.5mm/0.2deg. The program
+then asks ASPIRATE after live preflight; --execute does not grant that approval.
+Use the actual port, not the example blindly. Servo reset on port open is deferred
+until approval. Reports: outputs/top_grasp_aspiration_<utc>/report.json.
+
+ONE COMMAND: HOVER, THEN SEPARATELY APPROVE THE CYCLE
+---------------------------------------------------
+Add these options to the successful plan_top_grasp_hover.py invocation:
+
+--aspirate-after-hover --insertion-depth-mm 20 --aspiration-config PATH_TO_QUALIFIED_CYCLE_CONFIG.json --motor-port /dev/ttyUSB0
+
+Keep the existing --execute --live-robot --confirm-route-clear and tip-calibration
+arguments. The existing HOVER permission precedes the approach. A NEW ASPIRATE
+permission is requested only after reaching initial hover. An unqualified cycle
+is refused before even starting hover movement when this option is requested.
+Without --execute, the planner produces an offline cycle preview/blocker list;
+the existing hover-only invocation remains unchanged when the option is absent.
+
+STOPS / CANCELLATION / REPLAY
+----------------------------
+Any fault, lateral deviation, tilt, depth overshoot, unstable pose, bad endpoint,
+missing motor acknowledgement or Ctrl+C stops the robot without a correction or
+blind recovery/withdrawal. The tip MAY STILL BE INSERTED. A legacy cycle may still
+finish. Do not start another cycle or an old Home action; inspect/recover under
+operator control. There is no automatic recovery from an unknown actuator state.
+
+An approved attempt consumes its hover-session claim in
+outputs/aspiration_cycle_claims/. The same hover cannot silently repeat a motor
+cycle, including after failure. Cancellation BEFORE approval consumes nothing.
+Do not delete claims to force a replay; inspect tip contents/physical state and
+create a genuinely fresh supervised hover session before a new attempt.
+
+TESTS
+-----
+python -m unittest discover -s tests -p test_top_grasp_aspiration.py
+Tests use injected robot/serial objects and a real MuJoCo offline path check;
+they do not connect to hardware. Covers approval/cancel, exact single-byte
+legacy action, depth semantics, fixed return, qualification gates, hash checks,
+timeout/fault stops, replay prevention, and no reset/dispense on withdrawal.

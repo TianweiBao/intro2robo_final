@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "scope": "overhead_c920_supervised_hover_trial_bundle",
+  "intrinsic_review": {
+    "training_rms_px": 0.2754,
+    "heldout_rms_px": 0.3055,
+    "train_views": 36,
+    "check_views": 12,
+    "working_region_coverage_complete": true
+  },
+  "registration_review": {
+    "elevated_excluded_check_max_mm": 1.072,
+    "plate_excluded_check_max_mm": 4.3,
+    "passes_combined_review": false
+  },
+  "independent_physical_check": {
+    "hole": 9,
+    "height_above_plate_mm": 180,
+    "xy_error_mm": 4.17308905101227,
+    "source": "outputs/overhead_height_check_20261209T020200555315Z/report.json"
+  },
+  "measured_grid_pitch_mm": 25.4,
+  "reported_rim_height_above_plate_mm": 181.61,
+  "default_hover_clearance_mm": 20,
+  "mount_changed": true,
+  "mount_installation_confirmed": false,
+  "new_tip_teach_available": false,
+  "accepted_for_insertion": false,
+  "robot_motion_sent": false,
+  "notes": [
+    "Portable candidate inputs only; does not qualify full workspace accuracy",
+    "Do not use old wrist controller or teach for changed mount",
+    "First trial uses manual fixed-orientation XY hover planning; no automatic movement is provided"
+  ]
+}

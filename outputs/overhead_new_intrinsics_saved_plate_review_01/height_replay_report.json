@@ -1,0 +1,71 @@
+{
+  "scope": "offline_new_intrinsics_saved_plate_and_target_replay",
+  "requires_unchanged_camera_plate_base": true,
+  "training_corner_bounds_px": [
+    [
+      103.65057373046875,
+      77.1614761352539
+    ],
+    [
+      1170.5848388671875,
+      618.67333984375
+    ]
+  ],
+  "coverage_roi_missing": [],
+  "plate_heldout_max_mm": 1.7176995810498874,
+  "rows": [
+    {
+      "source": "002854732433",
+      "hole": 1,
+      "height_mm": 0.0,
+      "error_xy_mm": [
+        0.697782422444837,
+        -0.32613507899401095
+      ],
+      "error_mm": 0.7702365862664632
+    },
+    {
+      "source": "003531675323",
+      "hole": 1,
+      "height_mm": 92.3,
+      "error_xy_mm": [
+        -6.613734246268987,
+        0.6847151675112989
+      ],
+      "error_mm": 6.649083812142184
+    },
+    {
+      "source": "002630243927",
+      "hole": 1,
+      "height_mm": 180.0,
+      "error_xy_mm": [
+        4.429183089809497,
+        8.178417734333241
+      ],
+      "error_mm": 9.300762306408592
+    },
+    {
+      "source": "004107457929",
+      "hole": 9,
+      "height_mm": 92.3,
+      "error_xy_mm": [
+        3.238340400540496,
+        2.65512391690978
+      ],
+      "error_mm": 4.1876642133675315
+    },
+    {
+      "source": "004345453923",
+      "hole": 14,
+      "height_mm": 92.3,
+      "error_xy_mm": [
+        -0.37872585839515693,
+        6.929193324880983
+      ],
+      "error_mm": 6.939535532684613
+    }
+  ],
+  "accepted_for_hardware": false,
+  "robot_motion_authorized": false,
+  "note": "Previously inspected saved images only; fresh live validation and scene stability confirmation remain required"
+}

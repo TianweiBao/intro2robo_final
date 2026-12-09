@@ -25,6 +25,19 @@ from pipette_sim.realsense_camera import open_calibration_camera
 from pipette_sim.calibration_display import instruction_view
 
 
+def coverage_roi_missing(observations, roi):
+    """ROI corners outside the convex hull of saved training detections."""
+    if roi is None:
+        return []
+    left, top, right, bottom = roi
+    required = [(left, top), (right, top), (right, bottom), (left, bottom)]
+    points = [point for observation in observations for point in observation['corners_px']]
+    if len(points) < 3:
+        return required
+    hull = cv2.convexHull(np.asarray(points, np.float32).reshape(-1, 1, 2))
+    return [point for point in required if cv2.pointPolygonTest(hull, point, False) < 0]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--profile', type=Path, required=True)
@@ -32,6 +45,8 @@ def main():
     parser.add_argument('--guided', action='store_true', help='S collects train then check views and finishes at the target counts')
     parser.add_argument('--train-views', type=int, default=24)
     parser.add_argument('--check-views', type=int, default=8)
+    parser.add_argument('--coverage-roi', type=int, nargs=4, metavar=('LEFT','TOP','RIGHT','BOTTOM'),
+                        help='require training corner hull to cover this raw-pixel working region')
     parser.add_argument('--output-dir', type=Path)
     parser.add_argument('--board', type=Path, default=DEFAULT_BOARD)
     parser.add_argument('--measured-square-mm', type=float,
@@ -45,6 +60,11 @@ def main():
     if args.guided and (args.train_views < 12 or args.check_views < 5):
         parser.error('Guided capture needs at least 12 train and 5 independent check views')
     profile = load_profile(args.profile)
+    if args.coverage_roi is not None:
+        left, top, right, bottom = args.coverage_roi
+        width, height = profile['image_size_px']
+        if not (0 <= left < right < width and 0 <= top < bottom < height):
+            parser.error('--coverage-roi must lie inside the raw image')
     if args.focus is not None:
         profile['controls'].update(autofocus=0, focus=args.focus)
     if args.probe and args.focus_assist:
@@ -149,6 +169,9 @@ def main():
                 cv2.aruco.drawDetectedCornersCharuco(view, np.asarray(observation['corners_px'], np.float32).reshape(-1, 1, 2),
                     np.asarray(observation['charuco_ids'], np.int32).reshape(-1, 1))
             counts = {split: sum(row['split'] == split for row in manifest['images']) for split in ('train', 'validation')}
+            missing = coverage_roi_missing(
+                [row['observation'] for row in manifest['images'] if row['split'] == 'train'], args.coverage_roi)
+            train_ready = counts['train'] >= args.train_views and not missing
             covered_cells = set()
             for row in manifest['images']:
                 center = row['observation'].get('center_fraction_xy')
@@ -164,13 +187,21 @@ def main():
             else:
                 geometry = f'center/span unavailable | covered grid cells {len(covered_cells)}/9'
             cv2.putText(view, geometry, (12, 51), cv2.FONT_HERSHEY_SIMPLEX, .5, (0, 220, 255), 1)
-            hint = (f'S save: {"TRAIN" if counts["train"] < args.train_views else "NEW CHECK POSE"} | Q quit' if args.guided else
+            hint = (f'S save: {"NEW CHECK POSE" if train_ready else "TRAIN"} | Q quit' if args.guided else
                     'C train | V check | Q quit | Fill all 9 grid cells; include span >=0.40 views')
             cv2.putText(view, hint,
                         (12, 75), cv2.FONT_HERSHEY_SIMPLEX, .5, (0, 220, 255), 1)
             cv2.rectangle(view, (0, 0), (width-1, height-1), (0, 220, 255), 3)
+            if args.coverage_roi is not None:
+                left, top, right, bottom = args.coverage_roi
+                cv2.rectangle(view, (left, top), (right, bottom), (0,180,255) if missing else (0,220,0), 2)
+                cv2.putText(view, f'TRAIN corner coverage: {4-len(missing)}/4 ROI corners', (12,100),
+                            cv2.FONT_HERSHEY_SIMPLEX, .5, (0,220,255), 1)
+                for point in missing:
+                    cv2.drawMarker(view, point, (0,0,255), cv2.MARKER_CROSS, 20, 2)
             if args.guided:
-                training = counts['train'] < args.train_views
+                # S saves training until the count AND ROI coverage are met (train_ready).
+                training = not train_ready
                 title = (f'STEP 2 - TRAINING: {counts["train"]}/{args.train_views} saved' if training else
                          f'STEP 2 - NEW CHECK POSES: {counts["validation"]}/{args.check_views} saved')
                 ready = ('READY - press S to save one photo' if observation['valid'] else
@@ -180,8 +211,9 @@ def main():
                     'Between photos: move to a NEW image position, including edges and corners.',
                     'Tilt left/right AND up/down. Use several distances, including working distance.',
                     'Hold still, then press S once. Keep the camera/tripod and lens fixed.',
-                    ('Collect 24 different training views first.' if training else
-                     'Training is complete. Use 8 NEW poses for this independent check set.'),
+                    (f'Collect {args.train_views} different training views first.' if counts['train'] < args.train_views else
+                     'Add training views covering the red-cross ROI corners.' if training else
+                     f'Training is complete. Use {args.check_views} NEW poses for this independent check set.'),
                     'After both counts are complete, fitting starts automatically. Q stops early.',
                     feedback if time.monotonic() < feedback_until else f'Board centers visited {len(covered_cells)}/9 grid areas.'
                 ]
@@ -194,7 +226,7 @@ def main():
                        color=(0,220,0) if observation['valid'] else (0,180,255)))
             key = cv2.waitKey(1) & 0xff
             if args.guided and key in (ord('s'), ord('S')):
-                key = ord('c') if counts['train'] < args.train_views else ord('v')
+                key = ord('v') if train_ready else ord('c')
             if key in (ord('q'), ord('Q'), 27) or cv2.getWindowProperty(capture_window, cv2.WND_PROP_VISIBLE) < 1:
                 break
             if key in (ord('c'), ord('C'), ord('v'), ord('V')):
@@ -224,15 +256,22 @@ def main():
                         if args.guided:
                             train_count = sum(row['split'] == 'train' for row in manifest['images'])
                             check_count = sum(row['split'] == 'validation' for row in manifest['images'])
-                            if train_count == args.train_views and check_count == 0:
+                            after_missing = coverage_roi_missing(
+                                [row['observation'] for row in manifest['images'] if row['split'] == 'train'], args.coverage_roi)
+                            if train_count >= args.train_views and not after_missing and not train_ready:
                                 print('Training complete. Use NEW board poses for the independent check set.')
-                            if train_count >= args.train_views and check_count >= args.check_views:
+                            elif train_count >= args.train_views and after_missing:
+                                print('Keep collecting TRAIN views; working-region corners not covered:', after_missing)
+                            if train_count >= args.train_views and not after_missing and check_count >= args.check_views:
                                 print('Guided capture complete.')
                                 break
             bgr, stamp = camera.read()
     finally:
         camera.close()
         cv2.destroyAllWindows()
+    if args.coverage_roi is not None and coverage_roi_missing(
+            [row['observation'] for row in manifest['images'] if row['split'] == 'train'], args.coverage_roi):
+        raise ValueError('Working-region training coverage incomplete; saved images preserved, fitting not authorized')
     return 0
 
 

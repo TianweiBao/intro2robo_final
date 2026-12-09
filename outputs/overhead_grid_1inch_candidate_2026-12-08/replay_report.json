@@ -1,0 +1,66 @@
+{
+  "scope": "offline_replay_measured_1inch_plate_grid",
+  "plate_heldout_max_mm": 1.7717289676362453,
+  "grid_pitch_mm": 25.4,
+  "active_configuration_changed": false,
+  "accepted_for_hardware": false,
+  "robot_motion_authorized": false,
+  "rows": [
+    {
+      "source": "002854732433",
+      "hole": 1,
+      "height_mm": 0.0,
+      "old_error_mm": 0.8359084108711355,
+      "candidate_error_xy_mm": [
+        0.8109751655864805,
+        -0.25219116723655677
+      ],
+      "candidate_error_mm": 0.8492826997120314
+    },
+    {
+      "source": "003531675323",
+      "hole": 1,
+      "height_mm": 92.3,
+      "old_error_mm": 11.63580355488813,
+      "candidate_error_xy_mm": [
+        -12.357340338181533,
+        -2.0937771581574367
+      ],
+      "candidate_error_mm": 12.533465722683026
+    },
+    {
+      "source": "002630243927",
+      "hole": 1,
+      "height_mm": 180.0,
+      "old_error_mm": 7.830939150779663,
+      "candidate_error_xy_mm": [
+        -8.974755156153314,
+        2.2610557808381975
+      ],
+      "candidate_error_mm": 9.255193318184247
+    },
+    {
+      "source": "004107457929",
+      "hole": 9,
+      "height_mm": 92.3,
+      "old_error_mm": 5.384151310330922,
+      "candidate_error_xy_mm": [
+        -2.255855482816871,
+        5.444298202829115
+      ],
+      "candidate_error_mm": 5.893154238663983
+    },
+    {
+      "source": "004345453923",
+      "hole": 14,
+      "height_mm": 92.3,
+      "old_error_mm": 7.863940739497677,
+      "candidate_error_xy_mm": [
+        -7.391686564272026,
+        4.272753576697596
+      ],
+      "candidate_error_mm": 8.537766299894937
+    }
+  ],
+  "note": "Same saved images/clicks, updated measured grid pitch; camera intrinsics unchanged; elevated metric validation still required."
+}

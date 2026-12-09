@@ -318,6 +318,101 @@ class CalibrationTests(unittest.TestCase):
 
 
 class CameraAdapterTests(unittest.TestCase):
+    def test_autofocus_enabled_on_first_frame_is_restored_before_return(self):
+        from pipette_sim.physical_camera import CONTROLS
+        profile = load_profile('config/camera_overhead_c920.json')
+        values = {cv2.CAP_PROP_FRAME_WIDTH:1280.,cv2.CAP_PROP_FRAME_HEIGHT:720.,
+                  cv2.CAP_PROP_FOURCC:float(cv2.VideoWriter_fourcc(*'MJPG')),cv2.CAP_PROP_FPS:30.}
+        values.update({CONTROLS[name]:float(value) for name,value in profile['controls'].items()})
+        values[cv2.CAP_PROP_AUTOFOCUS]=2.
+        fake = unittest.mock.Mock()
+        fake.isOpened.return_value=True
+        fake.getBackendName.return_value='DSHOW'
+        fake.get.side_effect=lambda prop: values[prop]
+        def setter(prop,value):
+            values[prop]=2. if prop==cv2.CAP_PROP_AUTOFOCUS and value==0 else value
+            return True
+        fake.set.side_effect=setter
+        reads=[]
+        def reader():
+            if not reads:
+                values[cv2.CAP_PROP_AUTOFOCUS]=1.
+            frame=np.full((720,1280,3),len(reads),np.uint8)
+            reads.append(frame)
+            return True,frame
+        fake.read.side_effect=reader
+        with patch('pipette_sim.physical_camera.cv2.VideoCapture',return_value=fake), \
+                patch('pipette_sim.physical_camera.time.sleep'):
+            camera=PhysicalCamera(0,profile,backend='dshow')
+            try:
+                frame,_=camera.read()
+                self.assertEqual(len(reads),4)
+                self.assertIs(frame,reads[-1])
+                self.assertEqual(values[cv2.CAP_PROP_AUTOFOCUS],2.)
+                fake.set.assert_any_call(cv2.CAP_PROP_AUTOFOCUS,0.)
+                fake.set.assert_any_call(cv2.CAP_PROP_FOCUS,0.)
+                self.assertTrue(camera.control_requests['autofocus']['startup_reapplied'])
+            finally:
+                camera.close()
+
+    def test_working_region_requires_training_corner_hull_not_just_bounds(self):
+        from scripts.capture_camera_calibration import coverage_roi_missing
+        roi = [860,160,1150,530]
+        left_only = [{'corners_px': [[253,101],[806,101],[806,665],[253,665]]}]
+        self.assertEqual(len(coverage_roi_missing(left_only,roi)),4)
+        self.assertEqual(coverage_roi_missing([{'corners_px': [[850,150],[1160,150],[1160,540],[850,540]]}],roi),[])
+        # A diagonal triangle can span the bounding box without covering its corners.
+        missing = coverage_roi_missing([{'corners_px': [[850,150],[1160,150],[850,540]]}],roi)
+        self.assertIn((1150,530), missing)
+        self.assertEqual(coverage_roi_missing([],None),[])
+
+    def test_configuration_exception_releases_camera(self):
+        fake = unittest.mock.Mock()
+        fake.isOpened.return_value = True
+        fake.set.side_effect = RuntimeError('driver setter failed')
+        with patch('pipette_sim.physical_camera.cv2.VideoCapture', return_value=fake):
+            with self.assertRaisesRegex(RuntimeError, 'driver setter'):
+                PhysicalCamera(0, load_profile('config/camera_overhead_c920.json'), backend='dshow')
+        fake.release.assert_called_once()
+
+    def test_matching_directshow_settings_do_not_rebuild_graph(self):
+        profile = load_profile('config/camera_overhead_c920.json')
+        values = {cv2.CAP_PROP_FRAME_HEIGHT: 720., cv2.CAP_PROP_FRAME_WIDTH: 1280.,
+                  cv2.CAP_PROP_FOURCC: float(cv2.VideoWriter_fourcc(*'MJPG')),
+                  cv2.CAP_PROP_FPS: 30.}
+        from pipette_sim.physical_camera import CONTROLS
+        values.update({CONTROLS[k]: float(v) for k, v in profile['controls'].items()})
+        values[cv2.CAP_PROP_AUTOFOCUS] = 2.  # DirectShow manual flag, not boolean True
+        fake = unittest.mock.Mock()
+        fake.isOpened.return_value = True
+        fake.getBackendName.return_value = 'DSHOW'
+        fake.get.side_effect = lambda prop: values[prop]
+        with patch('pipette_sim.physical_camera.cv2.VideoCapture', return_value=fake), \
+                patch('pipette_sim.physical_camera.time.sleep'):
+            camera = PhysicalCamera(0, profile, backend='dshow')
+            fake.set.assert_not_called()
+            camera.close()
+            camera.close()
+        fake.release.assert_called_once()
+
+    def test_startup_empty_samples_retry_but_running_dropout_does_not(self):
+        fake = unittest.mock.Mock()
+        fake.isOpened.return_value = True
+        fake.get.return_value = -1.
+        pixels = np.zeros((720, 1280, 3), np.uint8)
+        fake.read.side_effect = [(False, None), (True, pixels), (False, None)]
+        with patch('pipette_sim.physical_camera.cv2.VideoCapture', return_value=fake), \
+                patch('pipette_sim.physical_camera.time.sleep'):
+            camera = PhysicalCamera(0, load_profile('config/camera_overhead_c920.json'), backend='dshow')
+            try:
+                frame, _ = camera.read()
+                self.assertIs(frame, pixels)
+                with self.assertRaisesRegex(ValueError, 'frame read failed'):
+                    camera.read()
+                self.assertEqual(fake.read.call_count, 3)
+            finally:
+                camera.close()
+
     def test_capture_window_scales_complete_full_hd_frame(self):
         from scripts.capture_camera_calibration import main as capture_main
         camera = unittest.mock.Mock()

@@ -1,6 +1,8 @@
 # Geometry provenance stores byte-level SHA-256 hashes of these inputs.
 # Preserve their actual bytes across Windows/Linux checkouts.
-/config/*.json -text
+/config/*.json -text whitespace=cr-at-eol
+# Captured calibration records cross-reference exact JSON hashes too.
+/outputs/**/*.json -text whitespace=cr-at-eol
 /pipette_sim/specs.py -text
 /pipette_sim/tube_geometry.py -text
 /pipette_sim/physical_print.py -text

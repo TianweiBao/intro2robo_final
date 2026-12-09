@@ -63,6 +63,12 @@ class SerialPipette:
     def aspirate(self):
         self.command("ASPIRATE")
 
+    def dispense(self):
+        self.command("DISPENSE")
+
+    def reset(self):
+        self.command("RESET")
+
     def wait(self, seconds):
         deadline = self.clock()+seconds
         while self.clock() < deadline:
@@ -148,3 +154,46 @@ class DryPipette:
         self.commands = []
     def stop(self):
         pass
+
+
+class DryActuator:
+    """No serial port and no pipette command: each phase is a timed wait.
+
+    Lets the robot side of an approved cycle (insert -> dwell -> withdraw) run
+    without the Nano. protocol mirrors the configured firmware so the cycle's
+    sequencing is unchanged; every record is marked dry.
+    """
+
+    def __init__(self, protocol, *, stroke_s=2.8, pause=time.sleep, clock=time.monotonic, monitor=lambda: None):
+        self.protocol, self.stroke_s = protocol, stroke_s
+        self.pause, self.clock, self.monitor = pause, clock, monitor
+        self.commands = []
+
+    def _phase(self, name):
+        self.commands.append({"operation": name, "status": "dry_no_command_sent", "waited_s": self.stroke_s})
+        self.wait(self.stroke_s)
+
+    def prepare(self):
+        self._phase("PREPARE")
+
+    def aspirate(self):
+        self._phase("ASPIRATE")
+
+    def dispense(self):
+        self._phase("DISPENSE")
+
+    def reset(self):
+        self._phase("RESET")
+
+    def wait(self, seconds):
+        deadline = self.clock()+seconds
+        while self.clock() < deadline:
+            self.monitor()
+            self.pause(min(.05, max(0., deadline-self.clock())))
+
+    def stop(self):
+        pass
+
+    def close(self):
+        pass
+

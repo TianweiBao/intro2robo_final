@@ -1,0 +1,36 @@
+{
+  "scope": "independent_elevated_cross_check",
+  "hole": 9,
+  "height_above_plate_mm": 180.0,
+  "expected_base_mm": [
+    127.0,
+    101.6,
+    180.0
+  ],
+  "intrinsics": "C:\\Users\\conno\\Downloads\\robotics_final\\intro2robo_final\\outputs\\calibration_overhead-c920_20261209T005559638787Z\\intrinsics_candidate.json",
+  "registration": "C:\\Users\\conno\\Downloads\\robotics_final\\intro2robo_final\\outputs\\elevated_board_measured_fit_01\\registration_candidate.json",
+  "grid_spec": "C:\\Users\\conno\\Downloads\\robotics_final\\intro2robo_final\\config\\plate_grid_points_1inch_candidate.json",
+  "grid_pitch_m": 0.0254,
+  "reference": "Operator mechanically aligned target vertically above known hole",
+  "reference_uncertainty_quantified": false,
+  "robot_motion_authorized": false,
+  "working_height_validated": false,
+  "diagnostic_only": true,
+  "registration_passed_plate_review": false,
+  "accepted_for_hardware": false,
+  "pixel_xy": [
+    1037,
+    516
+  ],
+  "observed_base_mm": [
+    128.90263524756685,
+    105.31411514931817,
+    180.00000000000006
+  ],
+  "error_xy_mm": [
+    1.9026352475668418,
+    3.714115149318173
+  ],
+  "error_xy_norm_mm": 4.17308905101227,
+  "note": "One point only; height is assumed from ruler measurement, not measured by camera. Reference uncertainty and multiple positions remain to be checked."
+}

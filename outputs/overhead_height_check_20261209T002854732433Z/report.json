@@ -1,0 +1,31 @@
+{
+  "scope": "independent_elevated_cross_check",
+  "hole": 1,
+  "height_above_plate_mm": 0.0,
+  "expected_base_mm": [
+    125.0,
+    -100.0,
+    0.0
+  ],
+  "intrinsics": "C:\\Users\\conno\\Downloads\\robotics_final\\intro2robo_final\\outputs\\calibration_overhead-c920_20261208T231423831151Z\\intrinsics_candidate.json",
+  "registration": "C:\\Users\\conno\\Downloads\\robotics_final\\intro2robo_final\\outputs\\calibration_overhead-c920_20261208T233442049305Z\\registration_candidate.json",
+  "reference": "Plate hole center",
+  "reference_uncertainty_quantified": false,
+  "robot_motion_authorized": false,
+  "working_height_validated": false,
+  "pixel_xy": [
+    896,
+    230
+  ],
+  "observed_base_mm": [
+    125.79820440426626,
+    -100.2482188558008,
+    0.0
+  ],
+  "error_xy_mm": [
+    0.7982044042662562,
+    -0.24821885580079972
+  ],
+  "error_xy_norm_mm": 0.8359084108711355,
+  "note": "One point only; height is assumed from ruler measurement, not measured by camera. Reference uncertainty and multiple positions remain to be checked."
+}

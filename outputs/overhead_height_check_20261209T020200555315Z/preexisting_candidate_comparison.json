@@ -1,0 +1,32 @@
+{
+  "scope": "offline_comparison_preexisting_candidates_on_new_physical_observation",
+  "rows": [
+    {
+      "candidate": "registration_candidate.json",
+      "error_xy_mm": [
+        1.9026352475668418,
+        3.714115149318173
+      ],
+      "error_mm": 4.17308905101227
+    },
+    {
+      "candidate": "focal_scale_alternative.json",
+      "error_xy_mm": [
+        0.879485598637264,
+        4.156585433191834
+      ],
+      "error_mm": 4.248611229758836
+    },
+    {
+      "candidate": "focal_principal_point_alternative.json",
+      "error_xy_mm": [
+        0.24408069714310088,
+        4.998931922416211
+      ],
+      "error_mm": 5.004887186707578
+    }
+  ],
+  "active_calibration_changed": false,
+  "accepted_for_hardware": false,
+  "note": "Alternatives were fitted before this observation, but all fail existing plate checks. No offset correction or acceptance inferred."
+}

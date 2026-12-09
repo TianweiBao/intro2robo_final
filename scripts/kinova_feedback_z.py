@@ -17,7 +17,8 @@ PULSE_JOG_ENABLED = False
 
 
 def settled_pose(read_pose, check_pose, *, clock=time.monotonic, pause=time.sleep,
-                 min_wait_s=1.0, window_s=.8, timeout_s=8.0, on_sample=None):
+                 min_wait_s=1.0, window_s=.8, timeout_s=8.0, on_sample=None,
+                 position_range_m=.00015, angle_range_deg=.10, require_stillness=True):
     """Require a quiet time window; a single position sample cannot pass."""
     started = clock()
     samples = []
@@ -35,13 +36,13 @@ def settled_pose(read_pose, check_pose, *, clock=time.monotonic, pause=time.slee
             samples.pop(0)
         if now - started >= min_wait_s and len(samples) >= 5 and now - samples[0][0] >= window_s - 1e-6:
             stable = True
-            for key in pose:
+            for key in (pose if require_stillness else ()):
                 values = [p[key] for _, p in samples]
                 angular = key.startswith("theta_")
                 if angular:
                     first = values[0]
                     values = [first + (v - first + 180) % 360 - 180 for v in values]
-                limit = .10 if angular else .00015
+                limit = angle_range_deg if angular else position_range_m
                 if max(values) - min(values) > limit:
                     stable = False
                     break
