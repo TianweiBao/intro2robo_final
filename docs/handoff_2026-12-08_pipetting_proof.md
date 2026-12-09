@@ -161,7 +161,19 @@ State (hardware):
   pre-checked ring whole/cable clear/inside fitted area): `outputs/dry_insert_blue_hover_tip04/`,
   `outputs/dry_insert_blue_cycle/`, endpoints <=0.35mm, drift <=1.0mm. Wet/actuated cycle still blocked by /dev/ttyUSB0 permission (needs labadmin to
   add labuser to dialout) and unconfirmed Nano firmware.
-- CURRENT tip calibration (2026-12-09, laptop, after end-effector re-mount + threadlocked horn):
+- CURRENT tip calibration: tip_09 `outputs/top_grasp_tip_09/tip_calibration_20261209T165352612701Z.json`
+  (re-done after the servo gear slipped at PRESS_US 2500 and was re-seated; firmware now PRESS_US
+  2400 on COM5, uncommitted .ino). Rim-level centring red/blue at 35/90/145, 6 obs, none excluded:
+  tip_in_tool (-12.9,-32.9,185.1)mm, rms 1.76/max 2.59mm, ACCEPTED hover_only; red-blue 50.2mm.
+  HARDWARE hover red `outputs/top_grasp_hover_tip09_red/` almost perfectly centred (operator).
+  Aspiration operator_verified_path RE-BOUND to tip_09. run_pipetting_sequence now takes several
+  colours (`--color red blue`); camera default 0. Dish tag 14 must face upright in the overhead
+  image (|roll|<=60deg) or the transfer refuses.
+- HARDWARE-VALIDATED two-colour wet run (2026-12-09, tip_09, PRESS_US 2400, COM5, operator:
+  worked perfectly, both colours drawn and landed in dish, gear held): `outputs/pipetting_run_20261209T165610Z/`
+  red then blue; hover err <=0.5mm, insert <=0.7mm, dish descent <=1.5mm, tilt <=0.3deg; all four
+  motor commands acked per tube. Volume NOT measured.
+- PREVIOUS tip calibration (2026-12-09, laptop, after end-effector re-mount + threadlocked horn):
   tip_08 `outputs/top_grasp_tip_08/tip_calibration_20261209T153950766114Z.json`, rim-level
   centring (181.61) red/blue, headings ~35/90/145; obs 1 (extra red at 75deg) excluded as 7.7mm
   outlier. tip_in_tool (-16.5,-37.6,187.1)mm, XY rms 1.49/max 1.79mm, ACCEPTED hover_only. Note
@@ -185,7 +197,12 @@ State (hardware):
   --overhead-source 0 --dry` then `--motor-port COM5` instead of `--dry`. Chains hover ->
   aspiration -> transfer/dispense into outputs/pipetting_run_<utc>/, keeping each typed approval;
   refuses before motion if operator_verified_path is not bound to that tip.
-- REPO CLEANUP (local, uncommitted): unused code/configs/tests `git rm`-staged (restorable from
+- DOCS (2026-12-09, uncommitted): README rewritten as action items (sim / calibration / real test);
+  old README archived at docs/archive/README_detailed_2026-12-09.md. All media moved out of outputs/
+  into docs/media/outputs/<same path> (git-ignored; list in MOVED_FROM_OUTPUTS.txt); curated README
+  media in docs/media/. Overhead calibration tools (calibration_workflow + deps) restored after the
+  cleanup; new scripts/record_sim.py records a sim run to MP4.
+- REPO CLEANUP (committed 61ebe7f): unused code/configs/tests `git rm`-staged (restorable from
   HEAD); sim code kept as FYI (~20 old sim tests expect the removed wrist camera; robot-path tests
   93/93 pass). object_frames(.json/_physical.json) source hashes refreshed for the specs.py change
   (geometry unchanged). Old outputs archived to `outputs/archived_outputs_2026-12-09.zip`

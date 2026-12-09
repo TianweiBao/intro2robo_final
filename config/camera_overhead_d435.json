@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "camera": "overhead",
+  "device_label": "realsense_d435_overhead",
+  "model": "RealSense D435 family (verify SDK device name and serial)",
+  "image_size_px": [
+    1920,
+    1080
+  ],
+  "fps": 30,
+  "controls": {},
+  "stream_description": "RealSense SDK 1920x1080 BGR8 RGB-only; no crop/mirror/resize/depth alignment",
+  "note": "Optional RGB calibration source. SDK locks photometry after warmup; record effective controls for later HSV capture. SDK serial/name resolve D435 vs D435i. Factory distortion metadata is not silently treated as OpenCV calibration. Depth is not used for precision insertion."
+}

@@ -8,14 +8,19 @@ This wrapper only chains the existing scripts; every safety check, typed approva
 "no retry" rule stays in them. It stops at the first step that does not finish. All reports go
 under one run folder: outputs/pipetting_run_<utc>/{hover,aspiration,transfer}.
 
+Several colours (--color red blue green) repeat the three steps per tube, in that order, with
+the same tip and the same dish; each tube gets its own subfolder
+outputs/pipetting_run_<utc>/<n>_<colour>/{hover,aspiration,transfer}. The next tube's hover is
+planned from wherever the previous dispense left the arm.
+
 Before any robot connection it checks that the aspiration config's operator-verified path is
 bound to the tip calibration given here (re-bind it after every recalibration).
 
-Example (Windows laptop, overhead C920 = camera 1, Nano on COM7):
-  .venv-kinova\\Scripts\\python scripts\\run_pipetting_sequence.py --color red ^
-      --tip-calibration outputs\\top_grasp_tip_08\\tip_calibration_<utc>.json --motor-port COM7
+Example (Windows laptop, overhead C920 = camera 0, Nano on COM5):
+  .venv-kinova\\Scripts\\python scripts\\run_pipetting_sequence.py --color red blue ^
+      --tip-calibration outputs\\top_grasp_tip_08\\tip_calibration_<utc>.json --motor-port COM5
 Add --dry to run all motion with the pipette steps replaced by timed waits (no serial port).
-Add --show-commands to print the three commands without running anything.
+Add --show-commands to print the commands without running anything.
 """
 from __future__ import annotations
 
@@ -51,12 +56,13 @@ def preflight(tip_calibration: Path, depth_mm: float) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--color", required=True, choices=["red", "green", "blue"], help="source tube ring colour")
+    parser.add_argument("--color", required=True, nargs="+", choices=["red", "green", "blue"],
+                        help="source tube ring colour(s); several run one after another, in the order given")
     parser.add_argument("--tip-calibration", type=Path, required=True)
     motor = parser.add_mutually_exclusive_group(required=True)
-    motor.add_argument("--motor-port", help="Nano serial port, e.g. COM7 (POC firmware)")
+    motor.add_argument("--motor-port", help="Nano serial port, e.g. COM5 (POC firmware)")
     motor.add_argument("--dry", action="store_true", help="no serial port; pipette steps are timed waits")
-    parser.add_argument("--overhead-source", type=int, default=1, help="overhead C920 camera index (laptop: 1)")
+    parser.add_argument("--overhead-source", type=int, default=0, help="overhead C920 camera index (laptop: 0)")
     parser.add_argument("--overhead-backend", choices=["dshow", "msmf", "auto"], default="dshow")
     parser.add_argument("--insertion-depth-mm", type=float, default=20., help="depth BELOW THE RIM")
     parser.add_argument("--show-commands", action="store_true", help="print the commands only; no robot, no camera")
@@ -66,21 +72,27 @@ def main() -> int:
     if not tip.exists():
         parser.error(f"Tip calibration not found: {tip}")
     run = ROOT/"outputs"/("pipetting_run_"+datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"))
-    hover_dir, asp_dir, transfer_dir = run/"hover", run/"aspiration", run/"transfer"
     camera = ["--overhead-source", str(args.overhead_source), "--overhead-backend", args.overhead_backend]
     actuator = ["--dry-actuator"] if args.dry else ["--motor-port", args.motor_port]
     py = sys.executable
-    steps = [
-        ("1/3 HOVER", [py, "scripts/plan_top_grasp_hover.py", *camera, "--color", args.color,
-                       "--tip-calibration", str(tip), "--live-robot", "--execute", "--confirm-route-clear",
-                       "--skip-after-hover-capture", "--output-dir", str(hover_dir)]),
-        ("2/3 ASPIRATE", [py, "scripts/run_top_grasp_aspiration.py", "--hover-report", str(hover_dir/"plan.json"),
-                          "--operator-verified-alignment", "--insertion-depth-mm", str(args.insertion_depth_mm),
-                          *actuator, "--execute", "--output-dir", str(asp_dir)]),
-        ("3/3 TRANSFER + DISPENSE", [py, "scripts/run_top_grasp_transfer.py",
-                                     "--aspiration-report", str(asp_dir/"report.json"), *camera,
-                                     *actuator, "--execute", "--output-dir", str(transfer_dir)]),
-    ]
+    steps = []
+    for n, color in enumerate(args.color, 1):
+        base = run if len(args.color) == 1 else run/f"{n}_{color}"
+        hover_dir, asp_dir, transfer_dir = base/"hover", base/"aspiration", base/"transfer"
+        tag = f"{color.upper()} ({n}/{len(args.color)}) " if len(args.color) > 1 else ""
+        steps += [
+            (f"{tag}1/3 HOVER", [py, "scripts/plan_top_grasp_hover.py", *camera, "--color", color,
+                                 "--tip-calibration", str(tip), "--live-robot", "--execute",
+                                 "--confirm-route-clear", "--skip-after-hover-capture",
+                                 "--output-dir", str(hover_dir)]),
+            (f"{tag}2/3 ASPIRATE", [py, "scripts/run_top_grasp_aspiration.py", "--hover-report",
+                                    str(hover_dir/"plan.json"), "--operator-verified-alignment",
+                                    "--insertion-depth-mm", str(args.insertion_depth_mm),
+                                    *actuator, "--execute", "--output-dir", str(asp_dir)]),
+            (f"{tag}3/3 TRANSFER + DISPENSE", [py, "scripts/run_top_grasp_transfer.py",
+                                               "--aspiration-report", str(asp_dir/"report.json"), *camera,
+                                               *actuator, "--execute", "--output-dir", str(transfer_dir)]),
+        ]
     if args.show_commands:
         for name, command in steps:
             print(f"# {name}\n" + subprocess.list2cmdline(command) + "\n")

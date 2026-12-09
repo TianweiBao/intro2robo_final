@@ -25,16 +25,16 @@
   "settle_angle_range_deg": 0.3,
   "motor_firmware": "poc",
   "operator_verified_path": {
-    "tip_calibration_sha256": "c0995166756a1b5a5f7fc0153ece2367f0a28cc1a5a71710432669dd78733388",
+    "tip_calibration_sha256": "8817c271f9d33f92083f22bc79172b1fc1a6d4c0e5a8eb0d567a1efeedcf3bbb",
     "safe_depth_below_rim_mm": 20.0,
     "hover_clearance_mm": 10.0,
     "tip_fit_at_depth_confirmed": true,
     "bottom_clearance_at_depth_confirmed": true,
-    "evidence": "User confirmed on 2026-12-09: taper will not interfere until nearly 100 mm inside; tube is substantially deeper than the tapered tip; initial hover clearance is 10 mm. Claim limited to requested 20 mm insertion, not 100 mm. | Re-confirmed by user 2026-12-09 for tip_04 (pipette shifted ~6.5 mm laterally after end-effector lightening, length unchanged): tip still fits 20 mm below rim with plenty of depth below. | Re-confirmed by user (Alec) 2026-12-09 for tip_07 (rim-level centring, 2 tubes x headings 45/90/135; hover_only; tip_in_tool (-3.0,-26.5,189.2) mm; pipette unchanged): supervised red hover outputs/top_grasp_hover_20261209T141410004905Z was slightly off centre but the tip can still enter the tube; same 20 mm insertion and 10 mm hover clearance. | Re-confirmed by user (Alec) 2026-12-09 for tip_08 after end-effector removal/re-mount (horn screw threadlocked): rim-level centring, 2 tubes x headings 35/90/145, obs 1 excluded as 7.7 mm outlier; hover_only rms 1.49 max 1.79 mm; tip_in_tool (-16.5,-37.6,187.1) mm; supervised red hover outputs/top_grasp_hover_tip08_red slightly off centre but over the opening; same 20 mm insertion and 10 mm hover clearance.",
+    "evidence": "User confirmed on 2026-12-09: taper will not interfere until nearly 100 mm inside; tube is substantially deeper than the tapered tip; initial hover clearance is 10 mm. Claim limited to requested 20 mm insertion, not 100 mm. | Re-confirmed by user 2026-12-09 for tip_04 (pipette shifted ~6.5 mm laterally after end-effector lightening, length unchanged): tip still fits 20 mm below rim with plenty of depth below. | Re-confirmed by user (Alec) 2026-12-09 for tip_07 (rim-level centring, 2 tubes x headings 45/90/135; hover_only; tip_in_tool (-3.0,-26.5,189.2) mm; pipette unchanged): supervised red hover outputs/top_grasp_hover_20261209T141410004905Z was slightly off centre but the tip can still enter the tube; same 20 mm insertion and 10 mm hover clearance. | Re-confirmed by user (Alec) 2026-12-09 for tip_08 after end-effector removal/re-mount (horn screw threadlocked): rim-level centring, 2 tubes x headings 35/90/145, obs 1 excluded as 7.7 mm outlier; hover_only rms 1.49 max 1.79 mm; tip_in_tool (-16.5,-37.6,187.1) mm; supervised red hover outputs/top_grasp_hover_tip08_red slightly off centre but over the opening; same 20 mm insertion and 10 mm hover clearance. | Re-confirmed by user (Alec) 2026-12-09 for tip_09 after the servo gear slipped and was re-seated (press now 2400 us): rim-level centring, red/blue at headings 35/90/145, 6 obs, none excluded; hover_only rms 1.76 max 2.59 mm; tip_in_tool (-12.9,-32.9,185.1) mm; supervised red hover outputs/top_grasp_hover_tip09_red almost perfectly centred; same 20 mm insertion and 10 mm hover clearance.",
     "supporting_model": "models/assets/TubeRoboFinal.stl; config/rack_layout.json; nominal bore 17 mm and rim-to-inner-floor depth 130 mm. CAD corroboration, not a new hardware measurement.",
-    "previous_tip_calibration_sha256": "35bc16b64478cc252610c50ad7b31f7e8b977c5c29281a06ad559c65e7261bc1",
-    "previous_tip_calibration": "outputs/top_grasp_tip_07/tip_calibration_20261209T135652311803Z.json",
-    "tip_calibration": "outputs/top_grasp_tip_08/tip_calibration_20261209T153950766114Z.json"
+    "previous_tip_calibration_sha256": "c0995166756a1b5a5f7fc0153ece2367f0a28cc1a5a71710432669dd78733388",
+    "previous_tip_calibration": "outputs/top_grasp_tip_08/tip_calibration_20261209T153950766114Z.json",
+    "tip_calibration": "outputs/top_grasp_tip_09/tip_calibration_20261209T165352612701Z.json"
   },
   "hardware_measurements": {
     "payload_kg": 0.4,

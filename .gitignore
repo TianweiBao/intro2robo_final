@@ -9,3 +9,5 @@ data/calibration/
 .vscode/
 # Local test/runtime scratch files, never calibration evidence.
 /tmp/
+# Bulk media moved from outputs/ (large; not tracked). Curated README media live in docs/media/.
+docs/media/outputs/

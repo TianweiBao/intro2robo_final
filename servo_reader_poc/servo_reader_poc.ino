@@ -7,7 +7,7 @@
 Servo pipetteServo;
 const byte SERVO_PIN = 2;
 const int RELEASE_US = 800;
-const int PRESS_US = 2200;
+const int PRESS_US = 2400;
 int currentPosition = RELEASE_US;
 int targetPosition = RELEASE_US;
 unsigned long lastStep = 0;

@@ -55,7 +55,7 @@ def main():
             camera.lookat[:] = sim.data.body('tube_rack').xpos+[0,0,.11]
             camera.distance,camera.azimuth,camera.elevation = .40,125,-25
             renderer.update_scene(sim.data,camera=camera)
-            cv2.imwrite(str(ROOT/'docs/tube_model.png'),cv2.cvtColor(renderer.render(),cv2.COLOR_RGB2BGR))
+            cv2.imwrite(str(ROOT/'docs/media/tube_model.png'),cv2.cvtColor(renderer.render(),cv2.COLOR_RGB2BGR))
         write_json(folder/'applied_validation.json',dict(scope='active_model_documentation_RGB_detection',
             active_rack_ids=[17,11,12,13],dish_id=14,front_replaces=10,views=rows))
     finally:
