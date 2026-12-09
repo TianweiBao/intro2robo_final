@@ -112,7 +112,7 @@ def main():
         if hashlib.sha256((bundle/name).read_bytes()).hexdigest()!=expected:
             raise ValueError('Trial bundle file changed: '+name)
     if args.operation=='status':
-        print(json.dumps(read(bundle/'validation.json'),indent=2))
+        print(json.dumps(dict(bundle_validation_snapshot=read(bundle/'validation.json'), current_software=dict(execution_script='scripts/execute_overhead_hover.py', supervised_local_XY_execution_available=True, hardware_execution_validated=False, insertion_supported=False)),indent=2))
         return
     output=args.output.resolve()
     if ROOT not in output.parents or output.exists():

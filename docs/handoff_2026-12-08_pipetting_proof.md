@@ -1,6 +1,6 @@
 # Living handover: autonomous pipetting proof
 
-Updated 2026-12-08 (America/New_York). Maintain current state, evidence and next
+Updated 2026-12-09 (America/New_York). Maintain current state, evidence and next
 actions; distinguish offline work from physical validation.
 
 ## Current objective and physical state
@@ -20,8 +20,8 @@ new teach are pending; do not mark proposed mounts installed.
 Overhead C920 is physically in use, source0/DirectShow on this PC; confirm lens
 identity after reconnecting. Keep camera/focus/zoom, metal plate and robot base
 fixed. Execution controller remains WRIST-specific; do not run its old routes
-with relocated camera/remounted tool. Automatic overhead hover integration,
-current TCP relation, live joint state and route review remain unfinished.
+with relocated camera/remounted tool. Local supervised overhead XY execution is now implemented; full proof-supervisor
+integration, current TCP relation, live joint state and route review remain unfinished.
 
 Reported tube opening17mm and tip3mm imply nominal7mm radial clearance. Tip
 diameter at the rim intersection20mm from its end is not explicitly confirmed.
@@ -43,13 +43,43 @@ Complete manual trial instructions: [overhead hover trial](overhead_c920_hover_t
 fixed-angle tip/tool relation from physically known reference + actual Web App
 pose; plan checks fresh opening preview hashes, unchanged mount/orientation,
 20..50mm current tip clearance and <=30mm local XY travel. It emits manual
-Cartesian XY steps<=5mm with Z/orientation unchanged. No SDK, robot connection,
-automatic movement, descent or insertion is implemented in this path.
+Cartesian XY steps<=5mm with Z/orientation unchanged. The manual planner itself has no SDK/robot/motion calls. The separate optional
+local XY executor is now available; neither path supports descent/insertion.
 `preview_overhead_hover.py` now defaults to the stable bundle. Mount installation,
 fresh teach, live tube preview and actual manual movement remain USER PHYSICAL
-steps pending; do not mark any as completed. Automatic hover execution remains
-unfinished. Three offline planner tests verify offset conversion and rejection
+steps pending; do not mark any as completed. Local automatic XY hover execution is now implemented as described below;
+physical execution is unvalidated. Three offline planner tests verify offset conversion and rejection
 of stale mount/orientation, low clearance and far targets.
+
+## NEW requested overhead execution code
+
+`scripts/execute_overhead_hover.py` now connects through Kortex, using the new
+bundle-matched live opening preview and a NEW mount-specific fixed-angle tip
+teach. Default is read-only camera/telemetry/native-IK preflight. --execute plus
+--confirm-route-clear and typed HOVER enables short finite XY actions<=5mm at
+2mm/s, holding current Z/orientation. User manually establishes start within30mm
+XY and20..50mm above rim; no arbitrary start route, descent, insertion or motor
+commands. Old wrist teach is rejected. Actual installation/teach remains pending.
+
+Input guard verifies bundle/preview hashes, recalculated pixel target, live
+capture age<=5min, matching intrinsics, rim within5mm of measured fixture plane,
+mount identity, unchanged orientation and current measured/commanded consistency.
+Native6-axis SINGLE_LEVEL_SERVOING required; no state/mode/fault changes.
+Native IK checked before movement, rejecting branch changes>5deg per segment.
+Local overhead feature motion/loss/occlusion and stale camera frames stop;
+robot drift/endpoint error stops without corrective action. Neither image guard
+nor endpoint IK is a full collision or hardware safety system. Full tool/cable
+route requires operator review. Ctrl+C/Q stops, report logs every finite action.
+
+Core: `pipette_sim/overhead_execution.py`, injected-I/O tests cover default/no
+confirmation, command reference offsets, drift, abort, camera loss, bad endpoint,
+IK failure, stale/tampered preview and image motion. Hardware SDK is ABSENT on
+this PC, so validation is OFFLINE only and no robot motion was sent. Detailed
+commands: [hover trial guide](overhead_c920_hover_trial.txt), section5. Fresh
+preview required because capture timestamp/raw-image hash fields were added.
+Trial config now advertises limited execution capability with hardware validation
+false. Immutable calibration bundle validation remains a historical snapshot;
+`overhead_hover_trial.py status` shows snapshot and CURRENT software separately.
 
 ## Environment and immediate commands
 
@@ -76,8 +106,8 @@ Candidate fixture was measured at180mm; rim181.61mm is1.61mm outside that plane.
 Next required: final mount installed, Web App/live arm state, fresh fixed-angle
 tip/tool teach, read-only overhead opening preview, and reviewed local hover
 route. Do not substitute old `config/rack_work_red_01_candidate.json` or run
-`run_pipetting_proof.py --execute` for this overhead setup. Missing SDK and
-unintegrated overhead controller still block automatic execution on this PC.
+`run_pipetting_proof.py --execute` for this overhead setup. Missing SDK and missing final-mount teach block physical execution on this PC;
+local XY executor is implemented but untested on hardware.
 
 ## Actual dimensions and corrected plate grid
 
@@ -179,8 +209,8 @@ also occurred. Long-term reliability is NOT established. YUY2 readback vs MJPG
 request remains an unverified transport-mode warning. No device reset or process
 kill was performed. Evidence: `outputs/camera_reopen_check_2026-12-08/report.json`.
 
-OFFLINE:52 targeted tests pass (29 camera,11 workflow,5 elevated fixture,
-2 hover-preview,2 repository-artifact path,3 manual-hover trial tests). Corrected-grid saved-image
+OFFLINE:62 targeted tests pass (29 camera,11 workflow,5 elevated fixture,
+2 hover-preview,2 repository-artifact path,3 manual-hover trial,10 overhead-execution tests). Corrected-grid saved-image
 wizard replay and new capture/hover --plan pass. No physical hover was executed.
 Recorded repository paths are resolved in current checkout without rewriting
 original metadata or hashes, supporting transfer to another computer.
@@ -191,12 +221,14 @@ python -m unittest discover -s tests -p test_stationary_calibration_workflow.py 
 python -m unittest discover -s tests -p test_elevated_board.py -q
 python -m unittest discover -s tests -p test_overhead_hover_preview.py -q
 python -m unittest discover -s tests -p test_artifact_paths.py -q
+python -m unittest discover -s tests -p test_overhead_execution.py -q
 ```
 
 Branch checkpoint: `origin/Alec_RGBTest`. Full overhead session/bundle and
 manual-hover workflow checkpoint `0f48a5f` was pushed successfully, including
 all48 latest calibration images and fit reports. User explicitly authorized
-calibration images/hardware evidence to this repository.52 targeted tests pass;
+calibration images/hardware evidence to this repository. The subsequent local XY
+executor is implemented and62 targeted tests pass;
 48/48 staged image hashes and all bundle hashes matched before commit.
 Installation, teach and physical movement remain pending, not validated.
 

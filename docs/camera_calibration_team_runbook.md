@@ -232,6 +232,17 @@ activate a candidate or fit an offset. Next improve the independent mechanical
 reference using locating stops and known spacers; manual reference uncertainty
 and camera errors are not yet separated.
 
+## Automatic supervised local XY hover execution (new)
+
+Implemented `scripts/execute_overhead_hover.py`; see section5 of
+[the hover trial guide](overhead_c920_hover_trial.txt). It uses live Kortex
+feedback, new overhead calibration/preview, a fresh mount-specific tip teach,
+native IK and live camera monitoring. Default is preflight/no movement;
+--execute --confirm-route-clear and typed HOVER enable bounded local XY only.
+Start manually20..50mm above rim and within30mm XY. No descent or insertion.
+Missing SDK on this PC prevents physical testing; validation is offline only.
+Do not reuse the old wrist proof route or teach after remounting.
+
 ## Portable outputs and manual movement test
 
 Use [the overhead C920 hover trial instructions](overhead_c920_hover_trial.txt).
@@ -239,8 +250,8 @@ The stable bundle is `outputs/overhead_c920_hover_trial_2026-12-08/`; full lates
 36/12 raw captures/fit reports are included in this checkpoint. Bundle status
 retains failed metric review honestly. A fresh final-mount teach is required.
 `python scripts/overhead_hover_trial.py status` checks bundled file hashes.
-This completes a manual Web App XY hover-planning workflow, not automatic robot
-execution or insertion. Actual installation/teach/movement are still pending.
+Manual Web App planning remains available; the separate automatic local XY
+executor is now implemented but not physically tested. No insertion is supported. Actual installation/teach/movement are still pending.
 
 ## Requested supervised hover: current preparation
 
