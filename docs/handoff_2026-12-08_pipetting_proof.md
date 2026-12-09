@@ -193,11 +193,12 @@ python -m unittest discover -s tests -p test_overhead_hover_preview.py -q
 python -m unittest discover -s tests -p test_artifact_paths.py -q
 ```
 
-Branch checkpoint: `Alec_RGBTest`; implementation checkpoint `a8c3525`.
-User explicitly approved pushing all updates including calibration images and
-hardware evidence to `https://github.com/TianweiBao/intro2robo_final.git`, branch
-`Alec_RGBTest`. Push through `443c57d` succeeded; prior approval blocker is resolved.
-Code/tests and committed-byte calibration hash validation passed.
+Branch checkpoint: `origin/Alec_RGBTest`. Full overhead session/bundle and
+manual-hover workflow checkpoint `0f48a5f` was pushed successfully, including
+all48 latest calibration images and fit reports. User explicitly authorized
+calibration images/hardware evidence to this repository.52 targeted tests pass;
+48/48 staged image hashes and all bundle hashes matched before commit.
+Installation, teach and physical movement remain pending, not validated.
 
 Selected saved calibration inputs, JSON
 reports, board measurements and key PNG evidence are explicitly tracked via
