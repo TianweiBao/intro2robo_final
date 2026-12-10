@@ -138,13 +138,3 @@ checkpoint path and SHA-256, the git commit, the arguments, the stop reason, and
   succeeded. Use `--rate-hz 10` once the half-speed runs look safe.
 - **Return to rack:** 27/28 when the tube was still held at the stop (seated within 0.3–4.5 mm of the slot
   center). The one miss was a tube that had slid along the fingers during the pour and dropped while unrolling.
-
-## Things not yet verified on hardware
-- Topic names and message fields come from the agx_arm_ros and OrbbecSDK_ROS2 docs. The node was tested here
-  with stand-in ROS modules driven by MuJoCo, not with real ROS.
-- Depth units: the Orbbec docs don't state them. The node assumes mm for integer depth (`--depth-units-m`).
-- joint6 limit: the model allows ±170°, but AgileX's camera-variant URDF says ±120°. The pour rolls to about
-  123°. If your arm is limited to 120°, pass `--joint6-limit-deg 120`; the policy's roll will then be capped
-  there. The node also warns when the driver flags a joint at its limit.
-- Grip force: the sim gripper squeezes at about 4.7 N, and the driver accepts 0.5–3.0 N (`--grip-effort`,
-  default 2.0). If the tube slips during the pour, try 3.0.
