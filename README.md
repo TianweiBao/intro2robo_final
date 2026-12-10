@@ -296,6 +296,7 @@ in the tip. Fix the cause, then run only the transfer:
 |---|---|
 | [SingleColorRun.mp4](docs/media/SingleColorRun.mp4) | Real robot: single-colour run, from hover to dispense into the dish |
 | [TwoColorRun3x.mp4](docs/media/TwoColorRun3x.mp4) | Real robot: two-colour run (red, then blue) into the dish, 3x speed |
+| [TwoColorPetri.jpg](docs/media/TwoColorPetri.jpg) | Real robot: dish after the two-colour run; red and blue mixed into one purple drop on the tag |
 | [task_demo.mp4](docs/media/task_demo.mp4) | Simulated three-phase task: red, blue, then green into the dish |
 | [sim_top_grasp_scene1.mp4](docs/media/sim_top_grasp_scene1.mp4) | Simulated transfer with the top-grasp pipette mount (randomized scene 1) |
 | [overhead_plan.png](docs/media/overhead_plan.png) | Real overhead camera: hover plan over the red tube, with the selected opening and planned tip |
