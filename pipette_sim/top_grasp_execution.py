@@ -23,17 +23,24 @@ from .top_grasp import (POSE_KEYS, check_tip_calibration, pose_rotation, pose_xy
 
 
 def orientation_error_deg(first, second):
-    r1, r2 = pose_rotation(first), pose_rotation(second)
-    return float(np.degrees(np.arccos(np.clip((np.trace(r1.T @ r2)-1)/2, -1, 1))))
+    """Angle (deg) of the single rotation that takes one tool orientation to the other."""
+    rotation_first, rotation_second = pose_rotation(first), pose_rotation(second)
+    # Rotation angle from the trace of the relative rotation matrix (clipped for rounding error).
+    return float(np.degrees(np.arccos(np.clip((np.trace(rotation_first.T @ rotation_second)-1)/2, -1, 1))))
 
 
 def max_joint_difference(first, second):
+    """Largest per-joint difference (deg) between two joint vectors, with angles wrapped to +-180."""
     return float(np.max(np.abs(wrap_deg(np.asarray(first, float)-np.asarray(second, float)))))
 
 
 def check_tool_configuration(actual, expected, *, position_m=1e-5, angle_deg=.01):
+    """Refuse if the robot's configured tool frame differs from the one the plan and tip
+    calibration were made with."""
+    # Compare each of x, y, z, theta_x, theta_y, theta_z.
     for key in POSE_KEYS:
         limit = angle_deg if key.startswith("theta") else position_m
+        # Angles are compared with wrap-around (359 deg == -1 deg); positions directly.
         if abs(float(wrap_deg(actual[key]-expected[key])) if key.startswith("theta") else actual[key]-expected[key]) > limit:
             raise ValueError(f"Kortex tool transform {key}={actual[key]} differs from the calibrated "
                              f"{expected[key]}; the model/tip calibration assume the same tool frame")
@@ -45,16 +52,20 @@ def execute_plan(robot, plan, settings, tip_calibration, report, save, *, settle
     report.update(status="execution_preflight", motion_command_sent=False, insertion_commanded=False,
                   pipette_actuated=False, gripper_commanded=False, actions=[])
     try:
+        # Pre-motion checks: accepted tip calibration, no faults, matching tool frame.
         tip = check_tip_calibration(tip_calibration, require_accepted=True)
         robot.check_faults()
         expected_tool = tip_calibration.get("kortex_tool_transform") or settings["tool"]["expected_kortex_tool_transform"]
         check_tool_configuration(robot.tool_configuration(), expected_tool)
         check_tool_configuration(robot.tool_configuration(), settings["tool"]["expected_kortex_tool_transform"])
         joints = robot.joints_deg()
+        # The plan is only valid from the joints it was made from.
         if max_joint_difference(joints, plan["start_joints_deg"]) > limits["max_start_joint_change_deg"]:
             raise ValueError("Robot joints changed since planning; re-plan from the current state")
-        stages = {s["name"]: s for s in plan["stages"]}
+        stages = {stage["name"]: stage for stage in plan["stages"]}
         native = {}
+        # For both target poses, ask the robot controller for its own IK solution and check it
+        # matches the arm configuration the planner checked for collisions.
         for name, pose_key, model_key in (("transit", "transit_tool_pose", "transit_joints_deg"),
                                           ("hover", "hover_tool_pose", "hover_joints_deg")):
             solution = robot.native_ik(plan[pose_key], plan[model_key])
@@ -66,12 +77,14 @@ def execute_plan(robot, plan, settings, tip_calibration, report, save, *, settle
         report.update(native_ik=native, status="ready_to_execute")
         save()
         answer = confirm("Pipette held vertically, full arm/pipette/cable sweep clear, E-stop attended. Type HOVER: ")
+        # Anything but the exact word HOVER cancels without moving.
         if answer.strip() != "HOVER":
             report["status"] = "cancelled_by_operator"
             save()
             return report
 
         def record(name, **values):
+            """Log a motion in the report (marked as moving) before it is sent."""
             entry = dict(name=name, status="moving", **values)
             report["actions"].append(entry)
             report.update(status="moving", motion_command_sent=True)
@@ -87,6 +100,7 @@ def execute_plan(robot, plan, settings, tip_calibration, report, save, *, settle
             start_xy = pose_xyz(measured)[:2]
 
             def lift_guard():
+                """Stops the lift if the tool drifts sideways or rotates."""
                 robot.check_faults()
                 pose = robot.read_pair()[1]
                 if np.linalg.norm(pose_xyz(pose)[:2]-start_xy) > limits["max_path_deviation_m"]:
@@ -97,6 +111,7 @@ def execute_plan(robot, plan, settings, tip_calibration, report, save, *, settle
             entry.update(status="settled", measured_after=settle(lift_guard))
 
         # 2. joint-space move to the vertical pre-hover (no Cartesian singularity crossing)
+        # Skip the move if the arm is already there (within 0.5 deg on every joint).
         if max_joint_difference(robot.joints_deg(), native["transit"]) > .5:
             entry = record("joint_move_to_vertical_prehover", goal_deg=native["transit"],
                            speed_deg_s=limits["joint_speed_deg_s"])
@@ -108,6 +123,7 @@ def execute_plan(robot, plan, settings, tip_calibration, report, save, *, settle
         joint_error = max_joint_difference(robot.joints_deg(), native["transit"])
         report["prehover_check"] = dict(measured=after, position_error_mm=error*1000, tilt_deg=tilt,
                                         joint_error_deg=joint_error)
+        # Before descending, the arm must be at the pre-hover: right position, vertical, right joints.
         if (error > limits["prehover_position_tolerance_m"] or tilt > limits["max_tilt_deg"]
                 or joint_error > limits["joint_goal_tolerance_deg"]):
             raise ValueError(f"Pre-hover check failed: {error*1000:.2f} mm, tilt {tilt:.2f} deg, joints "
@@ -118,12 +134,14 @@ def execute_plan(robot, plan, settings, tip_calibration, report, save, *, settle
         tip_now = tip_position(measured, tip)
         tip_goal = np.asarray(plan["tip_hover_m"], float)
         desired = pose_xyz(measured)+(tip_goal-tip_now)   # orientation unchanged, so tool shift == tip shift
+        # Only a small sideways correction is allowed during the descent.
         if np.linalg.norm(desired[:2]-pose_xyz(measured)[:2]) > limits["max_descent_xy_correction_m"]:
             raise ValueError("Descent would need a lateral correction larger than allowed; re-plan")
         target = dict(commanded, **dict(zip(POSE_KEYS[:3], pose_xyz(commanded)+(desired-pose_xyz(measured)))))
         start = pose_xyz(measured)
         line = desired-start
         floor = desired[2]-limits["max_undershoot_m"]
+        # Descent shorter than 0.5 mm: nothing to move.
         if np.linalg.norm(line) < .0005:
             # Reach limit forced transit == hover: nothing to descend; still verify the settled tip below.
             final = settle(robot.check_faults)
@@ -131,6 +149,7 @@ def execute_plan(robot, plan, settings, tip_calibration, report, save, *, settle
             error = tip_final-tip_goal
             report.update(final_tool_pose=final, final_tip_m=tip_final.tolist(), descent_skipped=True,
                           final_tip_error_mm=(error*1000).tolist(), final_tilt_deg=tilt_from_vertical_deg(final))
+            # The settled tip must still be within tolerance of the hover target.
             if np.linalg.norm(error[:2]) > limits["hover_xy_tolerance_m"] or abs(error[2]) > limits["hover_z_tolerance_m"]:
                 raise ValueError(f"Settled hover tip error {np.round(error*1000, 2).tolist()} mm exceeds tolerance")
             report.update(status="hover_reached_inspect_alignment", actual_tip_alignment_validated=False)
@@ -139,9 +158,11 @@ def execute_plan(robot, plan, settings, tip_calibration, report, save, *, settle
         entry = record("vertical_descent_to_hover", commanded_target=target, expected_tool_xyz_m=desired.tolist())
 
         def descent_guard():
+            """Stops the descent if the tool leaves its straight line, goes too low or tilts."""
             robot.check_faults()
             pose = robot.read_pair()[1]
             position = pose_xyz(pose)
+            # Closest point on the planned line (as a 0..1 fraction of its length).
             fraction = np.clip(np.dot(position-start, line)/max(np.dot(line, line), 1e-12), 0, 1)
             if np.linalg.norm(position-(start+fraction*line)) > limits["max_path_deviation_m"]:
                 raise ValueError("Descent left its straight-line corridor; stopping")
@@ -156,6 +177,7 @@ def execute_plan(robot, plan, settings, tip_calibration, report, save, *, settle
         entry.update(status="settled", measured_after=final, tip_error_mm=(error*1000).tolist())
         report.update(final_tool_pose=final, final_tip_m=tip_final.tolist(),
                       final_tip_error_mm=(error*1000).tolist(), final_tilt_deg=tilt_from_vertical_deg(final))
+        # The settled tip must be within tolerance; no corrective move is ever sent.
         if np.linalg.norm(error[:2]) > limits["hover_xy_tolerance_m"] or abs(error[2]) > limits["hover_z_tolerance_m"]:
             raise ValueError(f"Settled hover tip error {np.round(error*1000, 2).tolist()} mm exceeds tolerance; "
                              "no correction sent")
@@ -163,8 +185,10 @@ def execute_plan(robot, plan, settings, tip_calibration, report, save, *, settle
         save()
         return report
     except BaseException as exc:
+        # Ctrl+C counts as "stopped", anything else as "failed"; never retry.
         report.update(status="stopped" if isinstance(exc, (KeyboardInterrupt, EOFError)) else "failed",
                       reason=f"{type(exc).__name__}: {exc}")
+        # Stop the arm only if a motion was started.
         if report.get("motion_command_sent"):
             try:
                 robot.stop()

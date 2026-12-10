@@ -289,3 +289,17 @@ in the tip. Fix the cause, then run only the transfer:
 | `outputs/` | run reports and calibrations (git-ignored) |
 | `docs/media/` | README images and video; `docs/media/outputs/` holds every image and video moved out of `outputs/` (git-ignored) |
 | `tests/` | `.venv-kinova\Scripts\python -m unittest discover -s tests` (some older simulation tests expect the removed wrist camera) |
+
+## Media
+
+| File | What it shows |
+|---|---|
+| [task_demo.mp4](docs/media/task_demo.mp4) | Simulated three-phase task: red, blue, then green into the dish |
+| [sim_top_grasp_scene1.mp4](docs/media/sim_top_grasp_scene1.mp4) | Simulated transfer with the top-grasp pipette mount (randomized scene 1) |
+| [overhead_plan.png](docs/media/overhead_plan.png) | Real overhead camera: hover plan over the red tube, with the selected opening and planned tip |
+| [view_overhead.png](docs/media/view_overhead.png) | Simulated overhead camera view of the rack, dish and pipette |
+| [view_overview.png](docs/media/view_overview.png) | Simulated overview of the arm, rack and dish |
+| [rack_placement_guide.png](docs/media/rack_placement_guide.png) | Earlier side-camera rack placement guide (ArUco overlay); not used by the current overhead pipeline |
+
+Every other image and video from past runs is in `docs/media/outputs/`, which is git-ignored and
+on this laptop only. `MOVED_FROM_OUTPUTS.txt` in that folder lists the original paths.

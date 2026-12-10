@@ -30,14 +30,16 @@ from pipette_sim.sim import PipetteSim  # noqa: E402
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--scene", type=int, default=1, help="randomized scene number (seed 0 sequence)")
-    ap.add_argument("--output", type=Path, help="MP4 path (default outputs/sim_scene<N>.mp4)")
-    ap.add_argument("--fps", type=int, default=25)
-    args = ap.parse_args()
+    """Build scene N, run the scripted task while capturing frames, and save the video if it succeeded."""
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--scene", type=int, default=1, help="randomized scene number (seed 0 sequence)")
+    parser.add_argument("--output", type=Path, help="MP4 path (default outputs/sim_scene<N>.mp4)")
+    parser.add_argument("--fps", type=int, default=25)
+    args = parser.parse_args()
 
     sim = PipetteSim()
     rng = np.random.default_rng(0)
+    # Draw randomized scenes in the same order as check_scene.py until we reach scene N.
     for _ in range(args.scene + 1):
         info = randomize(sim, rng)
     sim.step(25)
@@ -45,26 +47,31 @@ def main() -> int:
     task = f"Scene {args.scene}: move the {info['target_color'].upper()} liquid to the dish (sim)"
 
     def on_step():
+        """Called every simulation step; keeps every 4th frame for the video."""
         count["k"] += 1
+        # Sub-sample to keep the video at real-time-ish speed.
         if count["k"] % 4 == 0:
             frames.append(frame_grid(sim, phase["name"], task))
 
     result = scripted.run_task(MotionPrimitives(sim, on_step),
-                               on_phase=lambda n: phase.update(name="" if n == "return" else n))
+                               on_phase=lambda phase_name: phase.update(name="" if phase_name == "return" else phase_name))
     events = sim.events
-    ok = (result["source"] == sim.tube_with(info["target_color"]) and abs(result["dest_change_ul"] - 1000) < 1
+    # Success = right tube, 1000 uL delivered, no spill and no collisions.
+    task_succeeded = (result["source"] == sim.tube_with(info["target_color"]) and abs(result["dest_change_ul"] - 1000) < 1
           and events.spilled_ul < 1e-6 and events.robot_collision_steps == 0 and events.self_collision_steps == 0)
     print(f"scene {args.scene}: {info['target_color']} -> {result['source']}, "
-          f"dish +{result['dest_change_ul']:.1f} uL: {'OK' if ok else 'FAILED (not saved; try another --scene)'}")
-    if ok:
-        out = (args.output or ROOT/"outputs"/f"sim_scene{args.scene}.mp4").resolve()
-        out.parent.mkdir(parents=True, exist_ok=True)
-        with imageio.get_writer(out, fps=args.fps, codec="libx264", quality=7, macro_block_size=8) as writer:
+          f"dish +{result['dest_change_ul']:.1f} uL: {'OK' if task_succeeded else 'FAILED (not saved; try another --scene)'}")
+    # Only successful runs are saved.
+    if task_succeeded:
+        video_path = (args.output or ROOT/"outputs"/f"sim_scene{args.scene}.mp4").resolve()
+        video_path.parent.mkdir(parents=True, exist_ok=True)
+        with imageio.get_writer(video_path, fps=args.fps, codec="libx264", quality=7, macro_block_size=8) as writer:
+            # Write all frames, then hold the last frame for one second.
             for frame in frames + [frames[-1]] * args.fps:
                 writer.append_data(frame)
-        print(f"saved {out} ({len(frames) / args.fps:.0f} s)")
+        print(f"saved {video_path} ({len(frames) / args.fps:.0f} s)")
     sim.close()
-    return 0 if ok else 1
+    return 0 if task_succeeded else 1
 
 
 if __name__ == "__main__":

@@ -197,7 +197,12 @@ State (hardware):
   --overhead-source 0 --dry` then `--motor-port COM5` instead of `--dry`. Chains hover ->
   aspiration -> transfer/dispense into outputs/pipetting_run_<utc>/, keeping each typed approval;
   refuses before motion if operator_verified_path is not bound to that tip.
-- DOCS (2026-12-09, uncommitted): README rewritten as action items (sim / calibration / real test);
+- CODE ANNOTATION (2026-12-09, for the report appendix): comments per function/conditional/loop and
+  descriptive local names in pipette_sim/top_grasp*.py, the hover/aspiration/transfer/sequence/tip
+  calibration/Nano check/record_sim scripts and servo_reader_poc.ino. Comment/rename only: each Python
+  file's AST matches the previous commit (renames applied), the firmware hex is byte-identical, and
+  73 top-grasp tests pass. No hardware re-run needed.
+- DOCS (2026-12-09, committed bc00e90; Media links section added later): README rewritten as action items (sim / calibration / real test);
   old README archived at docs/archive/README_detailed_2026-12-09.md. All media moved out of outputs/
   into docs/media/outputs/<same path> (git-ignored; list in MOVED_FROM_OUTPUTS.txt); curated README
   media in docs/media/. Overhead calibration tools (calibration_workflow + deps) restored after the

@@ -36,25 +36,31 @@ from pipette_sim.artifact_paths import repo_artifact_path
 from pipette_sim.top_grasp import (POSE_KEYS, heading_yaw_deg, pose_rotation, solve_tip_calibration,
                                    tilt_from_vertical_deg, tip_position, verify_tip_calibration)
 
+# Hover configuration (plate height, calibration gates), 1-inch plate hole grid, and plate pose.
 CONFIG = ROOT/"config/top_grasp_hover.json"
 GRID = ROOT/"config/plate_grid_points_1inch_candidate.json"
 PLATE = ROOT/"config/physical_plate_frame.json"
 
 
 def read_json(path):
+    """Load a JSON file given as a repository-relative or absolute path."""
     return json.loads(repo_artifact_path(path).read_text())
 
 
 def typed_pose(values):
+    """Convert six Web App numbers (X Y Z in mm, theta X Y Z in deg) into a pose dict in metres/degrees."""
     value = np.asarray(values, float)
+    # Exactly six finite numbers are required.
     if value.shape != (6,) or not np.isfinite(value).all():
         raise ValueError("Enter six Web App values: X Y Z (mm) then theta X Y Z (deg)")
     return dict(zip(POSE_KEYS, np.r_[value[:3]/1000, value[3:]].tolist()))
 
 
 def hole_reference_xy(label):
+    """Robot-base XY (metres) of a numbered plate hole, from the plate grid and plate pose."""
     grid = read_json(GRID)
-    hole = next((p for p in grid["points"] if p["label"] == label), None)
+    hole = next((point for point in grid["points"] if point["label"] == label), None)
+    # Unknown hole number.
     if hole is None:
         raise ValueError(f"Unknown plate hole {label}")
     base = np.asarray(read_json(PLATE)["base_mount"]["T_base_from_plate"]["matrix"], float)
@@ -81,11 +87,13 @@ def read_live(ip, username):
         opened = True
         base, config = BaseClient(router), ControlConfigClient(router)
         pose = base.GetMeasuredCartesianPose()
-        joints = [((a.value+180) % 360)-180 for a in base.GetMeasuredJointAngles().joint_angles]
+        # Wrap joint angles to [-180, 180).
+        joints = [((joint_angle.value+180) % 360)-180 for joint_angle in base.GetMeasuredJointAngles().joint_angles]
         tool = config.GetToolConfiguration().tool_transform
         return (dict(zip(POSE_KEYS, (pose.x, pose.y, pose.z, pose.theta_x, pose.theta_y, pose.theta_z))), joints,
                 dict(zip(POSE_KEYS, (tool.x, tool.y, tool.z, tool.theta_x, tool.theta_y, tool.theta_z))))
     finally:
+        # Log out (if logged in) and disconnect, ignoring shutdown errors.
         if opened:
             try:
                 sessions.CloseSession()
@@ -98,18 +106,22 @@ def read_live(ip, username):
 
 
 def inside_repo(path):
+    """Resolve a session folder and refuse paths outside this repository."""
     resolved = Path(path).resolve()
+    # Calibration data must stay inside the repository.
     if ROOT not in resolved.parents:
         raise ValueError("Keep calibration sessions inside this repository")
     return resolved
 
 
 def load_observations(session):
+    """Observations recorded so far in a session (empty list for a new session)."""
     path = session/"observations.json"
     return json.loads(path.read_text())["observations"] if path.exists() else []
 
 
 def main():
+    """Run one sub-command: record, solve, verify or predict. None of them moves the robot."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--config", type=Path, default=CONFIG)
     sub = parser.add_subparsers(dest="operation", required=True)
@@ -151,16 +163,20 @@ def main():
     args = parser.parse_args()
     settings = read_json(args.config)
 
+    # record: store one touch-off observation (tool pose + known reference height).
     if args.operation == "record":
         session = inside_repo(args.session)
+        # Reject implausible reference heights.
         if not args.height_unknown and (not np.isfinite(args.height_above_plate_mm)
                                         or not -50 <= args.height_above_plate_mm <= 300):
             raise ValueError("Reference height above plate must be -50..300 mm (table top = -12.70)")
+        # Pose read from the robot (read-only) or typed from the Web App.
         if args.live:
             pose, joints, tool = read_live(args.ip, args.username)
         else:
             pose, joints, tool = typed_pose(args.pose_mm), None, None
         tilt = tilt_from_vertical_deg(pose)
+        # The pipette must be pointing straight down when touching.
         if tilt > settings["tip_calibration_gates"]["max_tilt_deg"]:
             raise ValueError(f"Tool is {tilt:.2f} deg from vertical; set theta_x=180, theta_y=0 before touching")
         reference_xy = (hole_reference_xy(args.reference_hole) if args.reference_hole is not None else
@@ -181,16 +197,22 @@ def main():
               f"tilt {tilt:.2f} deg) in {session/'observations.json'}. No robot motion.")
         return
 
+    # solve: least-squares fit of the tip position in the tool frame, then acceptance gates.
     if args.operation == "solve":
         session = inside_repo(args.session)
         observations = load_observations(session)
-        if any(not 1 <= n <= len(observations) for n in args.exclude):
+        # Excluded numbers must refer to recorded observations.
+        if any(not 1 <= observation_number <= len(observations) for observation_number in args.exclude):
             raise ValueError(f"--exclude numbers must be 1..{len(observations)}")
+        # Exclusions must be justified in the record.
         if args.exclude and not args.exclude_reason:
             raise ValueError("Give --exclude-reason when excluding observations")
-        used = [n for n in range(1, len(observations)+1) if n not in set(args.exclude)]
-        observations = [observations[n-1] for n in used]
-        tools = {json.dumps(o["kortex_tool_transform"], sort_keys=True) for o in observations if o["kortex_tool_transform"]}
+        used = [observation_number for observation_number in range(1, len(observations)+1)
+                if observation_number not in set(args.exclude)]
+        observations = [observations[observation_number-1] for observation_number in used]
+        tools = {json.dumps(observation["kortex_tool_transform"], sort_keys=True) for observation in observations
+                 if observation["kortex_tool_transform"]}
+        # All observations must share one controller tool frame.
         if len(tools) > 1:
             raise ValueError("Observations were recorded with different Kortex tool transforms")
         gates = settings[{"standard": "tip_calibration_gates", "hover_only": "tip_calibration_gates_hover_only",
@@ -200,7 +222,7 @@ def main():
         result.update(session=str(session.relative_to(ROOT)), observations=len(observations), observations_used=used,
                       observations_excluded=sorted(set(args.exclude)), exclude_reason=args.exclude_reason or None,
                       kortex_tool_transform=json.loads(tools.pop()) if tools else settings["tool"]["expected_kortex_tool_transform"],
-                      kortex_tool_transform_source="live_read" if observations and all(o["kortex_tool_transform"] for o in observations)
+                      kortex_tool_transform_source="live_read" if observations and all(observation["kortex_tool_transform"] for observation in observations)
                       else "declared_config (typed poses)",
                       created_utc=datetime.now(timezone.utc).isoformat(), robot_motion_sent=False,
                       validity="Only for this pipette seating in the gripper; re-verify after any regrasp/bump. "
@@ -210,19 +232,22 @@ def main():
         print(json.dumps({k: result[k] for k in ("tip_in_tool_m", "tip_length_along_tool_z_mm", "lateral_offset_mm",
                                                   "residual_rms_mm", "residual_max_mm", "checks", "accepted")}, indent=2))
         print("Saved", output)
+        # Tell the operator when the fit failed its gates.
         if not result["accepted"]:
             print("NOT ACCEPTED: add observations (more yaws/groups) or re-touch; see failed checks above.")
         return
 
     calibration = read_json(args.calibration)
+    # verify: compare the calibration against a separate set of touches.
     if args.operation == "verify":
         rows = verify_tip_calibration(calibration, load_observations(inside_repo(args.session)))
-        passed = all((r["z_error_mm"] is None or abs(r["z_error_mm"]) <= args.max_z_error_mm)
-                     and r.get("xy_error_mm", 0) <= args.max_xy_error_mm
-                     for r in rows) and bool(rows)
+        passed = all((row["z_error_mm"] is None or abs(row["z_error_mm"]) <= args.max_z_error_mm)
+                     and row.get("xy_error_mm", 0) <= args.max_xy_error_mm
+                     for row in rows) and bool(rows)
         print(json.dumps(dict(rows=rows, passed=passed, max_z_error_mm=args.max_z_error_mm,
                               max_xy_error_mm=args.max_xy_error_mm), indent=2))
         return
+    # predict: where the tip would be for one typed pose.
     print(json.dumps(dict(tip_base_mm=(tip_position(typed_pose(args.pose_mm), calibration["tip_in_tool_m"])*1000).tolist()),
                      indent=2))
 
@@ -230,5 +255,6 @@ def main():
 if __name__ == "__main__":
     try:
         main()
+    # Show input errors as a short message instead of a traceback.
     except (ValueError, KeyError) as exc:
         raise SystemExit(str(exc))

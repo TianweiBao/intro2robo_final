@@ -34,6 +34,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+# Aspiration settings, including the operator approval bound to one tip calibration.
 ASPIRATION_CONFIG = ROOT/"config/top_grasp_aspiration_candidate.json"
 
 
@@ -41,20 +42,25 @@ def preflight(tip_calibration: Path, depth_mm: float) -> None:
     """Refuse before any motion if aspiration would refuse after the hover."""
     from pipette_sim.top_grasp_aspiration import qualification_blockers
     options = json.loads(ASPIRATION_CONFIG.read_text())
+    # Identify the tip calibration file by its SHA-256 hash.
     sha = hashlib.sha256(tip_calibration.read_bytes()).hexdigest()
     bound = (options.get("operator_verified_path") or {}).get("tip_calibration_sha256")
+    # The operator's approval must be for exactly this tip calibration file.
     if bound != sha:
         raise SystemExit("The aspiration config's operator_verified_path is bound to a different tip calibration.\n"
                          "After confirming the tip still enters the tube, re-bind it to this calibration "
                          f"(sha256 {sha}) before running.")
     options.update(insertion_depth_below_rim_mm=depth_mm, _tip_calibration_sha256=sha,
                    alignment_verification="operator_at_hover")
+    # Run the same qualification checks the aspiration step will run, before any motion.
     blockers = qualification_blockers(json.loads(tip_calibration.read_text()), options)
     if blockers:
         raise SystemExit("Aspiration would be refused: " + "; ".join(blockers))
 
 
 def main() -> int:
+    """Parse arguments, build the hover/aspirate/transfer commands for each colour, then run them
+    in order, stopping at the first one that fails."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--color", required=True, nargs="+", choices=["red", "green", "blue"],
                         help="source tube ring colour(s); several run one after another, in the order given")
@@ -69,30 +75,36 @@ def main() -> int:
     args = parser.parse_args()
 
     tip = args.tip_calibration.resolve()
+    # Fail early with a clear message if the calibration path is wrong.
     if not tip.exists():
         parser.error(f"Tip calibration not found: {tip}")
+    # One timestamped folder for all reports of this run.
     run = ROOT/"outputs"/("pipetting_run_"+datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"))
     camera = ["--overhead-source", str(args.overhead_source), "--overhead-backend", args.overhead_backend]
+    # Dry runs replace every plunger command with a timed wait (no serial port opened).
     actuator = ["--dry-actuator"] if args.dry else ["--motor-port", args.motor_port]
-    py = sys.executable
+    python = sys.executable
     steps = []
-    for n, color in enumerate(args.color, 1):
-        base = run if len(args.color) == 1 else run/f"{n}_{color}"
-        hover_dir, asp_dir, transfer_dir = base/"hover", base/"aspiration", base/"transfer"
-        tag = f"{color.upper()} ({n}/{len(args.color)}) " if len(args.color) > 1 else ""
+    # Three steps per colour, in the order given; each colour gets its own subfolder.
+    for tube_number, color in enumerate(args.color, 1):
+        # A single colour writes straight into the run folder.
+        base = run if len(args.color) == 1 else run/f"{tube_number}_{color}"
+        hover_dir, aspiration_dir, transfer_dir = base/"hover", base/"aspiration", base/"transfer"
+        tag = f"{color.upper()} ({tube_number}/{len(args.color)}) " if len(args.color) > 1 else ""
         steps += [
-            (f"{tag}1/3 HOVER", [py, "scripts/plan_top_grasp_hover.py", *camera, "--color", color,
+            (f"{tag}1/3 HOVER", [python, "scripts/plan_top_grasp_hover.py", *camera, "--color", color,
                                  "--tip-calibration", str(tip), "--live-robot", "--execute",
                                  "--confirm-route-clear", "--skip-after-hover-capture",
                                  "--output-dir", str(hover_dir)]),
-            (f"{tag}2/3 ASPIRATE", [py, "scripts/run_top_grasp_aspiration.py", "--hover-report",
+            (f"{tag}2/3 ASPIRATE", [python, "scripts/run_top_grasp_aspiration.py", "--hover-report",
                                     str(hover_dir/"plan.json"), "--operator-verified-alignment",
                                     "--insertion-depth-mm", str(args.insertion_depth_mm),
-                                    *actuator, "--execute", "--output-dir", str(asp_dir)]),
-            (f"{tag}3/3 TRANSFER + DISPENSE", [py, "scripts/run_top_grasp_transfer.py",
-                                               "--aspiration-report", str(asp_dir/"report.json"), *camera,
+                                    *actuator, "--execute", "--output-dir", str(aspiration_dir)]),
+            (f"{tag}3/3 TRANSFER + DISPENSE", [python, "scripts/run_top_grasp_transfer.py",
+                                               "--aspiration-report", str(aspiration_dir/"report.json"), *camera,
                                                *actuator, "--execute", "--output-dir", str(transfer_dir)]),
         ]
+    # --show-commands: print each command and stop without touching the robot or camera.
     if args.show_commands:
         for name, command in steps:
             print(f"# {name}\n" + subprocess.list2cmdline(command) + "\n")
@@ -100,13 +112,15 @@ def main() -> int:
 
     preflight(tip, args.insertion_depth_mm)
     print(f"Run folder: {run}\nKeep a hand on the E-stop. Each step asks for its own typed approval.\n", flush=True)
+    # Run each step as its own process; each asks for its own typed approval.
     for name, command in steps:
         print(f"===== {name} =====", flush=True)
-        code = subprocess.call(command, cwd=ROOT)
-        if code != 0:
-            print(f"\nSTOPPED at {name} (exit {code}). The robot is left where that step stopped; "
+        exit_code = subprocess.call(command, cwd=ROOT)
+        # Stop the whole sequence at the first failed or cancelled step (no retries).
+        if exit_code != 0:
+            print(f"\nSTOPPED at {name} (exit {exit_code}). The robot is left where that step stopped; "
                   "no later step was started. Reports are in the run folder.", file=sys.stderr)
-            return code
+            return exit_code
     print(f"\nSequence finished{' (DRY: no pipette commands)' if args.dry else ''}. Reports: {run}", flush=True)
     return 0
 
